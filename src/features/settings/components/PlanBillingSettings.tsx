@@ -101,7 +101,7 @@ export default function PlanBillingSettings({ onSwitchToModelsTab }: PlanBilling
             <p className="text-xs sm:text-sm text-muted-foreground max-w-xl leading-relaxed">
               {isScholarPass
                 ? "You have Scholar Pass: 200 AI actions and 50 audio recaps per day, and up to 100 documents of 50 pages each."
-                : "Every account receives 25 AI actions per day, reset at 00:00 UTC. Add your own API key in AI & Models and generations on your key have no daily cap."}
+                : "Every account receives 25 AI actions per day, reset at 00:00 UTC. Add your own API key in AI & Models and notes, flashcards, quizzes, chat and podcasts have no daily limit."}
             </p>
           </div>
 
@@ -215,7 +215,7 @@ export default function PlanBillingSettings({ onSwitchToModelsTab }: PlanBilling
               </li>
               <li className="flex items-center gap-2">
                 <Check className="size-3.5 text-foreground shrink-0" />
-                <span><strong>Your own API key</strong>: no daily cap on your key (Groq, Gemini, OpenAI)</span>
+                <span><strong>Your own API key</strong>: no daily limit (Groq, Gemini, OpenAI)</span>
               </li>
             </ul>
           </div>
@@ -311,7 +311,7 @@ export default function PlanBillingSettings({ onSwitchToModelsTab }: PlanBilling
               Don't want to subscribe? Bring Your Own Key (BYOK)
             </h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Paste your personal Groq, Gemini or OpenAI API key in the AI & Models tab. Generations that run on your key have no daily cap and documents can be up to 300 pages.
+              Paste your personal Groq, Gemini or OpenAI API key in the AI & Models tab. Notes, flashcards, quizzes, chat and podcasts then have no daily limit, and documents can be up to 300 pages.
             </p>
           </div>
         </div>

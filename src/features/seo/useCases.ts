@@ -488,7 +488,7 @@ export const USE_CASES: UseCase[] = [
     faqs: [
       {
         question: "Can I use my own AI provider key?",
-        answer: `Yes. You can add your own Groq, Gemini or OpenAI key. Generations that use your key have no Source.io daily cap. ${PAGE_LIMIT_SENTENCE}`,
+        answer: `Yes. You can add your own Groq, Gemini or OpenAI key. Notes, flashcards, quizzes, chat and podcasts then have no Source.io daily limit. ${PAGE_LIMIT_SENTENCE}`,
       },
       {
         question: "Where is the audio generated?",

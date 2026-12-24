@@ -47,6 +47,10 @@ describe("plan claims match src/lib/plans.ts", () => {
       expect(text).toContain(`${PLANS.scholar.pagesPerDocument} pages`);
       expect(text).toContain(`${PLANS.scholar.documents} documents`);
       expect(text).toContain(`$${PLANS.scholar.priceMonthlyUsd}`);
+      // Own-key users have no daily audio limit.
+      expect(PLANS.byok.dailyAudioRenders).toBeNull();
+      const audioRow = text.split("\n").find((line) => /audio recaps per day\*\*/i.test(line));
+      expect(audioRow).toContain(`| ${PLANS.free.dailyAudioRenders} | ${PLANS.scholar.dailyAudioRenders} | No daily limit |`);
     }
   });
 });

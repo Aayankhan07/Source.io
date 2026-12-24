@@ -64,10 +64,10 @@ Source.io supports multimodal document ingestion:
 |:---|:---|:---|:---|
 | **Price** | **$0 / month** | **$9 / month** | **$0** (bring your own key) |
 | **Credit Card Required** | No | Yes (cancel anytime) | No |
-| **Daily Generations** | 25 AI actions per day (resets 00:00 UTC) | 200 AI actions per day | No daily cap on your key |
+| **Daily Generations** | 25 AI actions per day (resets 00:00 UTC) | 200 AI actions per day | No daily limit on your key |
 | **Documents** | 3 documents | 100 documents | 3 documents |
 | **Pages per Document** | 25 pages / 50MB | 50 pages / 100MB | 300 pages / 50MB |
-| **Audio Recaps per Day** | 2 | 50 | 2 |
+| **Audio Recaps per Day** | 2 | 50 | No daily limit |
 | **Study Modes** | All 5 modes | All 5 modes | All 5 modes |
 
 ---
@@ -97,4 +97,4 @@ When a document is uploaded, its text is split into overlapping passages and eac
 Yes. Every registered user receives 25 free AI actions every 24 hours, renewing automatically at 00:00 UTC. There is no trial expiration date and no credit card is required.
 
 ### Can developers and advanced users use their own API keys?
-Yes. Source.io features Bring Your Own Key (BYOK) support for Google Gemini and Groq (Llama 3.3). Users can paste their personal API key in Settings to bypass all daily quota limitations at zero platform fee.
+Yes. Source.io features Bring Your Own Key (BYOK) support for Groq, Google Gemini and OpenAI. With a saved key, notes, flashcards, quizzes, chat and podcasts have no daily limit and no platform fee; the provider's own limits and charges apply. Transcribing recordings needs a Groq or OpenAI key to skip the daily limit.

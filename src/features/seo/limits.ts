@@ -11,7 +11,7 @@ export const UPLOAD_LIMIT_SENTENCE = `Uploaded files can be up to ${free.uploadM
 
 export const DAILY_LIMIT_SENTENCE = `${free.name} includes ${free.dailyActions} AI actions per day and ${free.documents} documents; ${scholar.name} ($${scholar.priceMonthlyUsd}/month) includes ${scholar.dailyActions} AI actions per day and ${scholar.documents} documents.`;
 
-export const AUDIO_LIMIT_SENTENCE = `Audio recaps are limited to ${free.dailyAudioRenders} per day on ${free.name} and ${scholar.dailyAudioRenders} per day on ${scholar.name}.`;
+export const AUDIO_LIMIT_SENTENCE = `Audio recaps are limited to ${free.dailyAudioRenders} per day on ${free.name} and ${scholar.dailyAudioRenders} per day on ${scholar.name}, with no daily limit when you add your own API key.`;
 
 export const YOUTUBE_BETA_SENTENCE =
   "YouTube links are in beta: Source.io needs the video's captions, and some videos do not have captions it can fetch. If that happens, paste the transcript into the Text tab instead.";

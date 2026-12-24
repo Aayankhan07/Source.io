@@ -891,6 +891,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consume_byok_rate_limit: {
+        Args: {
+          p_user_id: string
+          p_bucket: string
+          p_limit: number
+          p_window_seconds: number
+        }
+        Returns: boolean
+      }
       consume_daily_quota: {
         Args: {
           p_user_id: string

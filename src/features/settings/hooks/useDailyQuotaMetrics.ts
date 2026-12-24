@@ -2,13 +2,14 @@ import { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { useProviderQuota } from "@/features/settings/context/ProviderQuotaContext";
+import { useStoredApiKeys } from "@/features/settings/hooks/useStoredApiKeys";
 import { supabase } from "@/integrations/supabase/client";
 import { accountKeys } from "@/lib/queryKeys";
 
 export const DAILY_FREE_LIMIT = 25;
 
 /** Features that consume a daily AI action (see consume_daily_quota callers). */
-const BILLABLE_FEATURES = new Set(["chat", "notes", "derivatives", "podcast"]);
+const BILLABLE_FEATURES = new Set(["chat", "notes", "derivatives", "podcast", "transcribe"]);
 
 export interface DailyUsageStats {
   /** Actions used today, from profiles.daily_quota_used (the number the server enforces). */
@@ -18,11 +19,16 @@ export interface DailyUsageStats {
   chat: number;
   notes: number;
   derivatives: number;
+  podcast: number;
+  transcribe: number;
 }
+
+const NO_USAGE = { chat: 0, notes: 0, derivatives: 0, podcast: 0, transcribe: 0 };
 
 export function useDailyQuotaMetrics() {
   const { user } = useAuth();
   const providerKey = useProviderQuota();
+  const { hasKey } = useStoredApiKeys();
 
   // Live countdown to midnight UTC
   const [timeUntilReset, setTimeUntilReset] = useState<string>("");
@@ -50,7 +56,7 @@ export function useDailyQuotaMetrics() {
   }, []);
 
   // Fetch count of today's user actions from ai_usage_logs
-  const { data: usageStats = { total: 0, limit: DAILY_FREE_LIMIT, chat: 0, notes: 0, derivatives: 0 } } = useQuery<DailyUsageStats>({
+  const { data: usageStats = { total: 0, limit: DAILY_FREE_LIMIT, ...NO_USAGE } } = useQuery<DailyUsageStats>({
     queryKey: accountKeys.dailyUsage(user?.id),
     enabled: !!user?.id,
     queryFn: async () => {
@@ -62,7 +68,7 @@ export function useDailyQuotaMetrics() {
         .select("feature")
         .eq("user_id", user!.id)
         .gte("created_at", todayUtc.toISOString())
-        .neq("status", "failed");
+        .eq("status", "succeeded");
 
       const { data: profile } = await supabase
         .from("profiles")
@@ -74,41 +80,29 @@ export function useDailyQuotaMetrics() {
       const enforcedUsed = profile?.quota_reset_date === todayStr ? (profile?.daily_quota_used ?? 0) : 0;
 
       if (error || !data) {
-        return { total: enforcedUsed, limit, chat: 0, notes: 0, derivatives: 0 };
+        return { total: enforcedUsed, limit, ...NO_USAGE };
       }
 
-      let chat = 0;
-      let notes = 0;
-      let derivatives = 0;
-
+      const counts = { ...NO_USAGE };
       for (const row of data) {
-        if (!BILLABLE_FEATURES.has(row.feature)) continue;
-        if (row.feature === "chat") chat++;
-        else if (row.feature === "notes") notes++;
-        else if (row.feature === "derivatives") derivatives++;
+        if (BILLABLE_FEATURES.has(row.feature)) counts[row.feature as keyof typeof counts]++;
       }
 
-      return {
-        total: enforcedUsed,
-        limit,
-        chat,
-        notes,
-        derivatives,
-      };
+      return { total: enforcedUsed, limit, ...counts };
     },
     refetchInterval: 15_000,
   });
 
   const activeByokProvider = providerKey.providerLabel;
   const hasByok = providerKey.hasByok;
+  // Gemini can't run Whisper, so a Gemini-only user's recordings still use the plan's daily actions.
+  const transcriptionUsesPlan = hasByok && !hasKey("groq") && !hasKey("openai");
   const usageCount = usageStats.total;
   const dailyLimit = usageStats.limit || DAILY_FREE_LIMIT;
   const remaining = Math.max(0, dailyLimit - usageCount);
   const percentUsed = Math.min(100, Math.round((usageCount / dailyLimit) * 100));
   const percentAllowanceRemaining = Math.max(0, 100 - percentUsed);
 
-  // With their own key the provider's limits apply, which the browser can't see: show the key, not a %.
-  const displayPercentage = hasByok ? 100 : percentAllowanceRemaining;
   const pillText = hasByok ? `Your ${activeByokProvider} key` : `${percentAllowanceRemaining}% limit left`;
 
   const glowClasses = useMemo(() => {
@@ -130,7 +124,7 @@ export function useDailyQuotaMetrics() {
     dailyLimit,
     remaining,
     percentAllowanceRemaining,
-    displayPercentage,
+    transcriptionUsesPlan,
     pillText,
     glowClasses,
     hasByok,

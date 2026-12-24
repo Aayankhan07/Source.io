@@ -11,17 +11,17 @@
 |:---|:---|:---|:---|
 | **Monthly price** | **$0** | **$9** | **$0** (you pay your AI provider, often free) |
 | **Payment required** | None | Card, cancel anytime | None |
-| **Daily AI actions** | 25 AI actions per day (resets 00:00 UTC) | 200 AI actions per day | No daily cap on generations that run on your key |
+| **Daily AI actions** | 25 AI actions per day (resets 00:00 UTC) | 200 AI actions per day | No daily limit on your key |
 | **Documents kept** | 3 documents | 100 documents | 3 documents |
 | **Pages per document** | Up to 25 pages, every page used | Up to 50 pages, every page used | Up to 300 pages |
 | **Upload size** | 50 MB | 100 MB | 50 MB |
-| **Audio recaps per day** | 2 | 50 | 2 |
+| **Audio recaps per day** | 2 | 50 | No daily limit |
 | **Study modes** | All 5 (Notes, Flashcards, Quiz, Audio, Chat) | All 5 | All 5 |
 | **Source citations in chat** | Yes | Yes | Yes |
 | **Spaced repetition** | Leitner 5-box review schedule | Leitner 5-box review schedule | Leitner 5-box review schedule |
 | **Markdown export** | Yes | Yes | Yes |
 
-One AI action = one generation (a set of notes, a flashcard + quiz set, an audio script, or one chat answer).
+One AI action = one generation (a set of notes, a flashcard + quiz set, an audio script, one chat answer, or one transcribed recording).
 A "page" is measured as about 3,000 characters of extracted text, so pasted text and transcripts follow the same rule as PDFs.
 
 ---
@@ -43,7 +43,7 @@ A "page" is measured as about 3,000 characters of extracted text, so pasted text
 ### 3. Your own API key ($0)
 - **For**: people who already have, or are happy to create, an AI provider key. A free Google Gemini key from Google AI Studio takes about two minutes.
 - **Supported providers**: Groq, Google Gemini, OpenAI.
-- **How it works**: add the key under Settings. Generations that run on your key do not count against the daily limit, and documents can be up to 300 pages. Your provider's own terms and rate limits apply.
+- **How it works**: add the key under Settings. Notes, flashcards, quizzes, chat and podcasts run on your key with no daily limit, and documents can be up to 300 pages. Transcribing recordings has no daily limit with a Groq or OpenAI key; with only a Gemini key it uses 1 daily action per recording. Your provider's own terms and rate limits apply.
 
 ---
 

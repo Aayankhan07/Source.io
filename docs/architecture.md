@@ -85,7 +85,7 @@ Pages are measured by extracted characters: **3,000 characters = 1 page** (`CHAR
 | Limit | Free | Scholar Pass ($9/mo, tier `pro`) | Own API key (BYOK) |
 | :--- | :--- | :--- | :--- |
 | AI actions / day | 25 | 200 | no platform cap (only when the user's key is actually used) |
-| Audio renders / day | 2 | 50 | 2 |
+| Audio renders / day | 2 | 50 | no daily limit |
 | Saved documents | 3 | 100 | plan's limit |
 | Pages per document | 25 | 50 | 300 |
 | Upload size | 50 MB | 100 MB | plan's limit |
@@ -99,7 +99,8 @@ Pages are measured by extracted characters: **3,000 characters = 1 page** (`CHAR
 
 - Keys are saved through the `api_keys` function: shape-checked (`gsk_`, `AIza`, `sk-`), validated with a free models-list call, then encrypted with **AES-256-GCM** using the edge secret `BYOK_ENCRYPTION_KEY`. The additional authenticated data is `userId:provider`, so a ciphertext copied to another row will not decrypt.
 - `user_api_keys` has no client grants at all. The UI reads only provider + last 4 characters (`list` action or the `list_my_api_keys()` RPC).
-- `generate_notes` / `generate_derivatives` use stored keys first (BYOK mode uses **only** the user's keys, never mixing in platform keys) and skip the quota; a key is only ever sent to its own provider. `ingest` uses a stored Groq key for Whisper. `chat` and `generate_podcast` always use the platform Groq key and always charge.
+- `generate_notes` / `generate_derivatives` use stored keys first (BYOK mode uses **only** the user's keys, never mixing in platform keys) and skip the quota; a key is only ever sent to its own provider. `chat` and `generate_podcast` follow the same rule; without a user key they run on the platform Groq key only. `ingest` transcribes with a stored Groq key, then a stored OpenAI key; a Gemini-only user is transcribed on the platform key and charged 1 action. `podcast_audio` skips the daily render limit when any key is stored (audio is rendered on the user's device).
+- Own-key requests pass a short-window abuse guard instead of the quota: `consume_byok_rate_limit` with the limits in `BYOK_RATE_LIMITS` (`_shared/quotas.ts`). It is not a plan limit and is not shown in the UI.
 - Request headers are never trusted to mean BYOK. A legacy body `api_key` starting with `gsk_` still works for notes, derivatives and ingest.
 
 ## Billing ledger

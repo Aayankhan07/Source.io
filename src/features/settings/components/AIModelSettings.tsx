@@ -382,7 +382,7 @@ export default function AIModelSettings() {
               </h3>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              With your own key there is no daily action cap and documents can be up to 300 pages. Source.io works fully without one.
+              With your own key, notes, flashcards, quizzes, chat and podcasts have no daily limit, and documents can be up to 300 pages. Transcribing recordings needs a Groq or OpenAI key for that. Source.io works fully without one.
             </p>
           </div>
           <button

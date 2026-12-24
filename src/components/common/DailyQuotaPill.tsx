@@ -13,7 +13,6 @@ import {
   Zap, 
   AlertTriangle, 
   ShieldCheck, 
-  Cpu, 
   ChevronDown, 
   ChevronUp,
 } from "lucide-react";
@@ -36,7 +35,7 @@ export function DailyQuotaPill(_props: DailyQuotaPillProps = {}) {
     usageCount,
     remaining,
     percentAllowanceRemaining,
-    displayPercentage,
+    transcriptionUsesPlan,
     pillText,
     glowClasses,
     hasByok,
@@ -52,6 +51,14 @@ export function DailyQuotaPill(_props: DailyQuotaPillProps = {}) {
   if (!isAppRoute) {
     return null;
   }
+
+  const activity = [
+    { label: "Questions", count: usageStats.chat, span: "col-span-2" },
+    { label: "Notes", count: usageStats.notes, span: "col-span-2" },
+    { label: "Quizzes", count: usageStats.derivatives, span: "col-span-2" },
+    { label: "Podcasts", count: usageStats.podcast, span: "col-span-3" },
+    { label: "Recordings", count: usageStats.transcribe, span: "col-span-3" },
+  ];
 
   const pillContent = (
     <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
@@ -76,13 +83,15 @@ export function DailyQuotaPill(_props: DailyQuotaPillProps = {}) {
           <span className="hidden sm:inline tabular-nums font-medium">
             {pillText}
           </span>
-          {/* Live Progress Bar */}
-          <div className="hidden sm:block w-9 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden ml-0.5 border border-slate-300/40 dark:border-white/5">
-            <div
-              className="h-full rounded-full transition-all duration-300 bg-slate-900 dark:bg-white"
-              style={{ width: `${Math.max(6, displayPercentage)}%` }}
-            />
-          </div>
+          {/* Live progress bar: only meaningful while the plan's daily limit applies */}
+          {!hasByok && (
+            <div className="hidden sm:block w-9 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden ml-0.5 border border-slate-300/40 dark:border-white/5">
+              <div
+                className="h-full rounded-full transition-all duration-300 bg-slate-900 dark:bg-white"
+                style={{ width: `${Math.max(6, percentAllowanceRemaining)}%` }}
+              />
+            </div>
+          )}
         </button>
       </PopoverTrigger>
 
@@ -91,7 +100,8 @@ export function DailyQuotaPill(_props: DailyQuotaPillProps = {}) {
         align="end"
         sideOffset={8}
         collisionPadding={12}
-        className="w-[320px] p-4 rounded-[26px] bg-white/85 dark:bg-slate-900/85 backdrop-blur-2xl backdrop-saturate-150 border border-slate-200/80 dark:border-white/15 shadow-[0_20px_50px_rgba(15,23,42,0.12),inset_0_1px_1.5px_rgba(255,255,255,0.9)] dark:shadow-[0_24px_54px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.12)] text-foreground select-none"
+        aria-label="AI usage"
+        className="w-[min(320px,calc(100vw-24px))] p-4 rounded-[26px] bg-white/85 dark:bg-slate-900/85 backdrop-blur-2xl backdrop-saturate-150 border border-slate-200/80 dark:border-white/15 shadow-[0_20px_50px_rgba(15,23,42,0.12),inset_0_1px_1.5px_rgba(255,255,255,0.9)] dark:shadow-[0_24px_54px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.12)] text-foreground select-none"
       >
         <div className="space-y-3">
           {/* Header */}
@@ -112,31 +122,33 @@ export function DailyQuotaPill(_props: DailyQuotaPillProps = {}) {
             <div className="flex items-baseline justify-between">
               <div>
                 <span className="text-2xl font-black font-display tracking-tight text-slate-900 dark:text-white">
-                  {hasByok ? "Your key" : `${percentAllowanceRemaining}%`}
+                  {hasByok ? "No daily limit" : `${remaining} of ${dailyLimit}`}
                 </span>
-                <span className="text-xs text-slate-500 dark:text-slate-400 ml-1.5 font-medium">
-                  {hasByok ? `${activeByokProvider} limits apply` : `/ ${remaining} actions left`}
-                </span>
+                {!hasByok && (
+                  <span className="text-xs text-slate-500 dark:text-slate-400 ml-1.5 font-medium">actions left</span>
+                )}
               </div>
               <span className="text-xs font-mono font-bold text-slate-900 dark:text-white">
-                {hasByok ? (byokLast4 ? `••••${byokLast4}` : "Saved") : `${usageCount}/${dailyLimit} used`}
+                {hasByok ? (byokLast4 ? `••••${byokLast4}` : "Saved") : `${usageCount} used`}
               </span>
             </div>
 
-            {/* Progress Bar showing remaining allowance */}
-            <div className="w-full h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all duration-500 bg-slate-900 dark:bg-white"
-                style={{ width: `${Math.max(4, displayPercentage)}%` }}
-              />
-            </div>
+            {/* Progress bar showing remaining allowance */}
+            {!hasByok && (
+              <div className="w-full h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-500 bg-slate-900 dark:bg-white"
+                  style={{ width: `${Math.max(4, percentAllowanceRemaining)}%` }}
+                />
+              </div>
+            )}
 
             {/* Reset Timer & Action Cost toggle */}
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-0.5">
               <span className="flex items-center gap-1">
                 <Clock className="size-3 text-slate-400 shrink-0" />
                 {hasByok
-                  ? "Usage limits are set by your provider"
+                  ? `${activeByokProvider}'s own limits and charges apply`
                   : `Resets in ${timeUntilReset || "midnight UTC"}`}
               </span>
               <button
@@ -151,52 +163,39 @@ export function DailyQuotaPill(_props: DailyQuotaPillProps = {}) {
             </div>
 
             {showAllowanceWhy && (
-              <div className="pt-2 border-t border-slate-200/60 dark:border-white/5 text-xs text-slate-600 dark:text-slate-300 space-y-1">
-                <p className="leading-snug text-slate-500 dark:text-slate-400">Compute weight per action:</p>
-                <div className="grid grid-cols-3 gap-1 pt-0.5 font-mono text-xs">
-                  <span className="p-1 rounded bg-white/70 dark:bg-slate-900/70 backdrop-blur-sm border border-white/50 dark:border-white/5 text-center font-bold text-slate-800 dark:text-slate-200">Chat: 1</span>
-                  <span className="p-1 rounded bg-white/70 dark:bg-slate-900/70 backdrop-blur-sm border border-white/50 dark:border-white/5 text-center font-bold text-slate-800 dark:text-slate-200">Quiz: 4</span>
-                  <span className="p-1 rounded bg-white/70 dark:bg-slate-900/70 backdrop-blur-sm border border-white/50 dark:border-white/5 text-center font-bold text-slate-800 dark:text-slate-200">Notes: 5</span>
-                </div>
-              </div>
+              <p className="pt-2 border-t border-slate-200/60 dark:border-white/5 text-xs leading-snug text-slate-600 dark:text-slate-300">
+                {hasByok
+                  ? "Notes, flashcards, quizzes, chat and podcast scripts run on your key and don't use daily actions."
+                  : "One action each: a chat question, a set of notes, flashcards with a quiz, a podcast script, or a recording to transcribe."}
+              </p>
             )}
           </div>
 
-          {/* Today's Activity Summary (Compact 3 chips) */}
+          {/* Today's activity */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400 px-0.5">
-              <span>Today's Activity</span>
-              <span className="font-mono text-xs text-slate-500">{usageStats.total} used today</span>
-            </div>
-            <div className="grid grid-cols-3 gap-1.5 text-center">
-              <div className="p-2 rounded-xl bg-white/40 dark:bg-white/[0.02] backdrop-blur-sm border border-white/50 dark:border-white/5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.5)]">
-                <span className="block text-xs font-bold font-mono text-slate-800 dark:text-slate-200">{usageStats.chat}</span>
-                <span className="text-xs text-slate-400">Questions</span>
-              </div>
-              <div className="p-2 rounded-xl bg-white/40 dark:bg-white/[0.02] backdrop-blur-sm border border-white/50 dark:border-white/5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.5)]">
-                <span className="block text-xs font-bold font-mono text-slate-800 dark:text-slate-200">{usageStats.notes}</span>
-                <span className="text-xs text-slate-400">Notes</span>
-              </div>
-              <div className="p-2 rounded-xl bg-white/40 dark:bg-white/[0.02] backdrop-blur-sm border border-white/50 dark:border-white/5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.5)]">
-                <span className="block text-xs font-bold font-mono text-slate-800 dark:text-slate-200">{usageStats.derivatives}</span>
-                <span className="text-xs text-slate-400">Quizzes</span>
-              </div>
+            <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 px-0.5">Today&apos;s activity</p>
+            <div className="grid grid-cols-6 gap-1.5 text-center">
+              {activity.map(({ label, count, span }) => (
+                <div
+                  key={label}
+                  className={cn(
+                    "p-2 rounded-xl bg-white/40 dark:bg-white/[0.02] backdrop-blur-sm border border-white/50 dark:border-white/5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.5)]",
+                    span,
+                  )}
+                >
+                  <span className="block text-xs font-bold font-mono text-slate-800 dark:text-slate-200">{count}</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">{label}</span>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* AI Network Status Row (Clean single row) */}
-          <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/40 dark:bg-white/[0.02] backdrop-blur-sm border border-white/50 dark:border-white/5 text-xs">
-            <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-              <Cpu className="size-3.5 text-slate-400 shrink-0" />
-              <span className="text-xs font-medium">{hasByok ? `${activeByokProvider} Key` : "Groq AI Engine"}</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-slate-900 dark:bg-white animate-pulse" />
-              <span className="text-xs font-semibold text-slate-900 dark:text-white">
-                {hasByok ? "Connected" : "Operational"}
-              </span>
-            </div>
-          </div>
+          {/* Gemini can't transcribe audio, so recordings still use the plan's daily actions */}
+          {transcriptionUsesPlan && (
+            <p className="px-3 py-2 rounded-xl bg-white/40 dark:bg-white/[0.02] border border-white/50 dark:border-white/5 text-xs leading-snug text-slate-600 dark:text-slate-300">
+              Transcribing recordings still uses daily actions: {remaining} of {dailyLimit} left. Add a Groq or OpenAI key to remove this limit.
+            </p>
+          )}
 
           {/* Quota Exhausted Warning */}
           {remaining === 0 && !hasByok && (

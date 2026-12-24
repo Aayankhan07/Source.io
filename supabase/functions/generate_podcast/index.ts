@@ -1,18 +1,33 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 import { parseScript } from "./script.ts";
-import { consumeDailyQuota, refundDailyQuota } from "../_shared/quotas.ts";
+import { consumeByokRateLimit, consumeDailyQuota, refundDailyQuota } from "../_shared/quotas.ts";
 import { checkCircuitBreaker } from "../_shared/circuitBreakers.ts";
 import { corsHeadersFor } from "../_shared/cors.ts";
-import { fetchWithTimeout, isUpstreamTimeout, UPSTREAM_TIMEOUTS } from "../_shared/http.ts";
-import { logAiUsage } from "../_shared/telemetry.ts";
+import { isUpstreamTimeout, UPSTREAM_TIMEOUTS } from "../_shared/http.ts";
+import { captureProviderUsage, logAiUsage } from "../_shared/telemetry.ts";
+import {
+  type ByokProvider,
+  byokUnavailableMessage,
+  platformGroqOnly,
+  type ResolvedKeys,
+  resolveProviderKeys,
+} from "../_shared/byok.ts";
+import {
+  AllProvidersFailedError,
+  type Attempt,
+  choosePrimaryProvider,
+  PROVIDER_MODELS,
+  sendChat,
+  UserKeyRejectedError,
+} from "../_shared/engine.ts";
 import { createLogger } from "../_shared/log.ts";
 import { removeDocumentAudio } from "../podcast_audio/storage.ts";
 
 // Script only: audio is rendered in the user's browser (Kokoro-82M) and uploaded via the
 // podcast_audio function, which owns the separate daily audio-render quota.
+// Runs on the user's own saved key when there is one (no daily quota), else on the platform's Groq key.
 // Keep source under 30k chars to fit within Groq's 12k TPM limit
 const MAX_SOURCE_CHARS = 30_000;
-const SCRIPT_MODEL = "openai/gpt-oss-20b";
 
 export const PODCAST_SYSTEM_PROMPT = `You are the lead scriptwriter for "Source.io Audio", an educational podcast engine. You turn any learning material (lecture transcripts, YouTube transcripts, slides, PDFs, textbook pages, or a student's notes) into an engaging two-host audio lesson that helps a student understand and remember the topic.
 
@@ -88,8 +103,6 @@ export async function handler(req: Request): Promise<Response> {
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
   const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
   const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY");
-  if (!GROQ_API_KEY) return json({ error: "GROQ_API_KEY not configured" }, 500);
 
   const userClient = createClient(SUPABASE_URL, ANON, {
     global: { headers: { Authorization: authHeader } },
@@ -148,11 +161,37 @@ export async function handler(req: Request): Promise<Response> {
     if (!breaker.allowed) return json({ error: breaker.message, code: "TEMPORARILY_DISABLED" }, 503);
   }
 
-  // Per-tier limits live in profiles (set server-side only); the RPC enforces them for every tier.
-  const quota = await consumeDailyQuota(admin, userId, 1);
+  // Saved keys decide who pays. Fails closed: an unreadable saved key is an error, never a
+  // silent switch to the platform key.
+  let resolved: ResolvedKeys;
+  try {
+    resolved = platformGroqOnly(await resolveProviderKeys(admin, userId, null));
+  } catch (e) {
+    log.error("key resolution failed", { err: e });
+    return json({ error: byokUnavailableMessage(e), code: "BYOK_UNAVAILABLE", retryable: true }, 503);
+  }
+  const { keys, isByok } = resolved;
+  const promptSource = source.slice(0, MAX_SOURCE_CHARS);
+  const primary = choosePrimaryProvider(promptSource.length, Object.keys(keys) as ByokProvider[]);
+  if (!primary) {
+    return json({ error: "No AI provider is configured. Add your own API key in Settings.", code: "AI_NOT_CONFIGURED" }, 500);
+  }
+
+  // Platform-key requests use the per-tier daily limit in profiles; own-key requests only pass
+  // a short-window abuse guard.
+  const quota = isByok
+    ? await consumeByokRateLimit(admin, userId, "podcast")
+    : await consumeDailyQuota(admin, userId, 1);
   if (!quota.allowed) {
     if (quota.unavailable) {
       return json({ error: "Usage limits are temporarily unavailable. Please retry in a minute.", code: "QUOTA_UNAVAILABLE", retryable: true }, 503);
+    }
+    if (isByok) {
+      return json({
+        error: "You're sending requests very quickly. Please wait a minute and try again.",
+        code: "TOO_MANY_REQUESTS",
+        retryable: true,
+      }, 429);
     }
     return json({
       error: "Daily generation limit reached. Upgrade to Scholar Pass or try again tomorrow.",
@@ -160,7 +199,7 @@ export async function handler(req: Request): Promise<Response> {
     }, 429);
   }
 
-  let quotaCharged = true;
+  let quotaCharged = !isByok;
   let scriptOk = false;
   // Give back the action when the upstream work fails for this request.
   const refundScript = async (reason: string) => {
@@ -186,6 +225,7 @@ export async function handler(req: Request): Promise<Response> {
   }
   const podcastId = podcastRow.id as string;
   const startTime = Date.now();
+  let lastAttempt: Attempt = { provider: primary, model: PROVIDER_MODELS[primary].podcast[0] };
 
   try {
     const userRole = body.user_role;
@@ -195,89 +235,51 @@ export async function handler(req: Request): Promise<Response> {
       podcastStyle ? `Episode Format & Pacing Style: ${podcastStyle}.` : null,
     ].filter(Boolean).join(" ");
 
-    const aiResp = await fetchWithTimeout("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${GROQ_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: SCRIPT_MODEL,
+    const ai = await sendChat(
+      {
         temperature: 0.6,
-        max_tokens: 1800,
+        maxTokens: 1800,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           {
             role: "user",
-            content: `Document title: ${doc.title}\n\nSource:\n${source.slice(0, MAX_SOURCE_CHARS)}\n\n${
+            content: `Document title: ${doc.title}\n\nSource:\n${promptSource}\n\n${
               styleDirective ? `${styleDirective}\n\n` : ""
             }Generate the podcast script now.`,
           },
         ],
-      }),
-    }, UPSTREAM_TIMEOUTS.groqChat);
+      },
+      {
+        keys,
+        primary,
+        task: "podcast",
+        timeoutMs: UPSTREAM_TIMEOUTS.groqChat,
+        onResponse: (a, resp) => {
+          lastAttempt = a;
+          void captureProviderUsage(admin, a.provider, a.model, resp.headers, isByok ? "byok" : "organization");
+        },
+        onWarn: (msg, extra) => log.warn(msg, extra),
+      },
+    );
 
-    if (!aiResp.ok) {
-      const status = aiResp.status;
-      const message = await aiResp.text().catch(() => "");
-      log.error("groq error", { status, body: message.slice(0, 500) });
-
-      let isRateLimit = status === 429 || status === 413;
-      let isTokenLimit = status === 413;
-
-      if (message) {
-        try {
-          const parsed = JSON.parse(message);
-          const code = parsed?.error?.code;
-          const msg = parsed?.error?.message ?? "";
-          if (code === "rate_limit_exceeded" || msg.includes("rate_limit_exceeded") || msg.includes("TPM") || msg.includes("Limit 12000")) {
-            isRateLimit = true;
-            if (msg.includes("too large") || msg.includes("TPM") || status === 413) {
-              isTokenLimit = true;
-            }
-          }
-        } catch {
-          if (message.includes("rate_limit_exceeded") || message.includes("TPM")) {
-            isRateLimit = true;
-          }
-        }
-      }
-
-      if (isRateLimit) {
-        await admin.from("podcasts").update({ status: "failed" }).eq("id", podcastId);
-        await refundScript("upstream_rate_limited");
-        await logAiUsage(admin, {
-          userId, documentId, requestId: log.requestId, feature: "podcast", provider: "groq",
-          model: SCRIPT_MODEL, status: "rate_limited", durationMs: Date.now() - startTime,
-          errorMessage: message.slice(0, 500),
-        });
-        const errorMsg = isTokenLimit
-          ? "Document too large for Groq free-tier rate limits (12,000 TPM limit). Please try a shorter document or upgrade your Groq plan."
-          : "Rate limit reached on Groq's free tier — please wait a moment and try again.";
-        return json({ error: errorMsg }, 429);
-      }
-
-      throw new Error(`AI_SCRIPT_FAILED:${message.slice(0, 200)}`);
-    }
-
-    const aiJson = await aiResp.json();
+    const aiJson = await ai.response.json();
     const script = String(aiJson.choices?.[0]?.message?.content ?? "").trim();
     if (!script) throw new Error("EMPTY_SCRIPT");
 
     // The script call succeeded. The action stays refundable until the podcast is saved.
     scriptOk = true;
-    const scriptInputTokens = Math.round((source.slice(0, MAX_SOURCE_CHARS).length + SYSTEM_PROMPT.length) / 4);
+    const scriptInputTokens = Math.round((promptSource.length + SYSTEM_PROMPT.length) / 4);
     const scriptOutputTokens = Math.round(script.length / 4);
     await logAiUsage(admin, {
       userId,
       documentId,
       requestId: log.requestId,
       feature: "podcast",
-      provider: "groq",
-      model: SCRIPT_MODEL,
+      provider: ai.attempt.provider,
+      model: ai.attempt.model,
       inputTokens: scriptInputTokens,
       outputTokens: scriptOutputTokens,
-      estimatedCostUsd: Number(((scriptInputTokens * 0.05 + scriptOutputTokens * 0.08) / 1_000_000).toFixed(6)),
+      estimatedCostUsd: isByok ? 0 : Number(((scriptInputTokens * 0.05 + scriptOutputTokens * 0.08) / 1_000_000).toFixed(6)),
       status: "succeeded",
       durationMs: Date.now() - startTime,
     });
@@ -299,18 +301,38 @@ export async function handler(req: Request): Promise<Response> {
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     log.error("generate_podcast failed", { err: e });
+    const rejected = e instanceof UserKeyRejectedError;
+    const failed = e instanceof AllProvidersFailedError ? e : null;
+    // Groq answers 413 when one request is larger than the key's per-minute token allowance.
+    const tooLarge = failed?.lastStatus === 413;
+    const rateLimited = !!failed?.rateLimited || tooLarge;
     if (!scriptOk) {
       // The script call itself failed.
       await logAiUsage(admin, {
-        userId, documentId, requestId: log.requestId, feature: "podcast", provider: "groq",
-        model: SCRIPT_MODEL, status: "failed", durationMs: Date.now() - startTime,
+        userId, documentId, requestId: log.requestId, feature: "podcast", provider: lastAttempt.provider,
+        model: lastAttempt.model, status: rateLimited ? "rate_limited" : "failed", durationMs: Date.now() - startTime,
         errorMessage: message.slice(0, 500),
       });
     }
     await admin.from("podcasts").update({ status: "failed" }).eq("id", podcastId);
     await refundScript("script_failed");
-    if (isUpstreamTimeout(e)) {
+    if (rejected) return json({ error: message, code: "BYOK_KEY_INVALID" }, 400);
+    if (tooLarge) {
+      return json({
+        error: "This document is too large for the AI provider's per-minute limit. Please try a shorter document.",
+        code: "SOURCE_TOO_LARGE",
+      }, 413);
+    }
+    if (rateLimited) {
+      return isByok
+        ? json({ error: "Your AI provider's rate limit was reached. Please wait a moment and try again.", code: "BYOK_RATE_LIMITED", retryable: true }, 429)
+        : json({ error: "The AI provider's rate limit was reached. Please wait a moment and try again.", code: "RATE_LIMITED", retryable: true }, 429);
+    }
+    if (isUpstreamTimeout(e) || failed?.lastStatus === 504) {
       return json({ error: "The AI provider did not respond in time. Please try again.", code: "UPSTREAM_TIMEOUT", retryable: true }, 504);
+    }
+    if (failed) {
+      return json({ error: "The AI provider is temporarily unavailable. Please try again.", code: "UPSTREAM_UNAVAILABLE", retryable: true }, 502);
     }
     return json({ error: message }, 500);
   }

@@ -119,6 +119,7 @@ Progress and the per-document job lock: `kind`, `status`, `progress` (0–100), 
 | :--- | :--- | :--- |
 | `consume_daily_quota(p_user_id, p_cost)` | `service_role` | Atomic, row-locked deduction with lazy UTC rollover; matches on `user_id`. Returns boolean |
 | `consume_daily_tts_quota(p_user_id, p_cost)` | `service_role` | Same for audio renders |
+| `consume_byok_rate_limit(p_user_id, p_bucket, p_limit, p_window_seconds)` | `service_role` | Short-window abuse guard for requests on a user's own key; counters in `byok_rate_limits` |
 | `refund_daily_quota` / `refund_daily_tts_quota(p_user_id, p_cost)` | `service_role` | Gives back usage after an upstream failure. Never below 0; only today's counter |
 | `replace_document_derivatives(p_document_id, p_user_id, p_flashcards, p_quiz, p_questions)` | `service_role` | Deletes and re-inserts flashcards, quiz and questions in one transaction (advisory-locked). Returns `{quiz_id, flashcards_count, questions_count}` |
 | `apply_billing_event(p_event_id, p_event_name, p_user_id, p_webhook_id, p_payload, p_subscription, p_entitlement)` | `service_role` | Ledger insert + subscription upsert + profile entitlement in one transaction. Returns `duplicate`, `recorded`, `unknown_user`, `stale` or `applied` |
@@ -142,7 +143,7 @@ RLS is enabled on every table. The default pattern is owner-only policies on `au
 | `document_chunks` | owner select/delete |
 | `jobs`, `note_sections`, `subscriptions` | owner select only |
 | `ai_usage_logs`, `ai_feedback` | owner select (+ insert for feedback) |
-| `user_api_keys`, `billing_events` | none |
+| `user_api_keys`, `billing_events`, `byok_rate_limits` | none |
 | `provider_usage`, `system_circuit_breakers` | any authenticated user can read |
 
 **A new table with RLS on and no policies is invisible to clients**, which looks exactly like "the data disappeared".
@@ -182,5 +183,6 @@ Applied in filename order. Never edit an applied migration; add a new one.
 | `20261126130000_phase2_podcast_audio` | `podcasts.audio_path`, podcasts bucket limits |
 | `20261126140000_phase2_learning_progress` | `flashcard_reviews` |
 | `20261126150000_phase2_document_length_cap` | `enforce_document_length_cap` |
+| `20261225090000_byok_rate_limits` | `byok_rate_limits`, `consume_byok_rate_limit`, `whisper-1` price row |
 
 Destructive steps to know before applying to production: `20261126100000` deletes duplicate notes/podcasts/quizzes, and `20261126110000` nulls every embedding. See [deployment](./deployment.md) and the [runbook](./runbook.md#rolling-back-a-migration).

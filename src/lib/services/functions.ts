@@ -84,6 +84,12 @@ export async function functionError(resp: Response, fallback: string): Promise<E
       return new Error("Saved API keys are temporarily unavailable. Nothing was charged — please retry shortly.");
     case "BYOK_KEY_INVALID":
       return new Error("Your saved API key was rejected by the provider. Check or replace it in Settings → AI & Models.");
+    case "BYOK_RATE_LIMITED":
+      return new Error("Your AI provider's rate limit was reached. Wait a moment, or check your usage with that provider.");
+    case "TOO_MANY_REQUESTS":
+      return new Error(errorText || "You're sending requests very quickly. Please wait a minute and try again.");
+    case "SOURCE_TOO_LARGE":
+      return new Error(errorText || "This document is too large for the AI provider's per-minute limit.");
     case "RATE_LIMITED":
       return new Error("The AI provider is busy right now. Please wait about 30 seconds and try again.");
     case "NOTES_INCOMPLETE":

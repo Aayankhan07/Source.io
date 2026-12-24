@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import {
+  consumeByokRateLimit,
   consumeDailyQuota,
   enforceDailyQuota,
   consumeDailyTtsQuota,
@@ -89,5 +90,19 @@ describe("quota refunds", () => {
     expect(await refundDailyQuota({ rpc } as never, "u", -1)).toBe(false);
     expect(await refundDailyQuota({ rpc } as never, "u", 1.5)).toBe(false);
     expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("consumeByokRateLimit", () => {
+  it("passes the bucket's limit to the RPC and fails closed", async () => {
+    const rpc = vi.fn(async () => ({ data: true, error: null }));
+    expect(await consumeByokRateLimit({ rpc } as never, "u", "chat")).toEqual({ allowed: true });
+    expect(rpc).toHaveBeenCalledWith("consume_byok_rate_limit", {
+      p_user_id: "u", p_bucket: "chat", p_limit: 20, p_window_seconds: 60,
+    });
+    expect(await consumeByokRateLimit(fakeAdmin(async () => ({ data: false, error: null })), "u", "audio"))
+      .toEqual({ allowed: false });
+    expect(await consumeByokRateLimit(fakeAdmin(async () => ({ data: null, error: { message: "x" } })), "u", "audio"))
+      .toEqual({ allowed: false, unavailable: true });
   });
 });

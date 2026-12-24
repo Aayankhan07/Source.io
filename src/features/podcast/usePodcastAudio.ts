@@ -22,6 +22,7 @@ export type AudioJob =
 export function usePodcastAudio(documentId: string | null | undefined, refreshKey: string) {
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [rendersRemaining, setRendersRemaining] = useState<number | null>(null);
+  const [unlimited, setUnlimited] = useState(false);
   const [urlLoading, setUrlLoading] = useState(false);
   const [job, setJob] = useState<AudioJob>({ phase: "idle" });
   const [support, setSupport] = useState<RenderSupport | null>(null);
@@ -48,6 +49,7 @@ export function usePodcastAudio(documentId: string | null | undefined, refreshKe
       if (signal?.aborted) return;
       setAudioUrl(res.url);
       setRendersRemaining(res.rendersRemaining);
+      setUnlimited(res.unlimited);
     } catch (err) {
       if ((err as Error)?.name !== "AbortError") console.warn("podcast audio url failed", err);
     } finally {
@@ -96,7 +98,8 @@ export function usePodcastAudio(documentId: string | null | undefined, refreshKe
 
       setJob({ phase: "uploading" });
       const res = await uploadPodcastAudio(documentId, encoded);
-      if (res.rendersRemaining !== null) setRendersRemaining(res.rendersRemaining);
+      if (res.rendersRemaining !== null || res.unlimited) setRendersRemaining(res.rendersRemaining);
+      setUnlimited(res.unlimited);
       if (res.url) setAudioUrl(res.url);
       else await refreshUrl();
       setJob({ phase: "idle" });
@@ -122,6 +125,7 @@ export function usePodcastAudio(documentId: string | null | undefined, refreshKe
   return {
     audioUrl,
     rendersRemaining,
+    unlimited,
     urlLoading,
     job,
     support,

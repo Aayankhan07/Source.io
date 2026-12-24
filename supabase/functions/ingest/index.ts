@@ -1,6 +1,7 @@
 // Ingest edge function: extracts raw_text from a document, enforces plan limits and marks it ready.
 // Supports: text/pdf/docx (raw_text already provided by client), youtube (best-effort captions,
-// Beta), audio/video (Groq Whisper v3 transcription, 1 daily action). PDF/DOCX parsing happens in
+// Beta), audio/video (Whisper transcription: free on the user's own Groq or OpenAI key, otherwise
+// 1 daily action on the platform's Groq key). PDF/DOCX parsing happens in
 // the browser.
 import { checkCircuitBreaker } from "../_shared/circuitBreakers.ts";
 import { acquireJobLock, completeJob, startJobHeartbeat } from "../_shared/jobLock.ts";
@@ -9,8 +10,17 @@ import { logAiUsage } from "../_shared/telemetry.ts";
 import { createLogger } from "../_shared/log.ts";
 import { authenticateRequest } from "../_shared/auth.ts";
 import { corsHeadersFor } from "../_shared/cors.ts";
-import { loadUserKey, resolveGroqKey } from "../_shared/byok.ts";
-import { consumeDailyQuota, refundDailyQuota } from "../_shared/quotas.ts";
+import { type ByokProvider, byokUnavailableMessage, keyMatchesProvider, listStoredProviders, loadUserKey } from "../_shared/byok.ts";
+import { UserKeyRejectedError } from "../_shared/engine.ts";
+import { consumeByokRateLimit, consumeDailyQuota, refundDailyQuota } from "../_shared/quotas.ts";
+import {
+  transcribe,
+  TRANSCRIPTION_MODELS,
+  TRANSCRIPTION_PROVIDERS,
+  TranscriptionError,
+  type TranscriptionKey,
+  type TranscriptionResult,
+} from "../_shared/transcribe.ts";
 import {
   documentAllowance,
   documentTooLongMessage,
@@ -19,8 +29,7 @@ import {
   uploadTooLargeMessage,
 } from "../_shared/planLimits.ts";
 
-const WHISPER_MAX_BYTES = 25 * 1024 * 1024; // Groq Whisper limit: 25MB
-const WHISPER_MODEL = "whisper-large-v3";
+const WHISPER_MAX_BYTES = 25 * 1024 * 1024; // Whisper upload limit on Groq and OpenAI
 /** Total time allowed for all YouTube caption attempts. */
 const YOUTUBE_BUDGET_MS = 20_000;
 
@@ -111,27 +120,6 @@ function parseTimedText(xml: string): string {
     .trim();
 }
 
-async function transcribeWithGroq(file: Blob, filename: string, apiKey: string): Promise<string> {
-  const fd = new FormData();
-  fd.append("file", file, filename);
-  fd.append("model", WHISPER_MODEL);
-  fd.append("response_format", "json");
-  fd.append("temperature", "0");
-
-  const resp = await fetchWithTimeout("https://api.groq.com/openai/v1/audio/transcriptions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}` },
-    body: fd,
-  }, UPSTREAM_TIMEOUTS.whisper);
-  if (!resp.ok) {
-    const t = await resp.text().catch(() => "");
-    if (resp.status === 429) throw new Error("RATE_LIMITED: Groq rate limit reached. Try again in a minute.");
-    throw new Error(`GROQ_WHISPER_${resp.status}:${t.slice(0, 160)}`);
-  }
-  const j = await resp.json().catch(() => ({}));
-  return String(j?.text ?? "").trim();
-}
-
 /** Size of a storage object from its listing metadata, or null when unknown. */
 // deno-lint-ignore no-explicit-any
 async function storageObjectSize(admin: any, bucket: string, path: string): Promise<number | null> {
@@ -201,18 +189,17 @@ Deno.serve(async (req) => {
     ? profile!.active_docs_limit as number
     : TIER_LIMITS.free.activeDocsLimit;
 
-  // BYOK: the long-document allowance (and skipping the Whisper charge) applies only when the
-  // user's own Groq key is used: a stored key, or a legacy body `gsk_` key.
-  const platformKey = Deno.env.get("GROQ_API_KEY");
-  let groq = resolveGroqKey(body.api_key, platformKey);
+  // Any saved key (or a legacy body `gsk_` key) gives the long-document allowance, matching the
+  // enforce_document_length_cap trigger.
+  const legacyGroqKey = body.api_key?.trim().startsWith("gsk_") ? body.api_key.trim() : null;
+  let storedProviders: ByokProvider[];
   try {
-    const stored = await loadUserKey(admin, userId, "groq");
-    if (stored && stored.trim().startsWith("gsk_")) groq = { apiKey: stored.trim(), isByok: true };
+    storedProviders = await listStoredProviders(admin, userId);
   } catch (e) {
-    // Unreadable stored key: stay on the platform key, which keeps the stricter limits and quota.
-    log.warn("stored groq key unavailable; using platform limits", { err: e });
+    log.error("saved key lookup failed", { err: e });
+    return json({ error: byokUnavailableMessage(e), code: "BYOK_UNAVAILABLE", retryable: true }, 503);
   }
-  const allowance = documentAllowance(tier, groq.isByok);
+  const allowance = documentAllowance(tier, storedProviders.length > 0 || !!legacyGroqKey);
 
   // Same active-document limit as the DB trigger (check_user_active_document_limit).
   const { count: activeCount, error: countErr } = await admin
@@ -283,7 +270,32 @@ Deno.serve(async (req) => {
         rawText = await fetchYouTubeTranscript(id);
       } else if (doc.source_type === "audio" || doc.source_type === "video") {
         if (!doc.source_url) throw new Error("MISSING_FILE_PATH");
-        if (!groq.apiKey) throw new Error("GROQ_API_KEY_NOT_CONFIGURED");
+
+        // The user's own Groq / OpenAI keys come first. Without one (Gemini can't run Whisper),
+        // the platform key is used and the action is charged. An unreadable saved key is an
+        // error, never a silent switch to the platform key.
+        const transcriptionKeys: TranscriptionKey[] = [];
+        for (const provider of TRANSCRIPTION_PROVIDERS) {
+          if (!storedProviders.includes(provider)) continue;
+          let key: string | null;
+          try {
+            key = await loadUserKey(admin, userId, provider);
+          } catch (e) {
+            throw new IngestError("BYOK_UNAVAILABLE", byokUnavailableMessage(e), 503);
+          }
+          if (key && keyMatchesProvider(provider, key)) {
+            transcriptionKeys.push({ provider, apiKey: key.trim(), userOwned: true });
+          }
+        }
+        if (legacyGroqKey && !transcriptionKeys.some((k) => k.provider === "groq")) {
+          transcriptionKeys.unshift({ provider: "groq", apiKey: legacyGroqKey, userOwned: true });
+        }
+        const ownKey = transcriptionKeys.length > 0;
+        if (!ownKey) {
+          const platformKey = Deno.env.get("GROQ_API_KEY");
+          if (!platformKey) throw new Error("GROQ_API_KEY_NOT_CONFIGURED");
+          transcriptionKeys.push({ provider: "groq", apiKey: platformKey, userOwned: false });
+        }
 
         // Plan upload size, checked from storage metadata before downloading when possible.
         const knownSize = await storageObjectSize(admin, "uploads", doc.source_url);
@@ -307,14 +319,21 @@ Deno.serve(async (req) => {
           );
         }
 
-        if (!groq.isByok) {
+        if (ownKey) {
+          const rate = await consumeByokRateLimit(admin, userId, "transcribe");
+          if (!rate.allowed) {
+            throw rate.unavailable
+              ? new IngestError("QUOTA_UNAVAILABLE", "Usage limits are temporarily unavailable. Please retry in a minute.", 503)
+              : new IngestError("TOO_MANY_REQUESTS", "You're sending requests very quickly. Please wait a minute and try again.", 429);
+          }
+        } else {
           const quota = await consumeDailyQuota(admin, userId, 1);
           if (!quota.allowed) {
             throw quota.unavailable
               ? new IngestError("QUOTA_UNAVAILABLE", "Usage limits are temporarily unavailable. Please retry in a minute.", 503)
               : new IngestError(
                 "QUOTA_EXCEEDED",
-                "You've used today's AI actions. They reset at 00:00 UTC — or upgrade, or add your own API key in Settings.",
+                "You've used today's AI actions. They reset at 00:00 UTC — or upgrade, or add your own Groq or OpenAI key in Settings.",
                 429,
               );
           }
@@ -325,9 +344,14 @@ Deno.serve(async (req) => {
         const filename = doc.source_url.split("/").pop() ?? "audio";
         const blob = new Blob([ab], { type: file.type || "application/octet-stream" });
         const whisperStart = Date.now();
+        let transcript: TranscriptionResult;
         try {
-          rawText = await transcribeWithGroq(blob, filename, groq.apiKey);
+          transcript = await transcribe(blob, filename, transcriptionKeys);
+          rawText = transcript.text;
         } catch (whisperErr) {
+          const failedProvider = whisperErr instanceof TranscriptionError
+            ? whisperErr.provider
+            : transcriptionKeys[transcriptionKeys.length - 1].provider;
           const whisperMsg = whisperErr instanceof Error ? whisperErr.message : String(whisperErr);
           await refundOnce(isUpstreamTimeout(whisperErr) ? "whisper_timeout" : "whisper_failed");
           await logAiUsage(admin, {
@@ -335,12 +359,15 @@ Deno.serve(async (req) => {
             documentId,
             requestId: log.requestId,
             feature: "transcribe",
-            provider: "groq",
-            model: WHISPER_MODEL,
+            provider: failedProvider,
+            model: TRANSCRIPTION_MODELS[failedProvider],
             status: whisperMsg.startsWith("RATE_LIMITED") ? "rate_limited" : "failed",
             durationMs: Date.now() - whisperStart,
             errorMessage: whisperMsg,
           });
+          if (whisperErr instanceof UserKeyRejectedError) {
+            throw new IngestError("BYOK_KEY_INVALID", whisperErr.message, 400);
+          }
           throw whisperErr;
         }
         await logAiUsage(admin, {
@@ -348,19 +375,19 @@ Deno.serve(async (req) => {
           documentId,
           requestId: log.requestId,
           feature: "transcribe",
-          provider: "groq",
-          model: WHISPER_MODEL,
+          provider: transcript.provider,
+          model: transcript.model,
           // Whisper bills per audio second (unknown here): input_tokens holds the audio size in
           // bytes, output_tokens the estimated transcript tokens.
           inputTokens: ab.byteLength,
           outputTokens: Math.round(rawText.length / 4),
           status: rawText ? "succeeded" : "failed",
           durationMs: Date.now() - whisperStart,
-          errorMessage: rawText ? null : "GROQ_WHISPER_EMPTY_TRANSCRIPT",
+          errorMessage: rawText ? null : "WHISPER_EMPTY_TRANSCRIPT",
         });
         if (!rawText) {
           await refundOnce("whisper_empty");
-          throw new Error("GROQ_WHISPER_EMPTY_TRANSCRIPT");
+          throw new Error("WHISPER_EMPTY_TRANSCRIPT");
         }
         quotaCharged = false; // the transcription happened; the action is spent
         await updateJob({ progress: 65 });

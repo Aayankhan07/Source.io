@@ -4,13 +4,13 @@ Ten Deno functions plus shared modules in `supabase/functions/` (11 directories 
 
 | Function | Purpose | Auth | Costs |
 | :--- | :--- | :--- | :--- |
-| `ingest` | YouTube captions / Whisper transcription, page cap, duplicate check | user JWT | 1 action for Whisper (platform key) |
+| `ingest` | YouTube captions / Whisper transcription, page cap, duplicate check | user JWT | 1 action for Whisper (own Groq or OpenAI key: free) |
 | `embed_chunks` | Chunk + embed with gte-small | user JWT | free |
 | `generate_notes` | Section-by-section notes, SSE | user JWT | 1 action per completed document (BYOK: free) |
 | `generate_derivatives` | Flashcards + quiz | user JWT | 1 action (BYOK: free) |
-| `chat` | RAG chat with citations, SSE | user JWT | 1 action per message, always |
-| `generate_podcast` | Two-host podcast script | user JWT | 1 action, always |
-| `podcast_audio` | Meter + signed URLs for browser-rendered audio | user JWT | 1 audio render on `start` |
+| `chat` | RAG chat with citations, SSE | user JWT | 1 action per message (BYOK: free) |
+| `generate_podcast` | Two-host podcast script | user JWT | 1 action (BYOK: free) |
+| `podcast_audio` | Meter + signed URLs for browser-rendered audio | user JWT | 1 audio render on `start` (BYOK: free) |
 | `api_keys` | Save / test / list / delete encrypted BYOK keys | user JWT | free |
 | `delete_account` | Delete storage + auth user | user JWT | free |
 | `billing-webhook` | Lemon Squeezy events → ledger, subscription, tier | HMAC `X-Signature` | n/a |
@@ -23,11 +23,12 @@ Ten Deno functions plus shared modules in `supabase/functions/` (11 directories 
 - **CORS** — `_shared/cors.ts`: `ALLOWED_ORIGIN` is a comma-separated allow-list; a listed request origin is echoed, otherwise the first entry is returned. Unset or `*` sends `*` (never echoes). `billing-webhook` sends no CORS headers.
 - **Errors** — JSON `{ "error": "<message safe to show>", "code": "<STABLE_CODE>", "retryable"?: true }`. Some older paths return only `error` (noted below).
 - **Quotas** — `_shared/quotas.ts` calls the `consume_daily_quota` / `consume_daily_tts_quota` RPCs. They fail **closed**: an RPC error is 503 `QUOTA_UNAVAILABLE`; over the limit is 429 `QUOTA_EXCEEDED` (`AUDIO_QUOTA_EXCEEDED` for renders). After charging, any upstream failure refunds once (`refund_daily_quota`).
+- **BYOK rate limit** — own-key requests skip the quota and call `consume_byok_rate_limit` instead: chat 20/min, podcast scripts 5/min, transcription 5/min, audio 20/hour. Over it → 429 `TOO_MANY_REQUESTS`; RPC error → 503 `QUOTA_UNAVAILABLE` (fails closed).
 - **BYOK** — decided by the server only (`_shared/byok.ts`). Request headers are ignored. See [architecture](./architecture.md#byok-key-vault).
 - **Circuit breakers** — `chat`, `generate_notes`, `generate_derivatives` check `ai_requests_enabled`; `ingest` checks `uploads_enabled`. Off → 503 (`AI_PAUSED` / `UPLOADS_DISABLED`; `chat` sends no code). A database error while reading the breaker is treated as "on" (fails open).
 - **Job lock** — `_shared/jobLock.ts`: insert of a `running` job, protected by a partial unique index. Busy → 409 `ACTIVE_JOB_RUNNING`; lock error → 503 `JOB_LOCK_UNAVAILABLE` (fails closed). Heartbeat every ~10 s; stale after 120 s.
 - **Timeouts** — every upstream call goes through `_shared/http.ts` `fetchWithTimeout`: Groq chat 60 s (streams: 60 s until headers), Whisper 120 s, YouTube 15 s (20 s total budget), key validation 10 s. Timeouts become 504 `UPSTREAM_TIMEOUT`.
-- **Engine** — `_shared/engine.ts` (notes, derivatives, overview). Providers: Groq (`openai/gpt-oss-120b` → `gpt-oss-20b` → `llama-3.1-8b-instant`), Gemini (`gemini-2.5-flash-lite`), OpenAI (`gpt-4o-mini`, BYOK only). Sources over 20,000 characters start on Gemini when a Gemini key is available. 429/5xx/timeouts move to the next provider; if every attempt was rate-limited it waits for the shortest `retry-after` (max 20 s) and tries once more. A 401/403 on a user's own key stops immediately with `BYOK_KEY_INVALID`.
+- **Engine** — `_shared/engine.ts` (notes, derivatives, overview, chat, podcast). Providers: Groq (`openai/gpt-oss-120b` → `gpt-oss-20b` → `llama-3.1-8b-instant`), Gemini (`gemini-2.5-flash-lite`), OpenAI (`gpt-4o-mini`, BYOK only). Sources over 20,000 characters start on Gemini when a Gemini key is available. 429/5xx/timeouts move to the next provider; if every attempt was rate-limited it waits for the shortest `retry-after` (max 20 s) and tries once more. A rejected user key (401/403, or Gemini's 400 `API_KEY_INVALID`) stops immediately with `BYOK_KEY_INVALID`.
 - **Logging** — `_shared/log.ts` JSON lines with `requestId`; `ai_usage_logs` rows for every AI call (including `embed` and `tts`).
 - **supabase-js** — one version everywhere: `https://esm.sh/@supabase/supabase-js@2.57.4`.
 
@@ -39,7 +40,7 @@ Set with `supabase secrets set` (never in a `NEXT_PUBLIC_` variable):
 | :--- | :--- | :--- |
 | `GROQ_API_KEY` | yes | chat, generate_podcast, ingest (Whisper), notes/derivatives (short docs, fallback) |
 | `GEMINI_API_KEY` | recommended | notes/derivatives for long documents and as 429 fallback. Without it everything runs on Groq |
-| `BYOK_ENCRYPTION_KEY` | yes for BYOK | api_keys, notes, derivatives, ingest. Base64 of 32 random bytes (`openssl rand -base64 32`). Missing → saving keys returns 503 `BYOK_UNAVAILABLE` |
+| `BYOK_ENCRYPTION_KEY` | yes for BYOK | api_keys, notes, derivatives, chat, generate_podcast, ingest. Base64 of 32 random bytes (`openssl rand -base64 32`). Missing → saving keys returns 503 `BYOK_UNAVAILABLE` |
 | `ALLOWED_ORIGIN` | yes in prod | all browser-facing functions |
 | `LEMONSQUEEZY_WEBHOOK_SECRET` | yes | billing-webhook (refuses everything without it) |
 | `NOTES_TIME_BUDGET_MS` | optional | generate_notes; default 120000. Keep below the platform wall-clock limit |
@@ -56,7 +57,7 @@ Called by the browser for `youtube`, `audio` and `video` documents (text/PDF/DOC
 - `youtube`: best-effort captions (labelled beta in the UI); failure is 422 `YOUTUBE_TRANSCRIPT_UNAVAILABLE` with paste-the-transcript instructions.
 - `audio`/`video`: plan upload size (50/100 MB), then Whisper's 25 MB limit, then **1 action** (skipped with the user's stored or body Groq key), Groq `whisper-large-v3`. Refunded if transcription fails or is empty.
 
-Then: strip null bytes, at least 20 characters, page cap (`DOCUMENT_TOO_LONG`; BYOK raises it to 300 pages), SHA-256 duplicate check, `status = 'ready'`. Failures set `documents.status = 'failed'` and `error_code` to the code or message (for example `DOCUMENT_TOO_LONG`, `DUPLICATE_OF:<id>`, `MISSING_FILE_PATH`, `FILE_DOWNLOAD_FAILED`, `EMPTY_OR_TOO_SHORT`, `GROQ_WHISPER_EMPTY_TRANSCRIPT`, `GROQ_API_KEY_NOT_CONFIGURED`); unclassified errors return 500 `INGEST_FAILED`.
+Then: strip null bytes, at least 20 characters, page cap (`DOCUMENT_TOO_LONG`; BYOK raises it to 300 pages), SHA-256 duplicate check, `status = 'ready'`. Failures set `documents.status = 'failed'` and `error_code` to the code or message (for example `DOCUMENT_TOO_LONG`, `DUPLICATE_OF:<id>`, `MISSING_FILE_PATH`, `FILE_DOWNLOAD_FAILED`, `EMPTY_OR_TOO_SHORT`, `WHISPER_EMPTY_TRANSCRIPT`, `GROQ_API_KEY_NOT_CONFIGURED`); unclassified errors return 500 `INGEST_FAILED`.
 
 ## `embed_chunks`
 
@@ -89,13 +90,13 @@ Source preference: complete `note_sections` → saved notes split into sections 
 
 **Request** `{ "document_id", "message" }` → `text/event-stream`.
 
-Always uses the platform Groq key (`openai/gpt-oss-20b`, 800 max tokens, last 10 messages of history) and always costs 1 action. Steps: breaker → ownership → quota → make sure the index is complete (embeds missing chunks inline, 60 s budget; 409 `DOCUMENT_INDEXING` if another request holds the index lock and nothing is searchable yet; 500 `INDEX_FAILED`) → embed the question with gte-small → `match_document_chunks` top 6 → save the user message → stream. The first frame is `event: citations` with `[{n, order_index, similarity, text}]`; the assistant reply is saved with the same `citations`. Refunded on upstream error, timeout (504) or an empty stream. Upstream errors return `{error}` only, with 429 or 500.
+Runs on the user's saved keys when there are any (no daily quota), else on the platform Groq key for 1 action. Groq `openai/gpt-oss-20b`, Gemini `gemini-2.5-flash-lite` or OpenAI `gpt-4o-mini`; 800 max tokens, last 10 messages of history. Steps: breaker → ownership → key resolution → quota or BYOK rate limit → make sure the index is complete (embeds missing chunks inline, 60 s budget; 409 `DOCUMENT_INDEXING` if another request holds the index lock and nothing is searchable yet; 500 `INDEX_FAILED`) → embed the question with gte-small → `match_document_chunks` top 6 → save the user message → stream. The first frame is `event: citations` with `[{n, order_index, similarity, text}]`; the assistant reply is saved with the same `citations`. Refunded on upstream error, timeout (504) or an empty stream. Upstream errors carry codes: 400 `BYOK_KEY_INVALID`, 429 `BYOK_RATE_LIMITED` / `RATE_LIMITED`, 502 `UPSTREAM_UNAVAILABLE`, 504 `UPSTREAM_TIMEOUT`; unreadable saved keys → 503 `BYOK_UNAVAILABLE`.
 
 ## `generate_podcast`
 
 **Request** `{ "document_id", "user_role"?, "podcast_style"? }` (`voice_duo` and `mode` are accepted and ignored) → `{ "ok": true, "status": "ready", "script": "Host 1: …", "audio_url": null }`.
 
-Writes the script only. Source = saved notes if present, else `raw_text` (truncated to 30,000 characters); under 80 characters → 400. Charges **1 action** after the ownership and source checks, upserts the `podcasts` row (`generating`), calls Groq `openai/gpt-oss-20b`, validates that the script splits into two hosts, saves it with `audio_url`/`audio_path` cleared and deletes old audio. Failures set `status = 'failed'` and refund; most return `{error}` only (500), timeouts 504 `UPSTREAM_TIMEOUT`, quota errors carry codes.
+Writes the script only. Source = saved notes if present, else `raw_text` (truncated to 30,000 characters); under 80 characters → 400. Charges **1 action** (none on the user's own key) after the ownership and source checks, upserts the `podcasts` row (`generating`), calls the engine (same models as `chat`), validates that the script splits into two hosts, saves it with `audio_url`/`audio_path` cleared and deletes old audio. Failures set `status = 'failed'` and refund. Provider errors carry the same codes as `chat`, plus 413 `SOURCE_TOO_LARGE`; an unusable script returns `{error}` only (500).
 
 ## `podcast_audio`
 
@@ -103,9 +104,9 @@ Audio is synthesized in the browser with Kokoro-82M (`kokoro-js`, Web Worker, en
 
 | Request | Response |
 | :--- | :--- |
-| `{ "action": "start", "document_id", "ext"?: "ogg"\|"webm"\|"wav" }` | Consumes **1 audio render**; `{ path, token, upload_url, content_type, renders_remaining }`. Refunded if the signed upload URL cannot be created |
+| `{ "action": "start", "document_id", "ext"?: "ogg"\|"webm"\|"wav" }` | Consumes **1 audio render** (none when the user has any saved key; unfinished uploads are deleted first); `{ path, token, upload_url, content_type, renders_remaining, unlimited }`. Refunded if the signed upload URL cannot be created |
 | `{ "action": "finish", "document_id", "path" }` | Verifies the path is `{user}/{doc}/{digits}.{ext}` and the object exists and is non-empty; sets `podcasts.audio_path`, deletes older files, logs a `tts` usage row; `{ ok, path, url, expires_in: 3600 }` |
-| `{ "action": "url", "document_id" }` | `{ url, expires_in?, renders_remaining }`; a 1-hour signed URL, or the legacy `audio_url`, or `null` |
+| `{ "action": "url", "document_id" }` | `{ url, expires_in?, renders_remaining, unlimited }` (`renders_remaining` is `null` when `unlimited`); a 1-hour signed URL, or the legacy `audio_url`, or `null` |
 
 Errors: 409 `NO_SCRIPT` (start/finish before a script exists), 429 `AUDIO_QUOTA_EXCEEDED`, 503 `QUOTA_UNAVAILABLE`; path/upload problems return `{error}` only (400/404/500).
 
@@ -172,8 +173,11 @@ Every `code` the functions return (from `grep -rn "code:" supabase/functions`).
 | `DOCUMENT_INDEXING` | 409 | chat | Index being built elsewhere; retry shortly |
 | `INDEX_FAILED` | 500 | chat | Inline indexing failed |
 | `EMBED_FAILED` | 500 | embed_chunks | Embedding/upsert failed; retryable |
-| `BYOK_UNAVAILABLE` | 503 | notes, derivatives, api_keys | `BYOK_ENCRYPTION_KEY` missing/invalid, or stored keys unreadable |
-| `BYOK_KEY_INVALID` | 400 | notes, derivatives, api_keys | Provider rejected the user's key, or wrong key shape |
+| `TOO_MANY_REQUESTS` | 429 | chat, generate_podcast, podcast_audio, ingest | Own-key abuse guard hit |
+| `BYOK_RATE_LIMITED` | 429 | chat, generate_podcast | The user's own provider rate-limited them |
+| `SOURCE_TOO_LARGE` | 413 | generate_podcast | One request exceeds the provider's per-minute token limit |
+| `BYOK_UNAVAILABLE` | 503 | notes, derivatives, chat, generate_podcast, ingest, api_keys | `BYOK_ENCRYPTION_KEY` missing/invalid, or stored keys unreadable |
+| `BYOK_KEY_INVALID` | 400 | notes, derivatives, chat, generate_podcast, ingest, api_keys | Provider rejected the user's key, or wrong key shape |
 | `BYOK_DECRYPT_FAILED` | 503 | api_keys | Stored ciphertext cannot be decrypted; delete and re-save |
 | `RATE_LIMITED` | 429 | notes, derivatives, ingest, api_keys | Provider rate limit after fallbacks |
 | `UPSTREAM_UNAVAILABLE` | 502/504 | notes, derivatives, api_keys | Every provider attempt failed |

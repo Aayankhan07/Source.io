@@ -91,9 +91,8 @@ export default function UploadDialog({
     staleTime: 60_000,
   });
   const plan = planForTier(tier);
-  const hasOwnGroqKey = storedKeys.hasKey("groq");
-  // A user's own Groq key lifts the per-document page cap to the BYOK plan's (never lowers it).
-  const maxChars = Math.max(maxCharsFor(plan.id), hasOwnGroqKey ? maxCharsFor(PLANS.byok.id) : 0);
+  // Any saved API key lifts the per-document page cap to the BYOK plan's (never lowers it).
+  const maxChars = Math.max(maxCharsFor(plan.id), storedKeys.hasAnyKey ? maxCharsFor(PLANS.byok.id) : 0);
   const maxFileBytes = plan.uploadMb * 1024 * 1024;
   const docLimit = plan.documents;
 

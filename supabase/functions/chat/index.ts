@@ -1,8 +1,9 @@
 /// <reference types="https://esm.sh/@supabase/functions-js@2.4.1/src/edge-runtime.d.ts" />
 // RAG streaming chat for a document. Embeds the question, retrieves top-k chunks,
-// streams Gemini response, persists messages, and returns citations as a leading SSE event.
-import { enforceDailyQuota, refundDailyQuota } from "../_shared/quotas.ts";
-import { fetchWithTimeout, isUpstreamTimeout, UPSTREAM_TIMEOUTS } from "../_shared/http.ts";
+// streams the model's answer, persists messages, and returns citations as a leading SSE event.
+// Runs on the user's own saved key when there is one (no daily quota), else on the platform's Groq key.
+import { consumeByokRateLimit, enforceDailyQuota, refundDailyQuota } from "../_shared/quotas.ts";
+import { isUpstreamTimeout, UPSTREAM_TIMEOUTS } from "../_shared/http.ts";
 import { createLogger } from "../_shared/log.ts";
 import { logAiUsage, captureProviderUsage } from "../_shared/telemetry.ts";
 import { checkCircuitBreaker } from "../_shared/circuitBreakers.ts";
@@ -11,13 +12,29 @@ import { corsHeadersFor } from "../_shared/cors.ts";
 import { acquireJobLock, completeJob, startJobHeartbeat } from "../_shared/jobLock.ts";
 import { chunkText, missingOrderIndexes, toVectorLiteral } from "../_shared/chunking.ts";
 import { embeddedOrderIndexes, embedText, indexDocument } from "../_shared/embeddings.ts";
+import {
+  type ByokProvider,
+  byokUnavailableMessage,
+  platformGroqOnly,
+  type ResolvedKeys,
+  resolveProviderKeys,
+} from "../_shared/byok.ts";
+import {
+  AllProvidersFailedError,
+  type Attempt,
+  choosePrimaryProvider,
+  type EngineSuccess,
+  PROVIDER_MODELS,
+  sendChat,
+  UserKeyRejectedError,
+} from "../_shared/engine.ts";
 
-
-const CHAT_MODEL = "openai/gpt-oss-20b";
 const TOP_K = 6;
 const HISTORY_LIMIT = 10;
 /** Wall-clock budget for re-indexing a document inline before answering. */
 const INLINE_INDEX_BUDGET_MS = 60_000;
+/** A student is watching the reply box, so wait only briefly before retrying a rate limit. */
+const RATE_LIMIT_RETRY_WAIT_MS = 3_000;
 
 export function buildChatSystemPrompt(docTitle: string, contextBlock: string): string {
   const passages =
@@ -75,14 +92,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const log = createLogger("chat");
-  const auth = await authenticateRequest(req, corsHeaders, {
-    requireApiKey: {
-      envVar: "GROQ_API_KEY",
-      errorMessage: "GROQ_API_KEY missing",
-    },
-  });
+  const auth = await authenticateRequest(req, corsHeaders);
   if (auth.errorResponse) return auth.errorResponse;
-  const { admin, userId, apiKey: GROQ_API_KEY } = auth;
+  const { admin, userId } = auth;
   log.userId = userId;
 
   // Emergency circuit breaker check
@@ -117,8 +129,38 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Cost guardrail: atomic daily quota check (25/day, UTC midnight reset)
-  const isByok = false; // always the platform key; client headers are never trusted
+  const requestId = log.requestId;
+  const startTime = Date.now();
+  const jsonError = (status: number, payload: Record<string, unknown>) =>
+    new Response(JSON.stringify(payload), {
+      status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+
+  // Saved keys decide who pays; client headers are never trusted. Fails closed: an unreadable
+  // saved key is an error, never a silent switch to the platform key.
+  let resolved: ResolvedKeys;
+  try {
+    resolved = platformGroqOnly(await resolveProviderKeys(admin, userId, null));
+  } catch (e) {
+    log.error("key resolution failed", { err: e });
+    return jsonError(503, { error: byokUnavailableMessage(e), code: "BYOK_UNAVAILABLE", retryable: true });
+  }
+  const { keys, isByok } = resolved;
+  const primary = choosePrimaryProvider(0, Object.keys(keys) as ByokProvider[]);
+  if (!primary) {
+    return jsonError(500, { error: "No AI provider is configured. Add your own API key in Settings.", code: "AI_NOT_CONFIGURED" });
+  }
+
+  if (isByok) {
+    const rate = await consumeByokRateLimit(admin, userId, "chat");
+    if (!rate.allowed) {
+      return rate.unavailable
+        ? jsonError(503, { error: "Usage limits are temporarily unavailable. Please retry in a minute.", code: "QUOTA_UNAVAILABLE", retryable: true })
+        : jsonError(429, { error: "You're sending requests very quickly. Please wait a minute and try again.", code: "TOO_MANY_REQUESTS", retryable: true });
+    }
+  }
+
+  // Cost guardrail for platform-key requests: atomic daily quota check (UTC midnight reset).
   const quotaResponse = await enforceDailyQuota(admin, userId, corsHeaders, {
     isByok,
     errorMessage: "You've used today's AI actions for your plan. They reset at midnight UTC.",
@@ -132,13 +174,6 @@ Deno.serve(async (req) => {
     const refunded = await refundDailyQuota(admin, userId, 1);
     log.info("quota refund", { reason, refunded });
   };
-
-  const requestId = log.requestId;
-  const startTime = Date.now();
-  const jsonError = (status: number, payload: Record<string, unknown>) =>
-    new Response(JSON.stringify(payload), {
-      status, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
 
   // 0) Make sure the document has a semantic index. Documents indexed before the gte-small
   //    migration (embeddings nulled) or whose indexing was interrupted are (re)indexed inline,
@@ -235,51 +270,65 @@ Deno.serve(async (req) => {
     const systemPrompt = buildChatSystemPrompt(doc.title, contextBlock);
 
     // Streaming: the timeout covers the wait for response headers only.
-    const aiResp = await fetchWithTimeout("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${GROQ_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: CHAT_MODEL,
-        stream: true,
-        temperature: 0.3,
-        max_tokens: 800,
-        messages: [
-          { role: "system", content: systemPrompt },
-          ...recent.map((m) => ({ role: m.role, content: m.content })),
-          { role: "user", content: message },
-        ],
-      }),
-    }, UPSTREAM_TIMEOUTS.groqStreamStart, { headersOnly: true });
-
-    // Capture Groq rate-limit snapshot into provider_usage
-    await captureProviderUsage(admin, "groq", CHAT_MODEL, aiResp.headers);
-
-    if (!aiResp.ok || !aiResp.body) {
-      const status = aiResp.status;
-      const t = await aiResp.text().catch(() => "");
-      log.error("groq error", { status, body: t.slice(0, 500) });
+    let lastAttempt: Attempt = { provider: primary, model: PROVIDER_MODELS[primary].chat[0] };
+    let ai: EngineSuccess;
+    try {
+      ai = await sendChat(
+        {
+          stream: true,
+          temperature: 0.3,
+          maxTokens: 800,
+          messages: [
+            { role: "system", content: systemPrompt },
+            ...recent.map((m) => ({ role: m.role as "user" | "assistant", content: m.content as string })),
+            { role: "user", content: message },
+          ],
+        },
+        {
+          keys,
+          primary,
+          task: "chat",
+          timeoutMs: UPSTREAM_TIMEOUTS.groqStreamStart,
+          maxRetryWaitMs: RATE_LIMIT_RETRY_WAIT_MS,
+          onResponse: (a, resp) => {
+            lastAttempt = a;
+            // Provider rate-limit snapshot (provider_usage).
+            void captureProviderUsage(admin, a.provider, a.model, resp.headers, isByok ? "byok" : "organization");
+          },
+          onWarn: (msg, extra) => log.warn(msg, extra),
+        },
+      );
+    } catch (e) {
+      const rejected = e instanceof UserKeyRejectedError;
+      if (!rejected && !(e instanceof AllProvidersFailedError)) throw e;
+      const rateLimited = !rejected && e.rateLimited;
+      const timedOut = !rejected && e.lastStatus === 504;
+      log.error("chat upstream failed", { err: e });
       await refundOnce("upstream_error");
-
       await logAiUsage(admin, {
         userId,
         documentId: document_id,
         requestId,
         feature: "chat",
-        provider: "groq",
-        model: CHAT_MODEL,
-        status: status === 429 ? "rate_limited" : "failed",
+        provider: lastAttempt.provider,
+        model: lastAttempt.model,
+        status: rateLimited ? "rate_limited" : "failed",
         durationMs: Date.now() - startTime,
-        errorMessage: t || `Groq API error (${status})`,
+        errorMessage: e.message,
       });
-
-      const code = status === 429 ? 429 : 500;
-      const errMsg = status === 429
-        ? "Rate limit reached on Groq's free tier — please wait a moment and try again."
-        : "Groq API error";
-      return new Response(JSON.stringify({ error: errMsg }), {
-        status: code, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      if (rejected) return jsonError(400, { error: e.message, code: "BYOK_KEY_INVALID" });
+      if (rateLimited) {
+        return isByok
+          ? jsonError(429, { error: "Your AI provider's rate limit was reached. Please wait a moment and try again.", code: "BYOK_RATE_LIMITED", retryable: true })
+          : jsonError(429, { error: "The AI provider's rate limit was reached. Please wait a moment and try again.", code: "RATE_LIMITED", retryable: true });
+      }
+      if (timedOut) {
+        return jsonError(504, { error: "The AI provider did not respond in time. Please try again.", code: "UPSTREAM_TIMEOUT", retryable: true });
+      }
+      return jsonError(502, { error: "The AI provider is temporarily unavailable. Please try again.", code: "UPSTREAM_UNAVAILABLE", retryable: true });
     }
+    const aiBody = ai.response.body!;
+    const { provider, model } = ai.attempt;
 
     // 5) Tee stream: forward tokens to client AND buffer for DB insert.
     let assistantText = "";
@@ -290,7 +339,7 @@ Deno.serve(async (req) => {
         const citationsPayload = JSON.stringify({ citations });
         controller.enqueue(encoder.encode(`event: citations\ndata: ${citationsPayload}\n\n`));
 
-        const reader = aiResp.body!.getReader();
+        const reader = aiBody.getReader();
         const decoder = new TextDecoder();
         let buf = "";
         try {
@@ -335,11 +384,11 @@ Deno.serve(async (req) => {
               documentId: document_id,
               requestId,
               feature: "chat",
-              provider: "groq",
-              model: CHAT_MODEL,
+              provider,
+              model,
               inputTokens: inputTokensEst,
               outputTokens: outputTokensEst,
-              estimatedCostUsd: Number(((inputTokensEst * 0.05 + outputTokensEst * 0.08) / 1_000_000).toFixed(6)),
+              estimatedCostUsd: isByok ? 0 : Number(((inputTokensEst * 0.05 + outputTokensEst * 0.08) / 1_000_000).toFixed(6)),
               status: "succeeded",
               durationMs: Date.now() - startTime,
             });

@@ -110,6 +110,7 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
               {audio.rendersRemaining !== null && (
                 <> {audio.rendersRemaining} audio {audio.rendersRemaining === 1 ? "render" : "renders"} left today.</>
               )}
+              {audio.unlimited && <> No daily limit with your own key.</>}
             </p>
           )}
           <div className="flex flex-wrap gap-2">

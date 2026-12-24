@@ -17,7 +17,7 @@ export interface PlanLimits {
   name: string;
   priceMonthlyUsd: number;
   dailyActions: number | null; // null = no platform cap (user's own key)
-  dailyAudioRenders: number;
+  dailyAudioRenders: number | null; // null = no daily limit (user's own key)
   documents: number;
   pagesPerDocument: number;
   uploadMb: number;
@@ -49,7 +49,7 @@ export const PLANS: Record<PlanId, PlanLimits> = {
     name: "Your own API key",
     priceMonthlyUsd: 0,
     dailyActions: null,
-    dailyAudioRenders: 2,
+    dailyAudioRenders: null,
     documents: 3,
     pagesPerDocument: 300,
     uploadMb: 50,

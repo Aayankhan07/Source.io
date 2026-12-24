@@ -1,4 +1,4 @@
-// LLM engine routing for notes / derivatives (roadmap task 2.13, §6.0).
+// LLM engine routing for notes, derivatives, chat and podcast scripts (roadmap task 2.13, §6.0).
 // All three providers expose OpenAI-compatible chat completions, so an adapter is just a
 // base URL plus model names. Keys are bound to their provider: a key is only ever sent to
 // the endpoint of the provider it belongs to.
@@ -21,7 +21,7 @@ export const PROVIDER_MODELS_URL: Record<ByokProvider, string> = {
   openai: "https://api.openai.com/v1/models",
 };
 
-export type EngineTask = "notes" | "derivatives" | "overview";
+export type EngineTask = "notes" | "derivatives" | "overview" | "chat" | "podcast";
 
 /** Models per provider, best first. Later models are fallbacks inside the same provider. */
 export const PROVIDER_MODELS: Record<ByokProvider, Record<EngineTask, string[]>> = {
@@ -29,16 +29,22 @@ export const PROVIDER_MODELS: Record<ByokProvider, Record<EngineTask, string[]>>
     notes: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.1-8b-instant"],
     derivatives: ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "llama-3.1-8b-instant"],
     overview: ["openai/gpt-oss-20b", "llama-3.1-8b-instant"],
+    chat: ["openai/gpt-oss-20b"],
+    podcast: ["openai/gpt-oss-20b"],
   },
   gemini: {
     notes: ["gemini-2.5-flash-lite"],
     derivatives: ["gemini-2.5-flash-lite"],
     overview: ["gemini-2.5-flash-lite"],
+    chat: ["gemini-2.5-flash-lite"],
+    podcast: ["gemini-2.5-flash-lite"],
   },
   openai: {
     notes: ["gpt-4o-mini"],
     derivatives: ["gpt-4o-mini"],
     overview: ["gpt-4o-mini"],
+    chat: ["gpt-4o-mini"],
+    podcast: ["gpt-4o-mini"],
   },
 };
 
@@ -130,7 +136,13 @@ export function buildChatBody(provider: ByokProvider, model: string, req: ChatRe
   return body;
 }
 
-/** Thrown when a user's own key is rejected (401/403). Never retried with another key. */
+/** True when a provider's error response means the key itself is bad. Gemini uses 400 for that. */
+export function isKeyRejection(status: number, detail: string): boolean {
+  if (status === 401 || status === 403) return true;
+  return status === 400 && /API_KEY_INVALID|API key (not valid|not found|expired)/i.test(detail);
+}
+
+/** Thrown when a user's own key is rejected. Never retried with another key. */
 export class UserKeyRejectedError extends Error {
   readonly code = "BYOK_KEY_INVALID";
   constructor(readonly provider: ByokProvider, readonly status: number) {
@@ -175,7 +187,7 @@ const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 /**
  * Sends one chat completion, walking the attempt plan. 429 / 5xx / timeouts move on to the
  * next attempt (the other provider first). When every attempt was rate-limited, waits for the
- * shortest retry-after (capped) and runs the plan once more. A 401/403 on a user's own key
+ * shortest retry-after (capped) and runs the plan once more. A rejected user key
  * throws UserKeyRejectedError immediately. Returns the first OK response (body unread).
  */
 export async function sendChat(req: ChatRequest, opts: EngineOptions): Promise<EngineSuccess> {
@@ -218,7 +230,7 @@ export async function sendChat(req: ChatRequest, opts: EngineOptions): Promise<E
 
       lastStatus = resp.status;
       lastDetail = (await resp.text().catch(() => "")).slice(0, 300);
-      if ((resp.status === 401 || resp.status === 403) && pk.userOwned) {
+      if (pk.userOwned && isKeyRejection(resp.status, lastDetail)) {
         throw new UserKeyRejectedError(attempt.provider, resp.status);
       }
       if (resp.status === 429) {

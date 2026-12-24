@@ -26,7 +26,7 @@ export function PricingComparisonSection() {
           A real free tier. No deceptive trial traps.
         </h2>
         <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto text-balance">
-          Every account receives 25 AI actions per day, reset at 00:00 UTC. Add your own API key any time and generations on your key have no daily cap.
+          Every account receives 25 AI actions per day, reset at 00:00 UTC. Add your own API key any time and notes, flashcards, quizzes, chat and podcasts have no daily limit.
         </p>
       </div>
 
@@ -225,7 +225,7 @@ export function PricingComparisonSection() {
                 Developer &amp; Hacker Friendly: Bring Your Own API Key (BYOK)
               </p>
               <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                Have your own Groq or Gemini API key? Plug it in under Settings and bypass all daily rate limits for free forever.
+                Have your own Groq, Gemini or OpenAI key? Add it in Settings and study with no daily limit. Your provider&apos;s own limits and charges apply.
               </p>
             </div>
           </div>

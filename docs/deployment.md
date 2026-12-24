@@ -51,6 +51,8 @@ Rules:
 6. `20261126140000_phase2_learning_progress`
 7. `20261126150000_phase2_document_length_cap` (needs `user_api_keys` from step 4)
 
+Later: `20261225090000_byok_rate_limits` must be applied before deploying `chat`, `generate_podcast`, `podcast_audio` and `ingest`; without it, requests on a user's own key fail with 503 `QUOTA_UNAVAILABLE`.
+
 Take a backup (or confirm point-in-time recovery) before pushing to production. If the schema was ever changed by hand in the dashboard, run `supabase db diff` against production first.
 
 ## Edge functions
@@ -155,7 +157,7 @@ The buckets (`uploads`, `podcasts`, `avatars`) are created by the migrations; `2
    - *Free user chat works:* paste text, open Chat, ask a question; the reply has citation chips and `chat_messages` has an assistant row with `citations`.
    - *Long document notes:* paste about 60k characters (~20 pages); notes show section progress, `note_sections` fills, and `notes.markdown` starts with an overview and table of contents. Above 25 pages on a free account the insert is refused with `DOCUMENT_TOO_LONG`.
    - *Audio render:* generate a podcast script, render audio in the browser, reload; it plays from a signed URL, `podcasts.audio_path` is set and `daily_tts_quota_used` went up by 1.
-   - *BYOK:* save a Groq key in Settings (only the last 4 characters show), regenerate notes; `daily_quota_used` does not change.
+   - *BYOK:* save a Groq key in Settings (only the last 4 characters show), regenerate notes, ask a chat question and create a podcast script with audio; `daily_quota_used` and `daily_tts_quota_used` do not change. Delete the key and ask again; `daily_quota_used` goes up by 1.
    - *Webhook happy path:* buy a test subscription; `billing_events` gets a row with outcome `applied` and `profiles.tier` becomes `pro`.
 7. **Production:** run the "Supabase deploy" workflow with `target=production` (or the same CLI steps), set production secrets, then deploy the frontend. Repeat the smoke tests.
 

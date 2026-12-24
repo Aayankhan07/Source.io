@@ -50,7 +50,7 @@
 ## Pricing Summary
 - **Free**: $0/mo — 25 AI actions per day (resets 00:00 UTC), 3 documents, 25 pages per document, all 5 study modes, no credit card.
 - **Scholar Pass**: $9/mo — 200 AI actions per day, 100 documents, 50 pages per document, 50 audio recaps per day.
-- **Your own API key**: $0 — Connect a personal Groq, Gemini or OpenAI key; generations on your key have no daily cap and documents can be up to 300 pages.
+- **Your own API key**: $0 — Connect a personal Groq, Gemini or OpenAI key; notes, flashcards, quizzes, chat and podcasts have no daily limit and documents can be up to 300 pages. Transcribing recordings needs a Groq or OpenAI key to skip the daily limit.
 
 ## Contact & Organization
 - **Product**: Source.io

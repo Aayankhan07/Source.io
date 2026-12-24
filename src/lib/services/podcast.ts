@@ -3,7 +3,8 @@ import { track } from "@/lib/analytics/track";
 import { callFunction, functionError } from "@/lib/services/functions";
 
 /**
- * Generates (or regenerates) the two-host podcast SCRIPT on the server. Costs one AI action.
+ * Generates (or regenerates) the two-host podcast SCRIPT on the server. Costs one AI action,
+ * or none when it runs on the user's own API key.
  * Audio is rendered in the browser afterwards (see src/features/podcast).
  * `voiceDuo` is still accepted for backward compatibility but is no longer sent to the server.
  */
@@ -49,19 +50,25 @@ async function podcastAudioError(resp: Response, fallback: string): Promise<Erro
 export interface PodcastAudioUrl {
   /** Short-lived (1 hour) signed URL, or null when no audio has been rendered. */
   url: string | null;
-  /** Audio renders left today, or null when unknown. */
+  /** Audio renders left today, or null when unknown or unlimited. */
   rendersRemaining: number | null;
+  /** True when the user has their own API key, which removes the daily audio limit. */
+  unlimited: boolean;
 }
 
 export async function getPodcastAudioUrl(documentId: string, signal?: AbortSignal): Promise<PodcastAudioUrl> {
   const resp = await callFunction("podcast_audio", { action: "url", document_id: documentId }, { signal });
   if (!resp.ok) throw await podcastAudioError(resp, "Couldn't load the podcast audio.");
   const data = await resp.json();
-  return { url: data.url ?? null, rendersRemaining: typeof data.renders_remaining === "number" ? data.renders_remaining : null };
+  return {
+    url: data.url ?? null,
+    rendersRemaining: typeof data.renders_remaining === "number" ? data.renders_remaining : null,
+    unlimited: data.unlimited === true,
+  };
 }
 
 /**
- * Uploads browser-rendered audio: reserves one daily audio render ('start'), uploads to the
+ * Uploads browser-rendered audio: reserves one daily audio render ('start'; free with an own key), uploads to the
  * signed upload URL, then records the file on the podcast row ('finish').
  */
 export async function uploadPodcastAudio(
@@ -70,7 +77,7 @@ export async function uploadPodcastAudio(
 ): Promise<PodcastAudioUrl> {
   const startResp = await callFunction("podcast_audio", { action: "start", document_id: documentId, ext: audio.ext });
   if (!startResp.ok) throw await podcastAudioError(startResp, "Couldn't start the audio upload.");
-  const start = await startResp.json() as { path: string; token: string; renders_remaining?: number | null };
+  const start = await startResp.json() as { path: string; token: string; renders_remaining?: number | null; unlimited?: boolean };
 
   const { error } = await supabase.storage
     .from("podcasts")
@@ -84,5 +91,6 @@ export async function uploadPodcastAudio(
   return {
     url: finish.url ?? null,
     rendersRemaining: typeof start.renders_remaining === "number" ? start.renders_remaining : null,
+    unlimited: start.unlimited === true,
   };
 }

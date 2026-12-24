@@ -20,21 +20,6 @@ export function keyMatchesProvider(provider: ByokProvider, key: string): boolean
   return k.startsWith("sk-");
 }
 
-/**
- * The server decides whether a request is BYOK: true only when the caller's own
- * Groq key will actually be used upstream. Request headers are never trusted, and
- * keys for other providers are never forwarded to Groq.
- * Kept for backward compatibility (legacy body `api_key`); prefer resolveProviderKeys.
- */
-export function resolveGroqKey(
-  bodyKey: string | undefined | null,
-  platformKey: string | undefined,
-): { apiKey: string | undefined; isByok: boolean } {
-  const user = bodyKey?.trim();
-  if (user && user.startsWith("gsk_")) return { apiKey: user, isByok: true };
-  return { apiKey: platformKey || undefined, isByok: false };
-}
-
 /** Additional authenticated data that binds a ciphertext to its owner and provider. */
 export function keyAad(userId: string, provider: ByokProvider): string {
   return `${userId}:${provider}`;
@@ -117,7 +102,7 @@ export function chooseKeys(
 }
 
 /**
- * Resolves which provider keys a notes / derivatives request may use. Stored keys are
+ * Resolves which provider keys an AI request (notes, derivatives, chat, podcast) may use. Stored keys are
  * preferred; the legacy body `api_key` (Groq only) still works. Throws when stored keys
  * exist but cannot be decrypted (fail closed: never silently bill the platform instead).
  */
@@ -136,6 +121,22 @@ export async function resolveProviderKeys(
     groq: getEnv("GROQ_API_KEY"),
     gemini: getEnv("GEMINI_API_KEY"),
   });
+}
+
+/**
+ * Narrows platform-key requests to Groq. Used by the features the platform only ever runs on
+ * Groq (chat, podcast scripts). Requests on the user's own keys are returned unchanged.
+ */
+export function platformGroqOnly(resolved: ResolvedKeys): ResolvedKeys {
+  if (resolved.isByok) return resolved;
+  return { keys: resolved.keys.groq ? { groq: resolved.keys.groq } : {}, isByok: false };
+}
+
+/** Message for a BYOK_UNAVAILABLE response when resolveProviderKeys or loadUserKey throws. */
+export function byokUnavailableMessage(e: unknown): string {
+  return e instanceof EncryptionUnavailableError
+    ? "Your saved API keys can't be used right now. Please try again later."
+    : "Could not load your saved API keys. Please retry in a minute.";
 }
 
 export { EncryptionUnavailableError };

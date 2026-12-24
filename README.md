@@ -17,7 +17,7 @@ Source.io turns any source (PDF, DOCX, pasted text, audio/video, or a YouTube li
 - **Billing:** Lemon Squeezy (webhook → `subscriptions` + `billing_events` ledger).
 - **Ops:** GitHub Actions CI, Sentry (optional), PostHog (optional), Vercel Analytics.
 
-Plan limits live in one place, [`src/lib/plans.ts`](./src/lib/plans.ts): Free has 25 AI actions/day, 3 documents and 25 pages per document; Scholar Pass ($9/mo) has 200 actions/day, 100 documents and 50 pages; with your own key you get 300 pages per document.
+Plan limits live in one place, [`src/lib/plans.ts`](./src/lib/plans.ts): Free has 25 AI actions/day, 3 documents and 25 pages per document; Scholar Pass ($9/mo) has 200 actions/day, 100 documents and 50 pages; with your own key there is no daily limit and you get 300 pages per document.
 
 ---
 

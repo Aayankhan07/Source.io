@@ -2,11 +2,12 @@
 // Kokoro-82M (kokoro-js) and uploads the file. This function only meters renders, hands out
 // signed upload/read URLs, and records the storage path on the podcast row.
 //
-//   { action: "start",  document_id, ext? }  -> consumes 1 daily audio render, returns a signed upload URL
+//   { action: "start",  document_id, ext? }  -> consumes 1 daily audio render (none with an own key), returns a signed upload URL
 //   { action: "finish", document_id, path }  -> verifies the upload, stores audio_path, deletes older files
 //   { action: "url",    document_id }        -> 1-hour signed read URL (or null) + renders left today
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
-import { consumeDailyTtsQuota, refundDailyTtsQuota } from "../_shared/quotas.ts";
+import { consumeByokRateLimit, consumeDailyTtsQuota, refundDailyTtsQuota } from "../_shared/quotas.ts";
+import { listStoredProviders } from "../_shared/byok.ts";
 import { corsHeadersFor } from "../_shared/cors.ts";
 import { createLogger } from "../_shared/log.ts";
 import { logAiUsage } from "../_shared/telemetry.ts";
@@ -38,6 +39,18 @@ async function rendersRemaining(admin: SupabaseClient, userId: string): Promise<
     return Math.max(0, limit - used);
   } catch {
     return null;
+  }
+}
+
+/**
+ * Users with a saved API key have no daily audio limit: rendering happens on their own device.
+ * If the lookup fails, the normal daily limit applies.
+ */
+async function hasOwnKey(admin: SupabaseClient, userId: string): Promise<boolean> {
+  try {
+    return (await listStoredProviders(admin, userId)).length > 0;
+  } catch {
+    return false;
   }
 }
 
@@ -98,20 +111,23 @@ export async function handler(req: Request): Promise<Response> {
     .eq("user_id", userId)
     .maybeSingle();
 
+  const unlimited = action !== "finish" && await hasOwnKey(admin, userId);
+
   if (action === "url") {
-    const remaining = await rendersRemaining(admin, userId);
+    // renders_remaining stays null for unlimited users, which older clients read as "unknown".
+    const remaining = unlimited ? null : await rendersRemaining(admin, userId);
     if (podcast?.audio_path) {
       const { data: signed, error } = await admin.storage
         .from(PODCAST_BUCKET)
         .createSignedUrl(podcast.audio_path, READ_URL_TTL_SECONDS);
       if (error || !signed) {
         log.warn("sign read url failed", { err: error });
-        return json({ url: null, renders_remaining: remaining });
+        return json({ url: null, renders_remaining: remaining, unlimited });
       }
-      return json({ url: signed.signedUrl, expires_in: READ_URL_TTL_SECONDS, renders_remaining: remaining });
+      return json({ url: signed.signedUrl, expires_in: READ_URL_TTL_SECONDS, renders_remaining: remaining, unlimited });
     }
     // Legacy rows rendered server-side still carry a long-lived signed URL.
-    return json({ url: podcast?.audio_url ?? null, renders_remaining: remaining });
+    return json({ url: podcast?.audio_url ?? null, renders_remaining: remaining, unlimited });
   }
 
   if (!podcast?.script) {
@@ -122,7 +138,9 @@ export async function handler(req: Request): Promise<Response> {
     const ext = body.ext ?? "wav";
     if (!isAudioExtension(ext)) return json({ error: "Unsupported audio format" }, 400);
 
-    const quota = await consumeDailyTtsQuota(admin, userId, 1);
+    const quota = unlimited
+      ? await consumeByokRateLimit(admin, userId, "audio")
+      : await consumeDailyTtsQuota(admin, userId, 1);
     if (!quota.allowed) {
       if (quota.unavailable) {
         return json({
@@ -131,11 +149,21 @@ export async function handler(req: Request): Promise<Response> {
           retryable: true,
         }, 503);
       }
+      if (unlimited) {
+        return json({
+          error: "You've created a lot of audio in the last hour. Please try again a little later.",
+          code: "TOO_MANY_REQUESTS",
+          retryable: true,
+        }, 429);
+      }
       return json({
         error: "You've used today's audio renders. They reset at 00:00 UTC, or play the script with device voices.",
         code: "AUDIO_QUOTA_EXCEEDED",
       }, 429);
     }
+
+    // Without a daily limit, uploads that were never finished must not pile up in storage.
+    if (unlimited) await removeDocumentAudio(admin, userId, documentId, podcast.audio_path ?? undefined);
 
     const path = buildAudioPath(userId, documentId, ext);
     const { data: upload, error: uploadErr } = await admin.storage
@@ -143,8 +171,10 @@ export async function handler(req: Request): Promise<Response> {
       .createSignedUploadUrl(path);
     if (uploadErr || !upload) {
       log.error("create signed upload url failed", { err: uploadErr });
-      const refunded = await refundDailyTtsQuota(admin, userId, 1);
-      log.info("tts quota refund", { reason: "signed_upload_failed", refunded });
+      if (!unlimited) {
+        const refunded = await refundDailyTtsQuota(admin, userId, 1);
+        log.info("tts quota refund", { reason: "signed_upload_failed", refunded });
+      }
       return json({ error: "Could not prepare the audio upload. Nothing was charged." }, 500);
     }
 
@@ -153,7 +183,8 @@ export async function handler(req: Request): Promise<Response> {
       token: upload.token,
       upload_url: upload.signedUrl,
       content_type: AUDIO_EXTENSIONS[ext],
-      renders_remaining: await rendersRemaining(admin, userId),
+      renders_remaining: unlimited ? null : await rendersRemaining(admin, userId),
+      unlimited,
     });
   }
 

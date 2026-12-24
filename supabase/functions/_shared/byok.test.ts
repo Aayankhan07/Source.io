@@ -1,25 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { chooseKeys, keyAad, keyMatchesProvider, loadUserKey, resolveGroqKey } from "./byok";
+import { chooseKeys, keyAad, keyMatchesProvider, loadUserKey, platformGroqOnly } from "./byok";
 import { bytesToBase64, EncryptionUnavailableError, importMasterKey, sealSecret } from "./secretBox";
-
-describe("resolveGroqKey", () => {
-  it("is BYOK only when the user's key is actually used", () => {
-    expect(resolveGroqKey("gsk_user", "gsk_platform")).toEqual({ apiKey: "gsk_user", isByok: true });
-  });
-
-  it("falls back to platform key and charges quota", () => {
-    expect(resolveGroqKey(undefined, "gsk_platform")).toEqual({ apiKey: "gsk_platform", isByok: false });
-    expect(resolveGroqKey("   ", "gsk_platform")).toEqual({ apiKey: "gsk_platform", isByok: false });
-  });
-
-  it("rejects non-Groq keys instead of forwarding them to Groq", () => {
-    expect(resolveGroqKey("AIzaSyGeminiKey", "gsk_platform")).toEqual({ apiKey: "gsk_platform", isByok: false });
-  });
-
-  it("returns undefined when nothing configured", () => {
-    expect(resolveGroqKey(undefined, undefined)).toEqual({ apiKey: undefined, isByok: false });
-  });
-});
 
 const GROQ = "gsk_" + "a".repeat(40);
 const GEMINI = "AIza" + "b".repeat(35);
@@ -97,5 +78,17 @@ describe("loadUserKey", () => {
   it("will not decrypt a ciphertext copied to another user", async () => {
     const sealed = await sealSecret(await importMasterKey(master), GEMINI, keyAad("u1", "gemini"));
     await expect(loadUserKey(fakeAdmin(sealed), "u2", "gemini", master)).rejects.toThrow();
+  });
+});
+
+describe("platformGroqOnly", () => {
+  const gemini = { provider: "gemini" as const, apiKey: "AIza", userOwned: false };
+  const groq = { provider: "groq" as const, apiKey: "gsk", userOwned: false };
+
+  it("drops the platform Gemini key but leaves the user's own keys alone", () => {
+    expect(platformGroqOnly({ keys: { groq, gemini }, isByok: false })).toEqual({ keys: { groq }, isByok: false });
+    expect(platformGroqOnly({ keys: { gemini }, isByok: false })).toEqual({ keys: {}, isByok: false });
+    const own = { keys: { gemini: { ...gemini, userOwned: true } }, isByok: true };
+    expect(platformGroqOnly(own)).toBe(own);
   });
 });

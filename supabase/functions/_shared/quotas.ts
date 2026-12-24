@@ -78,6 +78,43 @@ export function refundDailyTtsQuota(admin: SupabaseClient, userId: string, cost:
 }
 
 /**
+ * Abuse guard for requests that run on the user's own key and so skip the daily quota.
+ * Set well above normal use; not a plan limit and not shown in the UI.
+ */
+export const BYOK_RATE_LIMITS = {
+  chat: { limit: 20, windowSeconds: 60 },
+  podcast: { limit: 5, windowSeconds: 60 },
+  transcribe: { limit: 5, windowSeconds: 60 },
+  // Audio is rendered in the browser (minutes per episode), so the window is an hour.
+  audio: { limit: 20, windowSeconds: 3600 },
+} as const;
+
+/** Atomically counts one own-key request against its short-window limit. Fails closed. */
+export async function consumeByokRateLimit(
+  admin: SupabaseClient,
+  userId: string,
+  bucket: keyof typeof BYOK_RATE_LIMITS,
+): Promise<QuotaResult> {
+  const { limit, windowSeconds } = BYOK_RATE_LIMITS[bucket];
+  try {
+    const { data, error } = await admin.rpc("consume_byok_rate_limit", {
+      p_user_id: userId,
+      p_bucket: bucket,
+      p_limit: limit,
+      p_window_seconds: windowSeconds,
+    });
+    if (error) {
+      console.error("consume_byok_rate_limit RPC failed; denying (fail closed):", error.message);
+      return { allowed: false, unavailable: true };
+    }
+    return data ? { allowed: true } : { allowed: false };
+  } catch (err) {
+    console.error("consume_byok_rate_limit threw; denying (fail closed):", err);
+    return { allowed: false, unavailable: true };
+  }
+}
+
+/**
  * Skips the quota for genuine BYOK requests (decided server-side), otherwise consumes 1 action.
  * Returns null if allowed, 429 if the quota is exceeded, 503 if the quota check is unavailable.
  */

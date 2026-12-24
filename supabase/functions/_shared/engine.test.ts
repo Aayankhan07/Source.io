@@ -120,6 +120,24 @@ describe("sendChat", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
+  it("treats Gemini's 400 for a bad key as a rejected key, but not other 400s", async () => {
+    const send = (body: string) =>
+      sendChat(
+        { messages: [], maxTokens: 10, temperature: 0 },
+        {
+          ...base,
+          primary: "gemini",
+          task: "chat",
+          keys: { gemini: key("gemini", true) },
+          fetchImpl: (async () => new Response(body, { status: 400 })) as never,
+        },
+      );
+    await expect(send('{"error":{"message":"API key not valid. Please pass a valid API key."}}'))
+      .rejects.toBeInstanceOf(UserKeyRejectedError);
+    await expect(send('{"error":{"message":"Invalid value at messages"}}'))
+      .rejects.toBeInstanceOf(AllProvidersFailedError);
+  });
+
   it("moves past a platform-key 500", async () => {
     let n = 0;
     const fetchImpl = vi.fn(async () => (n++ === 0 ? status(500) : ok()));

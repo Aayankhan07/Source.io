@@ -128,7 +128,7 @@ If the breaker table cannot be read, `checkCircuitBreaker` treats the switch as 
 
 Saved user keys are AES-256-GCM ciphertext under this one master key. The code supports **one** key at a time, with no re-encryption path. Changing it makes every existing row in `user_api_keys` undecryptable:
 
-- `generate_notes` / `generate_derivatives` for those users fail closed with 503 `BYOK_UNAVAILABLE` (they never silently fall back to the platform key).
+- `generate_notes`, `generate_derivatives`, `chat`, `generate_podcast` and audio/video ingest for those users fail closed with 503 `BYOK_UNAVAILABLE` (they never silently fall back to the platform key).
 - `api_keys` `test` returns `BYOK_DECRYPT_FAILED`; users must delete and re-save their keys.
 - `ingest` falls back to the platform key and platform limits.
 - The `enforce_document_length_cap` trigger still grants the 300-page cap while a row exists.

@@ -29,8 +29,8 @@ Missing RLS policies, or a table with no client grants (`user_api_keys`, `billin
 
 | Message / code | Cause |
 | :--- | :--- |
-| `QUOTA_EXCEEDED` (429) | Daily AI actions used (25 free / 200 Scholar). Resets 00:00 UTC. BYOK skips it only for notes, flashcards/quiz and Whisper |
-| `AUDIO_QUOTA_EXCEEDED` (429) | Daily audio renders used (2 free / 50 Scholar). The script can still be played with device voices |
+| `QUOTA_EXCEEDED` (429) | Daily AI actions used (25 free / 200 Scholar). Resets 00:00 UTC. A saved API key skips it, except Whisper transcription with only a Gemini key |
+| `AUDIO_QUOTA_EXCEEDED` (429) | Daily audio renders used (2 free / 50 Scholar; no daily limit with a saved API key). The script can still be played with device voices |
 | `QUOTA_UNAVAILABLE` (503) | The quota check itself failed; quotas fail closed. See the [runbook](./runbook.md#quota-rpc-failing-503-quota_unavailable) |
 | `DOCUMENT_LIMIT_REACHED` / `LIMIT_EXCEEDED: …` | Saved-document limit (3 free / 100 Scholar). Delete a document |
 | `DOCUMENT_TOO_LONG` (413, or SQLSTATE `22001` on insert) | Over the page cap: 3,000 characters = 1 page; 25 free, 50 Scholar, 300 with a saved API key |

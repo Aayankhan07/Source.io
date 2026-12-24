@@ -49,9 +49,14 @@ describe("generatePodcast", () => {
 describe("getPodcastAudioUrl", () => {
   it("returns the signed url and remaining renders", async () => {
     callFunction.mockResolvedValueOnce(json({ url: "https://a", renders_remaining: 3 }));
-    expect(await getPodcastAudioUrl("doc")).toEqual({ url: "https://a", rendersRemaining: 3 });
+    expect(await getPodcastAudioUrl("doc")).toEqual({ url: "https://a", rendersRemaining: 3, unlimited: false });
     callFunction.mockResolvedValueOnce(json({}));
-    expect(await getPodcastAudioUrl("doc")).toEqual({ url: null, rendersRemaining: null });
+    expect(await getPodcastAudioUrl("doc")).toEqual({ url: null, rendersRemaining: null, unlimited: false });
+  });
+
+  it("reports unlimited audio for users with their own key", async () => {
+    callFunction.mockResolvedValueOnce(json({ url: null, renders_remaining: null, unlimited: true }));
+    expect(await getPodcastAudioUrl("doc")).toEqual({ url: null, rendersRemaining: null, unlimited: true });
   });
 
   it("maps audio-specific error codes", async () => {
@@ -70,7 +75,7 @@ describe("uploadPodcastAudio", () => {
       .mockResolvedValueOnce(json({ path: "p", token: "t", renders_remaining: 1 }))
       .mockResolvedValueOnce(json({ url: "https://final" }));
     uploadToSignedUrl.mockResolvedValueOnce({ error: null });
-    expect(await uploadPodcastAudio("doc", audio)).toEqual({ url: "https://final", rendersRemaining: 1 });
+    expect(await uploadPodcastAudio("doc", audio)).toEqual({ url: "https://final", rendersRemaining: 1, unlimited: false });
     expect(uploadToSignedUrl).toHaveBeenCalledWith("p", "t", audio.blob, { contentType: "audio/ogg", upsert: false });
     expect(track).toHaveBeenCalledWith("podcast_audio_created");
   });
@@ -78,7 +83,7 @@ describe("uploadPodcastAudio", () => {
   it("handles missing optional values", async () => {
     callFunction.mockResolvedValueOnce(json({ path: "p", token: "t" })).mockResolvedValueOnce(json({}));
     uploadToSignedUrl.mockResolvedValueOnce({ error: null });
-    expect(await uploadPodcastAudio("doc", audio)).toEqual({ url: null, rendersRemaining: null });
+    expect(await uploadPodcastAudio("doc", audio)).toEqual({ url: null, rendersRemaining: null, unlimited: false });
   });
 
   it("fails at each step with a clear error", async () => {
