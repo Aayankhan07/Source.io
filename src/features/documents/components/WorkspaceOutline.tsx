@@ -301,17 +301,17 @@ export default function WorkspaceOutline({
               key={h.id}
               onClick={() => scrollToHeading(h.id)}
               className={cn(
-                "shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer",
+                "shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium transition-all cursor-pointer",
                 isActive
-                  ? "bg-primary text-primary-foreground shadow-xs ring-1 ring-primary/30"
-                  : "bg-surface-2 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/60"
+                  ? "bg-primary text-primary-foreground ring-1 ring-primary/30"
+                  : "bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted border border-border"
               )}
               title={h.text}
             >
               {h.emoji ? (
-                <span className="text-xs">{h.emoji}</span>
+                <span className="text-sm">{h.emoji}</span>
               ) : h.number ? (
-                <span className="font-mono text-xs opacity-70">{h.number}</span>
+                <span className="text-xs opacity-70">{h.number}</span>
               ) : (
                 <Hash className={cn("h-2.5 w-2.5", isActive ? "text-current" : "opacity-60")} />
               )}
@@ -322,7 +322,7 @@ export default function WorkspaceOutline({
         {parsedHeadings.length > maxChips && (
           <button
             onClick={onToggleRetract}
-            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-surface-2 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/60 cursor-pointer"
+            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-sm font-medium bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted border border-border cursor-pointer"
             title="Open full outline"
           >
             <List className="h-3 w-3" />
@@ -341,7 +341,7 @@ export default function WorkspaceOutline({
       <TooltipProvider delayDuration={150}>
         <aside
           className={cn(
-            "flex flex-col h-full w-full rounded-[24px] bg-card border border-border shadow-tactile-card text-foreground items-center shrink-0 select-none py-2.5 overflow-hidden",
+            "flex flex-col h-full w-full rounded-2xl bg-card border border-border text-foreground items-center shrink-0 select-none py-2.5 overflow-hidden",
             className
           )}
         >
@@ -351,14 +351,14 @@ export default function WorkspaceOutline({
               <TooltipTrigger asChild>
                 <button
                   onClick={onToggleRetract}
-                  className="w-8 h-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 flex items-center justify-center transition-all cursor-pointer active:scale-95"
+                  className="w-8 h-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 flex items-center justify-center transition-all cursor-pointer"
                   aria-label="Expand outline"
                 >
                   <PanelLeftOpen className="h-4 w-4" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="right" sideOffset={10}>
-                <span className="text-xs font-medium">Expand outline</span>
+                <span className="text-sm font-medium">Expand outline</span>
               </TooltipContent>
             </Tooltip>
           )}
@@ -378,18 +378,18 @@ export default function WorkspaceOutline({
                         onClick={() => scrollToHeading(h.id)}
                         className={cn(
                           "group relative flex items-center justify-center transition-all duration-200 cursor-pointer",
-                          isActive ? "scale-110" : "hover:scale-115"
+                          isActive ? "scale-110" : ""
                         )}
                         aria-label={`Jump to section: ${h.text}`}
                       >
                         {isActive ? (
-                          <div className="w-5 h-5 rounded-full bg-primary text-primary-foreground shadow-xs flex items-center justify-center ring-2 ring-primary/20">
-                            <span className="font-mono text-xs font-bold leading-none">
+                          <div className="w-5 h-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center ring-2 ring-primary/20">
+                            <span className="text-xs font-semibold leading-none">
                               {h.number ? h.number : idx + 1}
                             </span>
                           </div>
                         ) : h.level === 1 ? (
-                          <div className="w-3.5 h-3.5 rounded-sm bg-muted-foreground/30 border border-border group-hover:bg-foreground/70 transition-colors" />
+                          <div className="w-3.5 h-3.5 rounded-md bg-muted-foreground/30 border border-border group-hover:bg-foreground/70 transition-colors" />
                         ) : (
                           <div
                             className={cn(
@@ -403,10 +403,10 @@ export default function WorkspaceOutline({
                       </button>
                     </TooltipTrigger>
                     <TooltipContent side="right" sideOffset={12} className="max-w-xs">
-                      <div className="flex items-center gap-1.5 text-xs">
+                      <div className="flex items-center gap-1.5 text-sm">
                         {h.emoji && <span>{h.emoji}</span>}
                         {h.number && (
-                          <span className="font-mono text-xs text-muted-foreground font-semibold">
+                          <span className="text-xs text-muted-foreground font-semibold">
                             {h.number}.
                           </span>
                         )}
@@ -426,9 +426,9 @@ export default function WorkspaceOutline({
           </div>
 
           {/* Bottom Progress Marker */}
-          <div className="pt-2 border-t border-border/40 w-full flex flex-col items-center">
+          <div className="pt-2 border-t border-border w-full flex flex-col items-center">
             <span
-              className="text-xs font-mono text-muted-foreground tracking-tighter"
+              className="text-xs text-muted-foreground tracking-tighter"
               title={`${readingProgress}% read`}
             >
               {readingProgress}%
@@ -445,7 +445,7 @@ export default function WorkspaceOutline({
   return (
     <aside
       className={cn(
-        "flex flex-col h-full w-full rounded-[28px] bg-card border border-border shadow-tactile-card text-foreground overflow-hidden select-none",
+        "flex flex-col h-full w-full rounded-2xl bg-card border border-border text-foreground overflow-hidden select-none",
         className
       )}
     >
@@ -455,10 +455,10 @@ export default function WorkspaceOutline({
           <div className="size-6 rounded-lg bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
             <ListTree className="size-3.5" />
           </div>
-          <span className="text-xs font-bold tracking-tight text-foreground font-display truncate">
+          <span className="text-sm font-semibold tracking-tight text-foreground truncate">
             Outline
           </span>
-          <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-muted text-foreground font-bold border border-border shrink-0">
+          <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-foreground font-semibold border border-border shrink-0">
             {parsedHeadings.length}
           </span>
         </div>
@@ -513,7 +513,7 @@ export default function WorkspaceOutline({
           {onClose && (
             <button
               onClick={onClose}
-              className="w-6 h-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+              className="w-6 h-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
               title="Close outline"
               aria-label="Close outline"
             >
@@ -525,7 +525,7 @@ export default function WorkspaceOutline({
 
       {/* 3.2 Search Filter Box (Collapsible) */}
       {searchOpen && (
-        <div className="p-2 border-b border-border/60 bg-muted/30 animate-fade-in shrink-0">
+        <div className="p-2 border-b border-border bg-muted/30 animate-fade-in shrink-0">
           <div className="relative flex items-center">
             <Search className="h-3.5 w-3.5 text-muted-foreground absolute left-2 pointer-events-none" />
             <input
@@ -535,7 +535,7 @@ export default function WorkspaceOutline({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter sections..."
               aria-label="Filter sections"
-              className="w-full bg-background border border-border/80 rounded-lg pl-7 pr-7 py-1 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 font-sans"
+              className="w-full bg-background border border-border rounded-lg pl-7 pr-7 py-1 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 font-sans"
             />
             {searchQuery && (
               <button
@@ -548,7 +548,7 @@ export default function WorkspaceOutline({
             )}
           </div>
           {searchQuery && (
-            <div className="px-1 pt-1.5 flex items-center justify-between text-xs text-muted-foreground font-mono">
+            <div className="px-1 pt-1.5 flex items-center justify-between text-xs text-muted-foreground">
               <span>Matches:</span>
               <span>{filteredHeadings.length} found</span>
             </div>
@@ -557,12 +557,8 @@ export default function WorkspaceOutline({
       )}
 
       {/* 3.3 Reading Metadata & Progress Track */}
-      <div className="border-b border-border/50 shrink-0">
-        <div className="px-3.5 py-2 flex items-center justify-between text-xs text-muted-foreground font-mono bg-muted/15">
-          <div className="flex items-center gap-1.5">
-            <Clock className="h-3 w-3 text-muted-foreground/70" />
-            <span>{stats.readMinutes} min read</span>
-          </div>
+      <div className="border-b border-border shrink-0">
+        <div className="px-3.5 py-2 flex items-center justify-between text-xs text-muted-foreground bg-muted/15">
           <div className="flex items-center gap-1.5">
             <FileText className="h-3 w-3 text-muted-foreground/70" />
             <span>{stats.words.toLocaleString()} words</span>
@@ -581,17 +577,17 @@ export default function WorkspaceOutline({
       {/* 3.4 Hierarchical Headings Tree */}
       <div
         ref={listContainerRef}
-        className="flex-1 overflow-y-auto px-2 py-2.5 space-y-0.5 text-xs scrollbar-thin"
+        className="flex-1 overflow-y-auto px-2 py-2.5 space-y-0.5 text-sm scrollbar-thin"
       >
         {visibleHeadings.length === 0 ? (
           <div className="py-8 px-4 text-center space-y-1.5">
-            <p className="text-xs text-muted-foreground font-medium">
+            <p className="text-sm text-muted-foreground font-medium">
               {searchQuery ? "No matching sections found" : "No sections in this document"}
             </p>
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
-                className="text-xs text-primary hover:underline cursor-pointer"
+                className="text-sm text-primary hover:underline cursor-pointer"
               >
                 Clear filter
               </button>
@@ -612,7 +608,7 @@ export default function WorkspaceOutline({
                 key={h.id}
                 className={cn(
                   "relative group rounded-md transition-colors",
-                  h.level === 1 && h.index > 0 && "mt-2 pt-1 border-t border-border/40"
+                  h.level === 1 && h.index > 0 && "mt-2 pt-1 border-t border-border"
                 )}
               >
                 <button
@@ -621,9 +617,9 @@ export default function WorkspaceOutline({
                   className={cn(
                     "w-full text-left rounded-md py-1.5 pr-2 flex items-center gap-2 transition-all relative cursor-pointer group",
                     // Indentation with guide rail lines
-                    h.level === 1 && "pl-2 font-semibold text-foreground text-xs",
-                    h.level === 2 && "pl-5 text-muted-foreground hover:text-foreground text-xs",
-                    h.level === 3 && "pl-8 text-muted-foreground/80 hover:text-foreground text-xs",
+                    h.level === 1 && "pl-2 font-semibold text-foreground text-sm",
+                    h.level === 2 && "pl-5 text-muted-foreground hover:text-foreground text-sm",
+                    h.level === 3 && "pl-8 text-muted-foreground/80 hover:text-foreground text-sm",
                     hasSubsections && "pr-7",
                     // Active Pill Styling
                     isActive
@@ -639,14 +635,14 @@ export default function WorkspaceOutline({
 
                   {/* Visual Marker per type: Emoji, Number Badge, or Guide Dot */}
                   {h.emoji ? (
-                    <span className="text-xs shrink-0 select-none leading-none">{h.emoji}</span>
+                    <span className="text-sm shrink-0 select-none leading-none">{h.emoji}</span>
                   ) : h.number ? (
                     <span
                       className={cn(
-                        "font-mono text-xs px-1 py-0.2 rounded border font-medium shrink-0 tracking-tight",
+                        "text-xs px-1 py-0.2 rounded border font-medium shrink-0 tracking-tight",
                         isActive
                           ? "bg-primary/20 text-primary border-primary/30"
-                          : "bg-muted text-muted-foreground border-border/60 group-hover:border-border"
+                          : "bg-muted text-muted-foreground border-border group-hover:border-border"
                       )}
                     >
                       {h.number}
@@ -671,7 +667,7 @@ export default function WorkspaceOutline({
                   )}
 
                   {/* Clean Title */}
-                  <span className="truncate flex-1 font-sans">{h.cleanTitle}</span>
+                  <span className="line-clamp-2 flex-1 font-sans">{h.cleanTitle}</span>
 
                 </button>
 
@@ -700,7 +696,7 @@ export default function WorkspaceOutline({
       </div>
 
       {/* 3.5 Bottom Quick Status Footer */}
-      <div className="p-2.5 border-t border-border/60 bg-muted/20 flex items-center justify-between text-xs text-muted-foreground font-mono shrink-0">
+      <div className="p-2.5 border-t border-border bg-muted/20 flex items-center justify-between text-xs text-muted-foreground shrink-0">
         <span className="truncate">
           {activeId ? (
             <span className="text-foreground/90 font-medium">

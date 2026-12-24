@@ -62,7 +62,7 @@ export function FaqList({ faqs }: { faqs: Faq[] }) {
     <Section title="Frequently asked questions" id="faq">
       <div className="space-y-3">
         {faqs.map((f) => (
-          <details key={f.question} className="group rounded-2xl border border-border bg-card p-5 open:shadow-sm">
+          <details key={f.question} className="group rounded-2xl border border-border bg-card p-5">
             <summary className="cursor-pointer list-none font-semibold leading-snug">{f.question}</summary>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{f.answer}</p>
           </details>
@@ -74,7 +74,7 @@ export function FaqList({ faqs }: { faqs: Faq[] }) {
 
 export function CtaBox({ title = "See it on a real document", body }: { title?: string; body?: string }) {
   return (
-    <div className="mt-14 rounded-3xl border border-border bg-muted/30 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+    <div className="mt-14 rounded-2xl border border-border bg-muted/30 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
       <div>
         <p className="text-lg font-semibold">{title}</p>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -84,13 +84,13 @@ export function CtaBox({ title = "See it on a real document", body }: { title?: 
       <div className="flex flex-wrap gap-3 shrink-0">
         <Link
           href="/demo"
-          className="inline-flex items-center justify-center rounded-full border border-border px-5 h-10 text-sm font-semibold hover:bg-muted transition-colors"
+          className="inline-flex items-center justify-center rounded-md border border-border px-5 h-10 text-sm font-semibold hover:bg-muted transition-colors"
         >
           View the demo
         </Link>
         <Link
           href="/auth?mode=signup"
-          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary text-primary-foreground px-5 h-10 text-sm font-semibold shadow-sm hover:bg-primary/90 transition-colors"
+          className="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary text-primary-foreground px-5 h-10 text-sm font-semibold hover:bg-primary/90 transition-colors"
         >
           Start free
           <ArrowRight className="size-4" aria-hidden="true" />
@@ -104,10 +104,10 @@ export function LinkCard({ href, eyebrow, title, body }: { href: string; eyebrow
   return (
     <Link
       href={href}
-      className="group flex h-full flex-col justify-between gap-3 rounded-3xl border border-border bg-card p-5 shadow-sm transition-colors hover:border-foreground/30"
+      className="group flex h-full flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-foreground/30"
     >
       <div className="space-y-1.5">
-        {eyebrow && <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">{eyebrow}</span>}
+        {eyebrow && <span className="text-xs text-muted-foreground">{eyebrow}</span>}
         <h3 className="font-semibold leading-snug">{title}</h3>
         <p className="text-sm text-muted-foreground leading-relaxed">{body}</p>
       </div>

@@ -110,3 +110,46 @@ ${JSON.stringify(offenders, null, 2)}`).toBe(0);
     });
   });
 }
+
+async function blockingViolations(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  return results.violations
+    .filter((v) => BLOCKING.has(v.impact ?? ""))
+    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
+}
+
+test.describe("a11y: sign-in with the dark theme saved", () => {
+  test("stays readable", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("source_io_theme", "dark"));
+    await open(page, "/auth");
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    expect(await blockingViolations(page)).toEqual([]);
+  });
+});
+
+test.describe("home scroll scenes", () => {
+  test("are ordinary sections in their final state with reduced motion", async ({ page }) => {
+    await open(page, "/");
+    const sections = await page.locator("main > section").evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { label: el.getAttribute("aria-label"), top: r.top, bottom: r.bottom, inner: el.scrollHeight - el.clientHeight };
+      }),
+    );
+    for (const [i, s] of sections.entries()) {
+      expect(s.inner, `${s.label} spills out of its section`).toBeLessThanOrEqual(1);
+      if (i) expect(s.top, `${s.label} overlaps the section before it`).toBeGreaterThanOrEqual(sections[i - 1].bottom - 1);
+    }
+    const hidden = await page.locator("[data-m]").evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length);
+    expect(hidden).toBe(0);
+  });
+});
+
+test.describe("home with motion on", () => {
+  test.use({ reducedMotion: "no-preference" });
+  test("has no serious violations at the top of the page", async ({ page }) => {
+    await page.goto("/", { waitUntil: "load" });
+    await page.waitForTimeout(1500);
+    expect(await blockingViolations(page)).toEqual([]);
+  });
+});

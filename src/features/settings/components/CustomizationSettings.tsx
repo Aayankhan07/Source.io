@@ -1,476 +1,183 @@
 "use client";
 
-import {
-  GraduationCap,
-  BookOpen,
-  Smile,
-  Library,
-  Microscope,
-  Presentation,
-  Sliders,
-  Check,
-  RotateCcw,
-  SlidersHorizontal,
-  FileText,
-  Layers,
-  ListChecks,
-  Headphones,
-  MessageSquare,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
-import { cn } from "@/lib/utils";
-import { useSettings } from "../context/SettingsContext";
-import {
-  UserRole,
-  StudyModeId,
-  CitationStyle,
-  ROLE_METADATA,
-  WorkspacePreferences,
-} from "@/types/customization";
+import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
+import { ROLE_METADATA, type CitationStyle, type NoteSectionToggles, type UserRole } from "@/types/customization";
+import { useSettings } from "../context/SettingsContext";
+import { ROLE_ICONS, ROLE_ORDER, STUDY_TOOLS, toggleTool } from "../studyTools";
+import { ChoiceGroup, SettingsRow, SettingsRows, SettingsSection } from "./SettingsSection";
 
-const ROLE_ICONS: Record<UserRole, typeof GraduationCap> = {
-  undergrad: GraduationCap,
-  high_school: BookOpen,
-  school_student: Smile,
-  scholar: Library,
-  researcher: Microscope,
-  teacher: Presentation,
-  custom: Sliders,
+const NOTE_SECTIONS: { key: keyof NoteSectionToggles; label: string; desc: string }[] = [
+  { key: "executiveOverview", label: "Summary", desc: "The main argument in a few lines" },
+  { key: "mathProofs", label: "Formulas and proofs", desc: "Worked through step by step" },
+  { key: "contrastTables", label: "Comparison tables", desc: "Similar ideas side by side" },
+  { key: "misconceptions", label: "Common mistakes", desc: "What people usually get wrong" },
+  { key: "analogies", label: "Everyday analogies", desc: "Hard ideas in familiar terms" },
+  { key: "discussionPrompts", label: "Discussion questions", desc: "For seminars and study groups" },
+  { key: "actionItems", label: "Takeaways", desc: "A checklist to finish on" },
+];
+
+const DEPTH: Record<number, string> = {
+  1: "Simple, everyday language",
+  2: "Clear definitions for school exams",
+  3: "Standard university depth",
+  4: "Advanced, for postgraduates",
+  5: "Research level, with critique of methods",
 };
 
-const STUDY_TOOLS_CONFIG: {
-  id: StudyModeId;
-  label: string;
-  desc: string;
-  icon: typeof FileText;
-}[] = [
-  {
-    id: "notes",
-    label: "Structured Notes & Synthesis",
-    desc: "Deep chapter outlines, LaTeX mathematics, and verified citations.",
-    icon: FileText,
-  },
-  {
-    id: "flashcards",
-    label: "Active Recall Flashcards",
-    desc: "Spaced repetition Leitner memory system and Anki export.",
-    icon: Layers,
-  },
-  {
-    id: "quiz",
-    label: "Diagnostic Evaluative Quizzes",
-    desc: "Distractor rationale, difficulty scoring, and exam questions.",
-    icon: ListChecks,
-  },
-  {
-    id: "podcast",
-    label: "Dual-Host Audio Podcast",
-    desc: "Socratic debater duo with interactive scrubber and transcripts.",
-    icon: Headphones,
-  },
-  {
-    id: "ask",
-    label: "Grounded Source Copilot (RAG)",
-    desc: "Sub-second answers with exact page, paragraph, and line citation.",
-    icon: MessageSquare,
-  },
+const CITATIONS: { id: CitationStyle; label: string; hint: string }[] = [
+  { id: "coordinate_pills", label: "Page and paragraph", hint: "[p. 14, ¶3]" },
+  { id: "simple_page", label: "Page only", hint: "[Page 14]" },
+  { id: "apa_7", label: "APA", hint: "(Author, 2024)" },
 ];
 
 export default function CustomizationSettings() {
   const { userRole, preferences, setUserRole, updatePreferences, resetToRolePreset } = useSettings();
   const { toast } = useToast();
+  const [directive, setDirective] = useState(preferences.customSystemInstruction ?? "");
 
-  const handleRoleChange = async (role: UserRole) => {
+  useEffect(() => setDirective(preferences.customSystemInstruction ?? ""), [preferences.customSystemInstruction]);
+
+  const chooseRole = async (role: UserRole) => {
     await setUserRole(role);
-    toast({
-      title: "Preset Activated",
-      description: `Applied defaults for ${ROLE_METADATA[role].label}. You can still tweak individual options below.`,
-    });
+    toast({ title: `Set to ${ROLE_METADATA[role].label}`, description: "The options below now match this role." });
   };
-
-  const handleReset = async () => {
-    await resetToRolePreset(userRole);
-    toast({
-      title: "Preset Reset",
-      description: `Reset settings to standard ${ROLE_METADATA[userRole].label} defaults.`,
-    });
-  };
-
-  const handleToggleMode = async (mode: StudyModeId) => {
-    const current = preferences.enabledModes;
-    let next: StudyModeId[];
-    if (current.includes(mode)) {
-      if (current.length === 1) {
-        toast({
-          title: "At least one tool required",
-          description: "Keep at least one study mode enabled for your workspace.",
-        });
-        return;
-      }
-      next = current.filter((m) => m !== mode);
-    } else {
-      next = [...current, mode];
-    }
-    await updatePreferences({ enabledModes: next });
-  };
-
-  const handleToggleSection = async (key: keyof WorkspacePreferences["noteSections"], checked: boolean) => {
-    await updatePreferences({
-      noteSections: {
-        ...preferences.noteSections,
-        [key]: checked,
-      },
-    });
-  };
-
-  const rolesList: UserRole[] = [
-    "undergrad",
-    "high_school",
-    "school_student",
-    "scholar",
-    "researcher",
-    "teacher",
-    "custom",
-  ];
 
   return (
-    <div className="space-y-6">
-      {/* 1. Active Persona Preset */}
-      <div className="rounded-[28px] bg-card border border-border shadow-tactile-card p-6 sm:p-7 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="p-1 rounded-lg bg-primary text-primary-foreground">
-                <GraduationCap className="size-4" />
-              </span>
-              <h3 className="text-base sm:text-lg font-bold font-display text-foreground">
-                Academic Persona Preset
-              </h3>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Selecting a role updates recommended note templates, AI depth, and workspace tools.
-            </p>
-          </div>
-
+    <div className="space-y-5">
+      <SettingsSection
+        title="Your role"
+        description="Sets sensible defaults for your notes and tools. Changing it replaces the options below."
+        action={
           <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleReset}
-            className="rounded-full text-xs h-8 px-3 border border-border text-muted-foreground hover:text-foreground hover:bg-muted"
+            onClick={async () => {
+              await resetToRolePreset(userRole);
+              toast({ title: "Back to defaults" });
+            }}
           >
-            <RotateCcw className="size-3.5 mr-1.5" />
-            <span>Reset Preset</span>
+            <RotateCcw aria-hidden="true" />
+            Reset
           </Button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {rolesList.map((role) => {
-            const meta = ROLE_METADATA[role];
+        }
+      >
+        <div role="radiogroup" aria-label="Your role" className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          {ROLE_ORDER.map((role) => {
             const Icon = ROLE_ICONS[role];
-            const isSelected = userRole === role;
-
+            const selected = userRole === role;
             return (
               <button
                 key={role}
                 type="button"
-                onClick={() => handleRoleChange(role)}
+                role="radio"
+                aria-checked={selected}
+                onClick={() => void chooseRole(role)}
                 className={cn(
-                  "p-4 rounded-[20px] border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-3 group select-none shadow-2xs",
-                  isSelected
-                    ? "bg-primary text-primary-foreground border-transparent shadow-tactile-pill scale-[1.01]"
-                    : "bg-surface-sunken border-border text-foreground hover:bg-muted/60"
+                  "p-4 rounded-lg border text-left flex items-start gap-3 transition-colors",
+                  selected ? "border-foreground ring-1 ring-foreground" : "border-border hover:border-border-strong",
                 )}
               >
-                <div className="flex items-start justify-between w-full">
-                  <div
-                    className={cn(
-                      "size-8 rounded-xl flex items-center justify-center transition-colors",
-                      isSelected
-                        ? "bg-primary-foreground/20 text-primary-foreground"
-                        : "bg-muted text-muted-foreground group-hover:text-foreground"
-                    )}
-                  >
-                    <Icon className="size-4" />
-                  </div>
-                  <span
-                    className={cn(
-                      "text-xs font-mono px-2 py-0.5 rounded-md border",
-                      isSelected
-                        ? "bg-white/20 border-white/30 text-white"
-                        : "bg-muted border-border text-muted-foreground"
-                    )}
-                  >
-                    {meta.badge}
-                  </span>
-                </div>
-
-                <div className="space-y-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={cn(
-                        "text-xs font-bold font-display",
-                        isSelected ? "text-primary-foreground" : "text-foreground"
-                      )}
-                    >
-                      {meta.label}
-                    </span>
-                    {isSelected && (
-                      <Check className="size-3.5 text-primary-foreground stroke-[2.5]" />
-                    )}
-                  </div>
-                  <p
-                    className={cn(
-                      "text-xs leading-relaxed",
-                      isSelected ? "text-primary-foreground/80" : "text-muted-foreground"
-                    )}
-                  >
-                    {meta.desc}
-                  </p>
-                </div>
+                <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <span>
+                  <span className="block text-sm font-medium">{ROLE_METADATA[role].label}</span>
+                  <span className="block text-sm text-muted-foreground mt-0.5">{ROLE_METADATA[role].desc}</span>
+                </span>
               </button>
             );
           })}
         </div>
-      </div>
+      </SettingsSection>
 
-      {/* 2. Workspace Study Modes (Visible Tabs) */}
-      <div className="rounded-[28px] bg-card border border-border shadow-tactile-card p-6 sm:p-7 space-y-4">
-        <div>
-          <div className="flex items-center gap-2.5 mb-1">
-            <span className="p-1.5 rounded-xl bg-muted text-foreground border border-border/80">
-              <SlidersHorizontal className="size-4" />
-            </span>
-            <h3 className="text-base sm:text-lg font-bold font-display text-foreground">
-              Visible Workspace Tabs
-            </h3>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Toggle which study tools appear in your document workspace header bar.
-          </p>
-        </div>
+      <SettingsSection title="Study tools" description="Choose what appears when you open a document.">
+        <SettingsRows>
+          {STUDY_TOOLS.map((tool) => (
+            <SettingsRow
+              key={tool.id}
+              label={tool.label}
+              description={tool.desc}
+              icon={<tool.icon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+            >
+              <Switch
+                checked={preferences.enabledModes.includes(tool.id)}
+                onCheckedChange={() => {
+                  const next = toggleTool(preferences.enabledModes, tool.id);
+                  if (next) void updatePreferences({ enabledModes: next });
+                  else toast({ title: "Keep at least one tool on" });
+                }}
+              />
+            </SettingsRow>
+          ))}
+        </SettingsRows>
+      </SettingsSection>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {STUDY_TOOLS_CONFIG.map((tool) => {
-            const Icon = tool.icon;
-            const isEnabled = preferences.enabledModes.includes(tool.id);
+      <SettingsSection title="What your notes include" description="Applies the next time you generate notes.">
+        <SettingsRows>
+          {NOTE_SECTIONS.map((s) => (
+            <SettingsRow key={s.key} label={s.label} description={s.desc}>
+              <Switch
+                checked={preferences.noteSections[s.key]}
+                onCheckedChange={(checked) =>
+                  void updatePreferences({ noteSections: { ...preferences.noteSections, [s.key]: checked } })
+                }
+              />
+            </SettingsRow>
+          ))}
+        </SettingsRows>
+      </SettingsSection>
 
-            return (
-              // <label> wrapping the Switch makes the whole row clickable and names the switch.
-              <label
-                key={tool.id}
-                className={cn(
-                  "p-4 rounded-[20px] border flex items-center justify-between gap-4 transition-all cursor-pointer select-none shadow-2xs",
-                  isEnabled
-                    ? "bg-card border-border"
-                    : "bg-surface-sunken/60 border-border/60 opacity-60 hover:opacity-100"
-                )}
-              >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div
-                    className={cn(
-                      "size-9 rounded-xl flex items-center justify-center shrink-0 border",
-                      isEnabled
-                        ? "bg-muted border-border text-foreground"
-                        : "bg-transparent border-transparent text-muted-foreground"
-                    )}
-                  >
-                    <Icon className="size-4" />
-                  </div>
-                  <div className="space-y-0.5 min-w-0">
-                    <span className="text-xs font-bold text-foreground font-display block">
-                      {tool.label}
-                    </span>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {tool.desc}
-                    </p>
-                  </div>
-                </div>
-
-                <Switch
-                  checked={isEnabled}
-                  onCheckedChange={() => handleToggleMode(tool.id)}
-                  className="shrink-0"
-                />
-              </label>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 3. Included Note Architecture Blocks */}
-      <div className="rounded-[28px] bg-card border border-border shadow-tactile-card p-6 sm:p-7 space-y-4">
-        <div>
-          <div className="flex items-center gap-2.5 mb-1">
-            <span className="p-1.5 rounded-xl bg-muted text-foreground border border-border/80">
-              <FileText className="size-4" />
-            </span>
-            <h3 className="text-base sm:text-lg font-bold font-display text-foreground">
-              Note Architecture & Included Blocks
-            </h3>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Configure which structured sections the AI engine includes when generating study notes.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {[
-            { key: "executiveOverview" as const, label: "Executive Summary", desc: "Core arguments & high-level thesis" },
-            { key: "mathProofs" as const, label: "KaTeX Math & Derivations", desc: "Step-by-step formula proofs ($$...$$)" },
-            { key: "contrastTables" as const, label: "Comparative Tables", desc: "Side-by-side paradigm comparisons" },
-            { key: "misconceptions" as const, label: "Common Misconceptions", desc: "Pitfalls, traps, and boundary cases" },
-            { key: "analogies" as const, label: "Real-World Analogies", desc: "Intuitive physical models & ELI12" },
-            { key: "discussionPrompts" as const, label: "Discussion Prompts", desc: "Seminar questions & classroom debates" },
-            { key: "actionItems" as const, label: "Action Items & Takeaways", desc: "Summary checklist & study roadmap" },
-          ].map((block) => {
-            const isChecked = preferences.noteSections[block.key];
-
-            return (
-              <label
-                key={block.key}
-                className={cn(
-                  "p-3.5 rounded-[18px] border flex items-start justify-between gap-3 cursor-pointer select-none transition-all",
-                  isChecked
-                    ? "bg-card border-border shadow-2xs"
-                    : "bg-surface-sunken/40 border-border/50 opacity-60 hover:opacity-100"
-                )}
-              >
-                <div className="space-y-0.5 min-w-0">
-                  <span className="text-xs font-bold text-foreground block">
-                    {block.label}
-                  </span>
-                  <span className="text-xs text-muted-foreground leading-tight block">
-                    {block.desc}
-                  </span>
-                </div>
-                <Switch
-                  checked={isChecked}
-                  onCheckedChange={(checked) => handleToggleSection(block.key, checked)}
-                  className="shrink-0"
-                />
-              </label>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 4. Rigor, Citations & Custom Directive */}
-      <div className="rounded-[28px] bg-card border border-border shadow-tactile-card p-6 sm:p-7 space-y-6">
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-xs font-bold text-foreground block font-display">
-                Explanation Rigor Depth: Level {preferences.rigorLevel} / 5
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {preferences.rigorLevel === 1 && "Simple, approachable everyday language (ELI12)"}
-                {preferences.rigorLevel === 2 && "Exam-focused clarity with syllabus definitions"}
-                {preferences.rigorLevel === 3 && "Standard collegiate depth with formal derivations"}
-                {preferences.rigorLevel === 4 && "Advanced postgraduate analysis & clinical depth"}
-                {preferences.rigorLevel === 5 && "Peer-review theoretical rigor & methodology critique"}
-              </span>
+      <SettingsSection title="Depth and references">
+        <div className="space-y-8">
+          <div className="max-w-xl">
+            <p className="text-sm font-medium">How deep should explanations go?</p>
+            <p className="text-sm text-muted-foreground mb-4">{DEPTH[preferences.rigorLevel]}</p>
+            <Slider
+              aria-label="Explanation depth"
+              value={[preferences.rigorLevel]}
+              min={1}
+              max={5}
+              step={1}
+              onValueChange={([v]) => void updatePreferences({ rigorLevel: (v || 3) as 1 | 2 | 3 | 4 | 5 })}
+            />
+            <div className="flex justify-between text-xs text-muted-foreground mt-2">
+              <span>Simple</span>
+              <span>Research level</span>
             </div>
           </div>
 
-          <Slider
-            aria-label="Explanation rigor depth"
-            value={[preferences.rigorLevel]}
-            min={1}
-            max={5}
-            step={1}
-            onValueChange={(val) =>
-              updatePreferences({
-                rigorLevel: (val[0] || 3) as 1 | 2 | 3 | 4 | 5,
-              })
-            }
-            className="w-full cursor-pointer"
-          />
-
-          <div className="flex justify-between gap-2 text-xs font-mono text-muted-foreground px-1">
-            <span className="text-left">1: Intuitive</span>
-            <span className="text-center">3: Collegiate</span>
-            <span className="text-right">5: Peer Review</span>
-          </div>
-        </div>
-
-        <div className="h-px bg-border" />
-
-        {/* Citation Badge Style */}
-        <div className="space-y-3">
           <div>
-            <span className="text-xs font-bold text-foreground block font-display">
-              Citation Badge Style
-            </span>
-            <span className="text-xs text-muted-foreground">
-              Format for verified grounding tags in study notes.
-            </span>
+            <p className="text-sm font-medium">How should notes refer to your source?</p>
+            <p className="text-sm text-muted-foreground mb-3 max-w-prose">
+              The AI writes these references, so check important ones. Chat answers link to the passage itself.
+            </p>
+            <ChoiceGroup
+              label="Reference style"
+              value={preferences.citationStyle === "exact_coordinate" ? "coordinate_pills" : preferences.citationStyle}
+              options={CITATIONS}
+              onChange={(id) => void updatePreferences({ citationStyle: id })}
+            />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            {[
-              { id: "coordinate_pills" as CitationStyle, label: "Coordinate Pills", preview: "[p. 14, ¶3]" },
-              { id: "simple_page" as CitationStyle, label: "Simple Page", preview: "[Page 14]" },
-              { id: "apa_7" as CitationStyle, label: "APA 7th / IEEE", preview: "(Author, 2024)" },
-            ].map((c) => {
-              const isSelected = preferences.citationStyle === c.id;
-
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => updatePreferences({ citationStyle: c.id })}
-                  className={cn(
-                    "p-3 rounded-2xl border text-left cursor-pointer transition-all flex flex-col justify-between gap-2 shadow-2xs",
-                    isSelected
-                      ? "bg-primary text-primary-foreground border-transparent shadow-tactile-pill scale-[1.01]"
-                      : "bg-surface-sunken border-border hover:bg-muted text-foreground"
-                  )}
-                >
-                  <span className={cn("text-xs font-bold block", isSelected ? "text-primary-foreground" : "text-foreground")}>
-                    {c.label}
-                  </span>
-                  <span
-                    className={cn(
-                      "text-xs font-mono px-2 py-0.5 rounded-md border max-w-max",
-                      isSelected
-                        ? "bg-white/20 border-white/30 text-white"
-                        : "bg-muted border-border text-muted-foreground"
-                    )}
-                  >
-                    {c.preview}
-                  </span>
-                </button>
-              );
-            })}
+          <div className="max-w-xl">
+            <label htmlFor="custom-ai-directive" className="text-sm font-medium">Extra instruction (optional)</label>
+            <p className="text-sm text-muted-foreground mb-2">Followed every time something is generated.</p>
+            <Input
+              id="custom-ai-directive"
+              value={directive}
+              onChange={(e) => setDirective(e.target.value)}
+              onBlur={() => {
+                if (directive !== (preferences.customSystemInstruction ?? ""))
+                  void updatePreferences({ customSystemInstruction: directive });
+              }}
+              placeholder="For example: add a mnemonic for each key term"
+            />
           </div>
         </div>
-
-        <div className="h-px bg-border" />
-
-        {/* Custom AI Directive */}
-        <div className="space-y-2">
-          <div>
-            <label htmlFor="custom-ai-directive" className="text-xs font-bold text-foreground block font-display">
-              Custom AI Directive (Optional)
-            </label>
-            <span className="text-xs text-muted-foreground">
-              Always append a custom rule to AI generation (e.g. &quot;Include Python snippets where relevant&quot;).
-            </span>
-          </div>
-
-          <input
-            id="custom-ai-directive"
-            type="text"
-            value={preferences.customSystemInstruction || ""}
-            onChange={(e) => updatePreferences({ customSystemInstruction: e.target.value })}
-            placeholder="e.g. Always provide mnemonic memory anchors for key terms..."
-            className="w-full h-10 px-3.5 rounded-xl border border-border bg-surface-sunken text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          />
-        </div>
-      </div>
+      </SettingsSection>
     </div>
   );
 }

@@ -43,7 +43,7 @@ export default async function AlternativePage({ params }: Props) {
       <JsonLd data={faqJsonLd(alt.faqs)} />
       <Breadcrumbs crumbs={crumbs} />
 
-      <h1 className="text-3xl sm:text-4xl font-bold font-display tracking-tight">{alt.h1}</h1>
+      <h1 className="text-3xl sm:text-4xl font-semibold font-display tracking-tight">{alt.h1}</h1>
       <p className="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground">{alt.whatItIs}</p>
       <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
         Source.io turns one source (a PDF, Word file, recording, YouTube link or pasted text) into study notes,
@@ -54,7 +54,7 @@ export default async function AlternativePage({ params }: Props) {
       <Section title="How they differ">
         <div className="overflow-x-auto rounded-2xl border border-border">
           <table className="w-full text-left text-sm">
-            <thead className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
+            <thead className="bg-muted/40 text-sm text-muted-foreground">
               <tr>
                 <th scope="col" className="p-4 font-semibold"></th>
                 <th scope="col" className="p-4 font-semibold">{alt.name}</th>

@@ -115,7 +115,7 @@ export default function MarkdownView({
   const rehypePlugins = renderKaTeX ? [rehypeKatex] : [];
 
   return (
-    <div className={cn("prose-invert-tight max-w-none transition-all duration-200", fontClasses, className)}>
+    <div className={cn("prose-notes max-w-none transition-all duration-200", fontClasses, className)}>
       <ReactMarkdown
         remarkPlugins={remarkPlugins}
         rehypePlugins={rehypePlugins}
@@ -124,24 +124,24 @@ export default function MarkdownView({
           // this wrapper they widen the whole page on narrow screens instead of
           // scrolling within their own container.
           table: ({ children, ...props }) => (
-            <div className="w-full overflow-x-auto my-4 rounded-xl border border-border/80">
+            <div role="region" aria-label="Table" tabIndex={0} className="w-full overflow-x-auto my-4 rounded-lg border border-border">
               <table className="w-full border-collapse" {...props}>{children}</table>
             </div>
           ),
           h1: ({ children, ...props }) => {
             const text = String(children ?? "");
             const id = text.toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-");
-            return <h1 id={id} className="scroll-mt-24 group relative font-display tracking-tight" {...props}>{children}</h1>;
+            return <h1 id={id} className="scroll-mt-24 group relative tracking-tight" {...props}>{children}</h1>;
           },
           h2: ({ children, ...props }) => {
             const text = String(children ?? "");
             const id = text.toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-");
-            return <h2 id={id} className="scroll-mt-24 group relative font-display tracking-tight" {...props}>{children}</h2>;
+            return <h2 id={id} className="scroll-mt-24 group relative tracking-tight" {...props}>{children}</h2>;
           },
           h3: ({ children, ...props }) => {
             const text = String(children ?? "");
             const id = text.toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-");
-            return <h3 id={id} className="scroll-mt-24 group relative font-display" {...props}>{children}</h3>;
+            return <h3 id={id} className="scroll-mt-24 group relative" {...props}>{children}</h3>;
           },
           p: ({ children, ...props }) => {
             return (

@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ListTree, Sparkles } from "lucide-react";
+import { ListTree, MessageSquareText } from "lucide-react";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import WorkspaceOutline, { type OutlineHeading } from "@/features/documents/components/WorkspaceOutline";
 import { useAppShell } from "@/features/documents/context/AppShellContext";
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { useSettings } from "@/features/settings/context/SettingsContext";
 import { AskTab } from "./AskTab";
 import { NotesDocument, type NotesDocumentProps } from "./NotesDocument";
 import { DESKTOP_NOTES_QUERY, useMediaQuery } from "./useMediaQuery";
@@ -14,18 +16,23 @@ type NotesTabProps = Omit<NotesDocumentProps, "showSummaryBanner" | "onJumpToHea
 };
 
 const FLOATING_BTN =
-  "h-9 px-3.5 rounded-full shadow-tactile-pill bg-card/95 backdrop-blur-md border border-border text-foreground hover:bg-accent text-xs font-semibold flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95 cursor-pointer";
+  "h-9 px-3.5 rounded-full bg-card border border-border text-foreground hover:bg-accent text-sm font-semibold flex items-center gap-1.5 transition-all cursor-pointer";
 
 /**
- * Notes + outline + Ask Copilot. Exactly one layout is mounted (chosen by a media query),
+ * Notes + outline + Ask. Exactly one layout is mounted (chosen by a media query),
  * so MarkdownView and AskPanel render once and the chat keeps a single state.
  */
 export function NotesTab(props: NotesTabProps) {
   const isDesktop = useMediaQuery(DESKTOP_NOTES_QUERY);
   const { setCopilotOpen } = useAppShell();
+  const { preferences } = useSettings();
+  /** Chat can be switched off in Settings → Study tools. */
+  const askEnabled = preferences?.enabledModes?.includes("ask") ?? true;
   const [outlineOpen, setOutlineOpen] = useState(true);
   const [outlineRetracted, setOutlineRetracted] = useState(false);
-  const [askPanelOpen, setAskPanelOpen] = useState(true);
+  const [askPanelWanted, setAskPanelOpen] = useState(true);
+  const askPanelOpen = askEnabled && askPanelWanted;
+  const [askSheetOpen, setAskSheetOpen] = useState(false);
   const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
 
   // Lets the app shell place the quota pill clear of the Ask rail.
@@ -52,13 +59,42 @@ export function NotesTab(props: NotesTabProps) {
 
   if (!isDesktop) {
     return (
-      <div className="h-full overflow-y-auto">
-        <div className="p-4 sm:p-6 max-w-3xl mx-auto space-y-4">
+      <div
+        className="h-full overflow-y-auto"
+        onScroll={(e) => {
+          // Step aside while reading down; come back on the way up.
+          const y = e.currentTarget.scrollTop;
+          if (Math.abs(y - lastScroll.current) < 8) return;
+          setAskHidden(y > lastScroll.current && y > 80);
+          lastScroll.current = y;
+        }}
+      >
+        <div className="p-4 sm:p-6 pb-40 max-w-3xl mx-auto space-y-4">
           <NotesDocument {...props} showSummaryBanner onJumpToHeading={jumpToHeading} compact />
-          <section aria-label="Ask Copilot" className="mt-4 border-t border-border/60 pt-4 no-print">
-            {ask()}
-          </section>
         </div>
+        {askEnabled && (
+          <>
+            <button
+              type="button"
+              onClick={() => setAskSheetOpen(true)}
+              className={cn(
+                "fixed right-4 bottom-24 md:bottom-6 z-40 h-12 px-5 rounded-full bg-primary text-primary-foreground text-sm font-semibold shadow-float inline-flex items-center gap-2 focus-ring no-print",
+                "transition-[transform,opacity] duration-200 focus-visible:translate-y-0 focus-visible:opacity-100",
+                askHidden && "translate-y-6 opacity-0 pointer-events-none",
+              )}
+            >
+              <MessageSquareText className="size-4" aria-hidden="true" />
+              Ask
+            </button>
+            <Drawer open={askSheetOpen} onOpenChange={setAskSheetOpen} shouldScaleBackground={false}>
+              <DrawerContent className="h-[85dvh] text-foreground">
+                <DrawerTitle className="sr-only">Ask about this document</DrawerTitle>
+                <DrawerDescription className="sr-only">Answers come from your source and link to the passage used.</DrawerDescription>
+                <div className="min-h-0 flex-1 p-3">{ask(() => setAskSheetOpen(false))}</div>
+              </DrawerContent>
+            </Drawer>
+          </>
+        )}
       </div>
     );
   }
@@ -93,12 +129,12 @@ export function NotesTab(props: NotesTabProps) {
                 />
               </div>
             </ResizablePanel>
-            <ResizableHandle className="w-1.5 bg-transparent hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-col-resize no-print" />
+            <ResizableHandle className="w-1.5 bg-transparent hover:bg-foreground/5 transition-colors cursor-col-resize no-print" />
           </>
         )}
 
         <ResizablePanel id="workspace-notes-stage" order={2} defaultSize={stageSize}>
-          <div className="h-full overflow-y-auto relative bg-tactile-canvas p-2.5 px-2">
+          <div className="h-full overflow-y-auto relative bg-background p-2.5 px-2">
             <NotesDocument
               {...props}
               showSummaryBanner={!outlineOpen || outlineRetracted}
@@ -109,7 +145,7 @@ export function NotesTab(props: NotesTabProps) {
 
         {askPanelOpen && (
           <>
-            <ResizableHandle className="w-1.5 bg-transparent hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-col-resize no-print" />
+            <ResizableHandle className="w-1.5 bg-transparent hover:bg-foreground/5 transition-colors cursor-col-resize no-print" />
             <ResizablePanel id="workspace-ask-panel" order={3} defaultSize={24} minSize={18} maxSize={35} className="no-print">
               <div className="h-full p-2.5 pr-3 pl-1">{ask(() => setAskPanelOpen(false))}</div>
             </ResizablePanel>
@@ -127,17 +163,17 @@ export function NotesTab(props: NotesTabProps) {
             }}
             className={FLOATING_BTN}
           >
-            <ListTree className="size-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+            <ListTree className="size-3.5 text-foreground" aria-hidden="true" />
             <span>Outline</span>
           </button>
         </div>
       )}
 
-      {!askPanelOpen && (
+      {askEnabled && !askPanelOpen && (
         <div className="absolute right-4 top-4 z-30 animate-fade-in no-print">
           <button type="button" onClick={() => setAskPanelOpen(true)} className={FLOATING_BTN}>
-            <Sparkles className="size-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-            <span>Ask Copilot</span>
+            <MessageSquareText className="size-3.5" aria-hidden="true" />
+            <span>Ask</span>
           </button>
         </div>
       )}

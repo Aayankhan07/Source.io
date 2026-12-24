@@ -18,7 +18,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-26",
     title: "Source passages under every chat answer",
-    body: "Chat answers now list the passages of your document they used. Click a passage to read it, with its similarity score.",
+    body: "Chat answers now list the passages of your document they used. Click a passage to read it.",
   },
   {
     date: "2026-11-26",

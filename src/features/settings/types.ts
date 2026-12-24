@@ -54,7 +54,7 @@ export const DEFAULT_GENERAL_SETTINGS: GeneralSettings = {
 
 export const DEFAULT_NOTES_SETTINGS: NotesViewSettings = {
   fontSize: "regular",
-  fontFamily: "sans",
+  fontFamily: "serif",
   lineHeight: "normal",
   renderKaTeX: true,
   showCodeLineNumbers: true,

@@ -25,7 +25,7 @@ export const STUDY_MODES: Record<StudyMode, { name: string; where: string; summa
   chat: {
     name: "Source chat",
     where: "Ask panel",
-    summary: "Ask questions about the document. Each answer lists the source passages it used, with a similarity score you can check.",
+    summary: "Ask questions about the document. Each answer lists the source passages it used.",
   },
 };
 

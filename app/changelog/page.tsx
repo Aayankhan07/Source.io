@@ -27,14 +27,14 @@ export default function ChangelogPage() {
     <SeoShell>
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <Breadcrumbs crumbs={crumbs} />
-      <h1 className="text-3xl sm:text-4xl font-bold font-display tracking-tight">Changelog</h1>
+      <h1 className="text-3xl sm:text-4xl font-semibold font-display tracking-tight">Changelog</h1>
       <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">What we have changed in Source.io recently.</p>
 
       <ol className="mt-10 space-y-6 border-l border-border pl-6">
         {CHANGELOG.map((e) => (
           <li key={e.title} className="relative">
             <span className="absolute -left-[29px] top-2 size-2.5 rounded-full bg-foreground/60" aria-hidden="true" />
-            <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               <time dateTime={e.date}>{formatDate(e.date)}</time>
               {e.status === "rolling-out" && (
                 <span className="ml-2 rounded-full border border-border px-2 py-0.5 normal-case tracking-normal">Rolling out</span>

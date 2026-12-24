@@ -1,63 +1,54 @@
 # Source.io
 
-> Source.io is an AI-powered active learning workspace that transforms dense textbooks, lecture audio recordings, and scientific research papers into structured notes, 3D flashcards, practice quizzes, and dual-host audio recaps—with chat answers that cite the source passages they came from.
+> Source.io turns one source (a PDF, Word file, recording, YouTube video or pasted text) into study notes, flashcards, a quiz, a two-host podcast and a chat. Chat answers list the source passages they used.
 
-## Core Value Proposition
-- **Grounded Verification**: Unlike generic LLMs that hallucinate, Source.io indexes source documents with page numbers, paragraph positions, and audio timestamps. Every generated insight cites its exact source.
-- **Five Coordinated Study Modes**: Convert any document or recording into Structured Notes, Spaced Repetition Leitner Flashcards, Practice Quizzes with explanations, Studio Audio Recaps, and Grounded Source Chat.
+## Key facts
+- **Checking answers**: each chat answer lists the passages of your document it was drawn from, so you can open and read the original. Page and paragraph references inside generated notes are written by the AI and should be checked before you rely on them.
+- **Five study modes from one source**: notes, flashcards, quiz, podcast and chat.
 - **Privacy**: Source.io does not sell documents or train its own models on them. Text is processed by the AI providers named in the Privacy Policy.
-- **Transparent Pricing**: Real Free Forever tier (25 actions/day), $9/mo Scholar Pass, and Developer BYOK (Bring Your Own Key) mode.
+- **Pricing**: Free (25 AI actions per day), Scholar Pass ($9 a month), or your own API key.
 
-## Quick Links
-- [Main Landing Page](https://sourceio.app/)
-- [Interactive Quantum Demo Document](https://sourceio.app/app/doc/demo-quantum)
-- [Machine-Readable Pricing Guide](https://sourceio.app/pricing.md)
-- [Full XML Sitemap](https://sourceio.app/sitemap.xml)
+## Quick links
+- [Home](https://sourceio.app/)
+- [Sample workspace: quantum computing](https://sourceio.app/demo/quantum)
+- [Pricing](https://sourceio.app/pricing.md)
+- [Privacy Policy](https://sourceio.app/privacy)
+- [Sitemap](https://sourceio.app/sitemap.xml)
 
-## Product Features & Specifications
+## Features
 
-### 1. Structured Study Notes
-- Automatic hierarchical synthesis (Core Concepts, Mathematical Formulations, Key Takeaways).
-- Native KaTeX rendering for complex formulas and physics equations.
-- Notes generated from the whole document, section by section.
-- One-click export to standard clean Markdown.
+### Notes
+- Written from the whole document, section by section.
+- Depth, sections and reference style can be changed in Settings.
+- Maths is rendered with KaTeX. Notes can be copied as Markdown, printed or saved as PDF.
 
-### 2. Spaced Repetition Leitner Flashcards
-- Front-and-back concept cards generated directly from key document definitions.
-- Leitner 5-box spaced repetition algorithm with recall accuracy tracking.
-- Interactive 3D flip physics with keyboard accessibility (Space to flip, 1-4 for difficulty rating).
+### Flashcards
+- Made from the key ideas in the source.
+- Leitner five-box review schedule: 1, 2, 4, 7, then 14 days.
+- Keyboard control: Space flips a card; 1, 2 and 3 grade it. Export to Anki.
 
-### 3. Practice Quizzes & Diagnostic Tests
-- Multiple-choice and short-answer questions targeted at key concepts and edge cases.
-- Comprehensive explanations for both correct and incorrect choices.
-- An explanation for every answer.
+### Quiz
+- Multiple-choice, true or false, and short-answer questions, with an explanation for each.
+- Your best score is saved.
 
-### 4. Audio Recaps & Podcasts
-- Dual-voice conversational audio summaries discussing paper methodologies and lecture topics.
-- Audio player with the full two-host script.
-- Commute-ready study format with time-stamped topic jumps.
+### Podcast
+- A two-host script about the source. Audio is generated in your own browser.
 
-### 5. Grounded Source Chat
-- Direct conversation with documents using vector embedding retrieval.
-- The most relevant passages are retrieved by vector similarity.
-- The source passages used are returned alongside each answer.
+### Chat
+- Finds the most relevant passages in the document, answers from them, and lists them under the answer.
 
-## Supported Ingestion Formats
-- **PDF Documents**: Research papers, syllabi, textbooks up to 50MB (25 pages per document on Free, 50 on Scholar Pass, 300 with your own API key).
-- **Audio & Video**: MP3, WAV, M4A, MP4 recordings with automatic Whisper speech-to-text.
-- **Web & Lectures**: YouTube lecture URLs, clean web articles, Word (.docx), and Markdown/text files.
+## Supported sources
+- **Documents**: PDF and Word (.docx).
+- **Audio and video**: MP3, WAV, M4A, MP4 and MOV, transcribed automatically.
+- **YouTube links** (beta) and **pasted text**.
+- Files up to 50 MB on Free and 100 MB on Scholar Pass.
 
-## Pricing Summary
-- **Free**: $0/mo — 25 AI actions per day (resets 00:00 UTC), 3 documents, 25 pages per document, all 5 study modes, no credit card.
-- **Scholar Pass**: $9/mo — 200 AI actions per day, 100 documents, 50 pages per document, 50 audio recaps per day.
-- **Your own API key**: $0 — Connect a personal Groq, Gemini or OpenAI key; generations on your key have no daily cap and documents can be up to 300 pages.
+## Pricing summary
+- **Free**: $0. 25 AI actions per day (resets 00:00 UTC), 3 documents, 25 pages per document, 2 podcast episodes per day. No card needed.
+- **Scholar Pass**: $9 a month. 200 AI actions per day, 100 documents, 50 pages per document, 50 podcast episodes per day.
+- **Your own API key**: $0. Connect a Groq, Gemini or OpenAI key. Generations on your key have no daily cap and documents can be up to 300 pages.
 
-## Contact & Organization
-- **Product**: Source.io
-- **Website**: https://sourceio.app
-- **Category**: Educational Technology / AI Knowledge Workspace
-
-## Use Cases & Comparisons
+## Use cases and comparisons
 - [Use cases by file type, goal and audience](https://sourceio.app/use-cases)
 - [Comparisons: Quizlet, Anki, NotebookLM, Knowt](https://sourceio.app/alternatives)
 - [Source.io vs NotebookLM](https://sourceio.app/vs-notebooklm)

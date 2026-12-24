@@ -6,7 +6,6 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useAppShell } from "@/features/documents/context/AppShellContext";
 import { extractHeadings } from "@/features/documents/components/WorkspaceOutline";
 import { useSettings } from "@/features/settings/context/SettingsContext";
-import { TAB_LABELS } from "@/types/customization";
 import { errorMessage } from "@/lib/utils";
 import { useWorkspaceData } from "@/features/documents/workspace/useWorkspaceData";
 import { useNotesGeneration } from "@/features/documents/workspace/useNotesGeneration";
@@ -30,7 +29,7 @@ export default function DocumentWorkspace() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { openMobileNav } = useAppShell();
-  const { userRole, preferences } = useSettings();
+  const { preferences } = useSettings();
 
   const { docQuery, assetsQuery } = useWorkspaceData(docId);
   const doc = docQuery.data ?? undefined;
@@ -53,19 +52,18 @@ export default function DocumentWorkspace() {
   const headings = useMemo(() => extractHeadings(notes.note?.markdown), [notes.note?.markdown]);
 
   const visibleTabs: WorkspaceTab[] = useMemo(() => {
-    const labels = TAB_LABELS[userRole || "undergrad"] || TAB_LABELS["undergrad"];
     const enabled = (preferences?.enabledModes || ["notes", "cards", "quiz", "podcast"]) as readonly string[];
     const all: WorkspaceTab[] = [
-      { id: "notes", label: labels.notes || "Notes" },
-      { id: "cards", label: labels.cards || labels.flashcards || "Flashcards", count: cards.length },
-      { id: "quiz", label: labels.quiz || "Quiz" },
-      { id: "podcast", label: labels.podcast || "Podcast" },
+      { id: "notes", label: "Notes" },
+      { id: "cards", label: "Flashcards", count: cards.length },
+      { id: "quiz", label: "Quiz" },
+      { id: "podcast", label: "Podcast" },
     ];
     const filtered = all.filter((t) =>
       t.id === "cards" ? enabled.includes("cards") || enabled.includes("flashcards") : enabled.includes(t.id),
     );
     return filtered.length > 0 ? filtered : all;
-  }, [userRole, preferences?.enabledModes, cards.length]);
+  }, [preferences?.enabledModes, cards.length]);
 
   // The active tab lives in the URL (?tab=quiz) so it survives reloads and can be deep-linked.
   const requestedTab = tabFromQuery(searchParams?.get("tab")) ?? "notes";
@@ -90,8 +88,8 @@ export default function DocumentWorkspace() {
   const rerunDerivatives = () => actions.runDerivatives({ force: true });
 
   return (
-    <Tabs value={currentTab} onValueChange={selectTab} className="h-full flex flex-col bg-tactile-canvas overflow-hidden">
-      <WorkspaceHeader tabs={visibleTabs} documentTitle={doc.title} onOpenMobileNav={openMobileNav} />
+    <Tabs value={currentTab} onValueChange={selectTab} className="h-full flex flex-col bg-background overflow-hidden">
+      <WorkspaceHeader tabs={visibleTabs} activeTab={currentTab} documentTitle={doc.title} onOpenMobileNav={openMobileNav} />
 
       <TabsContent value="notes" className={PANEL_CLASS}>
         <NotesTab

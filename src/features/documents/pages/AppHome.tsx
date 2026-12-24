@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Folder, Home, Plus, Settings } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import UploadDialog from "@/features/documents/components/UploadDialog";
-import { useTheme } from "@/hooks/use-theme";
 import { cn } from "@/lib/utils";
 import { AppShellProvider } from "@/features/documents/context/AppShellContext";
 import { TactileLeftDock } from "@/features/dashboard/components/TactileLeftDock";
@@ -28,7 +27,6 @@ export default function AppHome({ children }: { children: React.ReactNode }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [activeView, setActiveView] = useState<"dashboard" | "library">("dashboard");
-  const { theme } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -70,7 +68,7 @@ export default function AppHome({ children }: { children: React.ReactNode }) {
 
   if (isOnboarding) {
     return (
-      <div className={cn("luminous-app min-h-screen bg-tactile-canvas text-foreground antialiased font-sans", theme === "dark" && "dark")}>
+      <div className="min-h-screen bg-background text-foreground antialiased font-sans">
         {children}
       </div>
     );
@@ -83,8 +81,7 @@ export default function AppHome({ children }: { children: React.ReactNode }) {
       activeView={activeView}
       onSelectView={setActiveView}
     >
-      <div className={cn("luminous-app flex h-screen bg-tactile-canvas text-foreground antialiased font-sans", theme === "dark" && "dark")}>
-        {/* Unified Tactile Left Dock across ALL pages */}
+      <div className="flex h-screen bg-background text-foreground antialiased font-sans">
         <TactileLeftDock 
           onNewSource={() => setUploadOpen(true)}
           isExpanded={sidebarExpanded}
@@ -96,7 +93,7 @@ export default function AppHome({ children }: { children: React.ReactNode }) {
         {/* Main Content Area */}
         <main 
           className={cn(
-            "flex-1 transition-all duration-300 ease-out bg-tactile-canvas",
+            "flex-1 transition-all duration-300 ease-out bg-background",
             isDocWorkspace 
               ? "overflow-hidden flex flex-col h-screen" 
               : "overflow-y-auto pb-20 md:pb-6",
@@ -110,7 +107,7 @@ export default function AppHome({ children }: { children: React.ReactNode }) {
 
         {/* Mobile navigation drawer (opened from the workspace Menu button) */}
         <Drawer open={mobileNavOpen} onOpenChange={setMobileNavOpen} shouldScaleBackground={false}>
-          <DrawerContent className={cn("luminous-app md:hidden", theme === "dark" && "dark")}>
+          <DrawerContent className="md:hidden">
             <DrawerHeader className="text-left">
               <DrawerTitle>Navigate</DrawerTitle>
               <DrawerDescription className="sr-only">Go to another part of your workspace</DrawerDescription>

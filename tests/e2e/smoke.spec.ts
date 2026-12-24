@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Source.io End-to-End User Journeys", () => {
-  test("Homepage loads with branding, interactive modes, and video launch modal", async ({ page }) => {
+  test("Homepage loads with branding, scroll scenes and the film", async ({ page }) => {
     await page.goto("/");
 
     // 1. Verify title & brand presence
@@ -9,29 +9,37 @@ test.describe("Source.io End-to-End User Journeys", () => {
 
     // 2. Verify H1 content
     const heading = page.locator("h1");
-    await expect(heading).toContainText("Master the Text.");
-    await expect(heading).toContainText("Skip the Grind.");
+    await expect(heading).toContainText("where it came from");
+    await expect(page.getByRole("link", { name: "Start free" }).first()).toBeVisible();
 
-    // 3. Verify Mode tabs and switch to Flashcards
-    const flashcardsTab = page.locator("#modes").getByRole("button", { name: /Flashcards/i });
-    await expect(flashcardsTab).toBeVisible();
-    await flashcardsTab.click();
-    await expect(page.getByText(/Leitner Spaced Repetition/i)).toBeVisible();
+    // 3. The pinned scene moves from the page to flashcards as you scroll, and back again
+    const scene = page.locator("#modes");
+    const scrollTo = (share: number) =>
+      scene.evaluate((el, s) => {
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: top + (el.clientHeight - window.innerHeight) * s, behavior: "instant" });
+      }, share);
+    const opacityOf = (name: string) =>
+      scene
+        .getByRole("listitem")
+        .filter({ has: page.getByRole("heading", { name }) })
+        .evaluate((el) => Number(getComputedStyle(el).opacity));
+    await scrollTo(0.44);
+    await expect.poll(() => opacityOf("Flashcards")).toBeGreaterThan(0.95);
+    await scrollTo(0.28);
+    await expect.poll(() => opacityOf("Flashcards")).toBeLessThan(0.05);
+    await expect.poll(() => opacityOf("Notes")).toBeGreaterThan(0.95);
 
-    // 4. Open 20s Launch Film Video Modal
-    const watchTourBtn = page.getByRole("button", { name: /watch tour/i });
-    await expect(watchTourBtn).toBeVisible();
-    await watchTourBtn.click();
-
-    // 5. Verify modal dialog with video
-    const modalTitle = page.getByText(/Source.io in 20 Seconds/i);
+    // 4. Open the film
+    await page.getByRole("button", { name: /watch the 20-second film/i }).click();
+    const modalTitle = page.getByRole("heading", { name: /Source.io in 20 seconds/i });
     await expect(modalTitle).toBeVisible();
 
     const video = page.locator("video");
     await expect(video).toBeVisible();
     await expect(video).toHaveAttribute("src", "/videos/brag.mp4");
 
-    // 6. Close the video modal via Escape
+    // 5. Close it with Escape
     await page.keyboard.press("Escape");
     await expect(modalTitle).not.toBeVisible();
   });
@@ -49,7 +57,7 @@ test.describe("Source.io End-to-End User Journeys", () => {
     // Verify comparison table exists
     const table = page.locator("table");
     await expect(table).toBeVisible();
-    await expect(table).toContainText("Learning Capability");
+    await expect(table).toContainText("Learning capability");
     await expect(table).toContainText("Citations in chat");
 
     // Verify AEO FAQ section exists and renders direct answers

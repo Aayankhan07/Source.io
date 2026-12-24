@@ -25,7 +25,7 @@ export default function UseCasesIndexPage() {
     <SeoShell>
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <Breadcrumbs crumbs={crumbs} />
-      <h1 className="text-3xl sm:text-4xl font-bold font-display tracking-tight">Ways to use Source.io</h1>
+      <h1 className="text-3xl sm:text-4xl font-semibold font-display tracking-tight">Ways to use Source.io</h1>
       <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
         Source.io turns one source into study notes, flashcards with Leitner review scheduling, a practice quiz with
         explanations, a two-host audio recap and chat that shows its source passages. Here is how that works for

@@ -47,17 +47,17 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
 
   if (!script) {
     return (
-      <div className="bg-card p-8 rounded-3xl border border-border text-center space-y-4 shadow-tactile-card">
-        <div className="size-12 rounded-2xl bg-muted border border-border flex items-center justify-center mx-auto mb-2 shadow-tactile-pill">
+      <div className="bg-card p-8 rounded-2xl border border-border text-center space-y-4">
+        <div className="size-12 rounded-2xl bg-muted border border-border flex items-center justify-center mx-auto mb-2">
           <Headphones className="size-6 text-muted-foreground" aria-hidden="true" />
         </div>
         <h3 className="font-semibold text-foreground font-display text-base">No podcast yet</h3>
-        <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+        <p className="text-sm text-muted-foreground max-w-sm mx-auto">
           {row?.status === "failed"
             ? "The last attempt didn't finish. Nothing was charged for a failed script."
-            : "Write a two-host audio walkthrough grounded in your notes. Uses one AI action."}
+            : "Two hosts talk through this source. Uses one AI action."}
         </p>
-        <Button onClick={onGenerate} disabled={generating} className="rounded-full text-xs h-9 px-4">
+        <Button onClick={onGenerate} disabled={generating} className="rounded-full text-sm h-9 px-4">
           {generating ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" aria-hidden="true" /> : <Sparkles className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />}
           {generating ? "Writing script…" : "Generate podcast script"}
         </Button>
@@ -69,15 +69,15 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
   const noRendersLeft = audio.rendersRemaining === 0;
 
   return (
-    <div className="bg-card p-6 sm:p-8 rounded-[28px] border border-border shadow-tactile-card space-y-6">
+    <div className="bg-card p-6 sm:p-8 rounded-2xl border border-border space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="size-10 rounded-2xl bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/60 flex items-center justify-center shrink-0 shadow-tactile-pill">
+          <div className="size-10 rounded-2xl bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
             <Headphones className="size-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground font-bold">Two-host audio recap</span>
-            <h3 className="font-bold text-foreground font-display text-base truncate">{title}</h3>
+            <span className="text-xs text-muted-foreground font-semibold">Two-host audio recap</span>
+            <h3 className="font-semibold text-foreground font-display text-base truncate">{title}</h3>
           </div>
         </div>
         <Button
@@ -85,7 +85,7 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
           disabled={generating || busy}
           variant="outline"
           size="sm"
-          className="rounded-full text-xs h-8 px-3 gap-1.5"
+          className="h-8 px-3"
         >
           {generating ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : <RefreshCw className="size-3.5" aria-hidden="true" />}
           <span>{generating ? "Writing script…" : "New script"}</span>
@@ -100,27 +100,28 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
         <div className="p-4 rounded-2xl bg-muted/30 border border-border space-y-3">
           <p className="text-sm font-semibold text-foreground">Listen to this script</p>
           {audio.support && !audio.support.ok ? (
-            <p className="text-xs text-muted-foreground">{audio.support.reason} You can still listen with your device&apos;s voices.</p>
+            <p className="text-sm text-muted-foreground">{audio.support.reason} You can still listen with your device&apos;s voices.</p>
           ) : (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Studio voices are created on this device and saved to your library.
               {audio.modelCached === false && audio.support?.ok && (
                 <> One-time ~{modelDownloadMb(audio.support.device)} MB voice model download.</>
               )}
               {audio.rendersRemaining !== null && (
-                <> {audio.rendersRemaining} audio {audio.rendersRemaining === 1 ? "render" : "renders"} left today.</>
+                <> {audio.rendersRemaining} audio {audio.rendersRemaining === 1 ? "episode" : "episodes"} left today.</>
               )}
             </p>
           )}
           <div className="flex flex-wrap gap-2">
             {audio.support?.ok && (
               <Button
+                hierarchy="primary"
                 onClick={() => { device.stop(); void audio.createAudio(script, settings?.podcastVoiceDuo ?? "chen-marcus"); }}
                 disabled={!segments || noRendersLeft || audio.urlLoading}
-                className="rounded-full text-xs h-9 px-4 gap-1.5"
+                className="h-9 px-4"
               >
                 <AudioLines className="size-3.5" aria-hidden="true" />
-                {noRendersLeft ? "No audio renders left today" : "Create audio"}
+                {noRendersLeft ? "No episodes left today" : "Create audio"}
               </Button>
             )}
             {device.supported && (
@@ -128,30 +129,30 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
                 onClick={() => (device.speaking ? device.stop() : device.playFrom(0))}
                 disabled={!segments}
                 variant="outline"
-                className="rounded-full text-xs h-9 px-4 gap-1.5"
+                className="h-9 px-4"
               >
                 {device.speaking ? <Square className="size-3.5" aria-hidden="true" /> : <Speaker className="size-3.5" aria-hidden="true" />}
                 {device.speaking ? "Stop device voices" : "Play with device voices"}
               </Button>
             )}
             {device.speaking && (
-              <Button onClick={device.togglePause} variant="outline" className="rounded-full text-xs h-9 px-4 gap-1.5">
+              <Button onClick={device.togglePause} variant="outline" className="h-9 px-4">
                 {device.paused ? <Play className="size-3.5" aria-hidden="true" /> : <Pause className="size-3.5" aria-hidden="true" />}
                 {device.paused ? "Resume" : "Pause"}
               </Button>
             )}
           </div>
           {audio.job.phase === "error" && (
-            <p role="alert" className="text-xs text-destructive">{audio.job.message}</p>
+            <p role="alert" className="text-sm text-destructive">{audio.job.message}</p>
           )}
         </div>
       )}
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h4 className="font-bold text-sm text-foreground">Script</h4>
+          <h4 className="font-semibold text-sm text-foreground">Script</h4>
           {device.supported && segments && (
-            <span className="text-xs text-muted-foreground">Select a line to hear it with device voices</span>
+            <span className="text-sm text-muted-foreground">Select a line to hear it with device voices</span>
           )}
         </div>
         {segments ? (
@@ -168,13 +169,13 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
                     className={cn(
                       "w-full text-left p-3.5 rounded-2xl border text-sm leading-relaxed space-y-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       active
-                        ? "bg-sky-50 dark:bg-sky-950/40 border-sky-300 dark:border-sky-700"
+                        ? "bg-muted border-border"
                         : seg.speaker === "host_1"
                           ? "bg-background border-border hover:bg-muted/40"
-                          : "bg-muted/30 border-border/60 hover:bg-muted/50",
+                          : "bg-muted/30 border-border hover:bg-muted/50",
                     )}
                   >
-                    <span className={cn("block text-xs font-bold", seg.speaker === "host_1" ? "text-foreground" : "text-sky-700 dark:text-sky-400")}>
+                    <span className={cn("block text-sm font-semibold", seg.speaker === "host_1" ? "text-foreground" : "text-foreground")}>
                       {HOST_LABEL[seg.speaker]}
                     </span>
                     <span className="block text-foreground/90">{seg.text}</span>
@@ -184,7 +185,7 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
             })}
           </ol>
         ) : (
-          <pre className="whitespace-pre-wrap text-left p-3 bg-muted/40 border border-border rounded-xl font-mono text-xs text-foreground/80 max-h-[500px] overflow-y-auto">
+          <pre className="whitespace-pre-wrap text-left p-3 bg-muted/40 border border-border rounded-lg text-xs text-foreground/80 max-h-[500px] overflow-y-auto">
             {script}
           </pre>
         )}
@@ -223,7 +224,7 @@ function RenderProgressPanel({ job, modelCached, onCancel }: { job: AudioJob; mo
           {label}
         </p>
         {(job.phase === "loading-model" || job.phase === "synthesizing") && (
-          <Button onClick={onCancel} variant="outline" size="sm" className="rounded-full text-xs h-8 px-3 gap-1.5">
+          <Button onClick={onCancel} variant="outline" size="sm" className="h-8 px-3">
             <X className="size-3.5" aria-hidden="true" />
             Cancel
           </Button>
@@ -238,11 +239,11 @@ function RenderProgressPanel({ job, modelCached, onCancel }: { job: AudioJob; mo
         className="h-2 bg-muted rounded-full overflow-hidden"
       >
         <div
-          className={cn("h-full bg-sky-600 dark:bg-sky-500 rounded-full transition-all", fraction === null && "w-1/3 animate-pulse")}
+          className={cn("h-full bg-primary rounded-full transition-all", fraction === null && "w-1/3 animate-pulse")}
           style={fraction === null ? undefined : { width: `${Math.max(2, Math.min(100, fraction * 100))}%` }}
         />
       </div>
-      {detail && <p className="text-xs text-muted-foreground">{detail}</p>}
+      {detail && <p className="text-sm text-muted-foreground">{detail}</p>}
     </div>
   );
 }
@@ -307,7 +308,7 @@ export function CustomAudioPlayer({ audioUrl, title, defaultRate = 1 }: CustomAu
         <button
           type="button"
           onClick={togglePlay}
-          className="size-12 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-tactile-pill cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="size-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           aria-label={playing ? "Pause podcast" : "Play podcast"}
         >
           {playing ? <Pause className="size-5" aria-hidden="true" /> : <Play className="size-5 ml-0.5" aria-hidden="true" />}
@@ -327,15 +328,15 @@ export function CustomAudioPlayer({ audioUrl, title, defaultRate = 1 }: CustomAu
             disabled={!duration}
             aria-label="Seek"
             aria-valuetext={`${formatSecs(currentTime)} of ${formatSecs(duration)}`}
-            className="w-full accent-sky-600 cursor-pointer"
+            className="w-full accent-primary cursor-pointer"
           />
-          <div className="flex items-center justify-between text-xs font-mono text-muted-foreground">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>{formatSecs(currentTime)}</span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setPlaybackRate(RATES[(RATES.indexOf(playbackRate) + 1) % RATES.length])}
-                className="px-2 py-0.5 rounded-full bg-muted border border-border text-xs font-bold text-foreground hover:bg-accent transition-colors cursor-pointer"
+                className="px-2 py-0.5 rounded-full bg-muted border border-border text-xs font-semibold text-foreground hover:bg-accent transition-colors cursor-pointer"
                 aria-label={`Playback speed ${playbackRate}x. Change speed`}
               >
                 {playbackRate}x

@@ -51,11 +51,11 @@ const CITATION_OPTIONS: { id: CitationStyle; label: string }[] = [
 ];
 
 const RIGOR_LABELS: Record<number, string> = {
-  1: "Foundational & Analogies",
-  2: "Accessible High School",
-  3: "Balanced Undergraduate",
-  4: "Advanced Scholar",
-  5: "Exhaustive Primary Research",
+  1: "Simple, with analogies",
+  2: "High school",
+  3: "Undergraduate",
+  4: "Advanced",
+  5: "Research level",
 };
 
 export default function NotesSettingsPopover({
@@ -82,8 +82,8 @@ export default function NotesSettingsPopover({
   ];
 
   const fontFamilies: { value: NotesFontFamily; label: string; preview: string }[] = [
-    { value: "sans", label: "Sans", preview: "Geist / Inter" },
-    { value: "serif", label: "Serif", preview: "Editorial" },
+    { value: "sans", label: "Sans", preview: "Geist" },
+    { value: "serif", label: "Serif", preview: "Literata" },
     { value: "mono", label: "Mono", preview: "Technical" },
   ];
 
@@ -94,9 +94,9 @@ export default function NotesSettingsPopover({
   ];
 
   const tones: { value: RegenerationTone; label: string; desc: string }[] = [
-    { value: "academic", label: "Academic & Rigorous", desc: "Deep theory & formulas" },
-    { value: "simplified", label: "Simplified (Feynman)", desc: "Intuitive analogies" },
-    { value: "exam-prep", label: "Exam-Prep Highlights", desc: "Key facts & anchors" },
+    { value: "academic", label: "Academic", desc: "Theory and formulas" },
+    { value: "simplified", label: "Simplified", desc: "Intuitive analogies" },
+    { value: "exam-prep", label: "Exam prep", desc: "Key facts" },
   ];
 
   const currentRole = userRole || "undergrad";
@@ -110,32 +110,32 @@ export default function NotesSettingsPopover({
           variant="ghost"
           size="sm"
           className={cn(
-            "h-8 px-2.5 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/80 gap-1.5 transition-colors cursor-pointer",
+            "justify-start text-foreground",
             className
           )}
-          title="Notes & Reading Preferences"
-          aria-label="Notes & Reading Preferences"
+          title="Reading settings"
+          aria-label="Reading settings"
         >
-          <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="hidden xl:inline">Notes Settings</span>
+          <SlidersHorizontal className="size-4 text-muted-foreground" />
+          <span>Reading settings</span>
         </Button>
       </PopoverTrigger>
 
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="w-84 sm:w-92 p-0 rounded-2xl border border-border bg-card shadow-tactile-dock text-foreground overflow-hidden"
+        className="w-84 sm:w-92 p-0 rounded-2xl border border-border bg-card shadow-float text-foreground overflow-hidden"
       >
         {/* Header Tabs: Typography vs Rigor & Role */}
-        <div className="p-2 border-b border-border/70 bg-muted/20 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 p-0.5 rounded-xl bg-muted/60 border border-border/50 text-xs font-semibold">
+        <div className="p-2 border-b border-border bg-muted/20 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1 p-0.5 rounded-lg bg-muted/60 border border-border text-sm font-semibold">
             <button
               type="button"
               onClick={() => setPopoverTab("typography")}
               className={cn(
                 "px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer",
                 popoverTab === "typography"
-                  ? "bg-background text-foreground shadow-2xs"
+                  ? "bg-background text-foreground"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -148,7 +148,7 @@ export default function NotesSettingsPopover({
               className={cn(
                 "px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer",
                 popoverTab === "rigor"
-                  ? "bg-background text-foreground shadow-2xs"
+                  ? "bg-background text-foreground"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -184,25 +184,25 @@ export default function NotesSettingsPopover({
         </div>
 
         {/* Content Body */}
-        <div className="p-4 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
+        <div className="p-4 space-y-4 max-h-[75vh] overflow-y-auto text-sm">
           {popoverTab === "typography" ? (
             <>
               {/* 1. Typography */}
               <div className="space-y-2.5">
-                <div className="flex items-center gap-1.5 font-medium text-xs text-muted-foreground font-mono">
+                <div className="flex items-center gap-1.5 font-medium text-xs text-muted-foreground">
                   <Type className="h-3 w-3 text-primary" />
                   <span>Typography</span>
                 </div>
 
                 {/* Font Size */}
                 <div className="space-y-1.5">
-                  <div className="flex justify-between text-xs text-muted-foreground">
+                  <div className="flex justify-between text-sm text-muted-foreground">
                     <span>Font size</span>
-                    <span className="font-mono text-xs">
+                    <span className="text-xs">
                       {fontSizes.find((f) => f.value === notesSettings.fontSize)?.desc}
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-1 p-0.5 bg-muted/50 rounded-lg border border-border/60">
+                  <div className="grid grid-cols-3 gap-1 p-0.5 bg-muted/50 rounded-lg border border-border">
                     {fontSizes.map((f) => {
                       const isActive = notesSettings.fontSize === f.value;
                       return (
@@ -210,9 +210,9 @@ export default function NotesSettingsPopover({
                           key={f.value}
                           onClick={() => updateNotesSettings({ fontSize: f.value })}
                           className={cn(
-                            "py-1 px-2 text-xs font-medium rounded-md transition-all text-center cursor-pointer",
+                            "py-1 px-2 text-sm font-medium rounded-md transition-all text-center cursor-pointer",
                             isActive
-                              ? "bg-background text-foreground shadow-2xs font-semibold"
+                              ? "bg-background text-foreground font-semibold"
                               : "text-muted-foreground hover:text-foreground"
                           )}
                         >
@@ -225,8 +225,8 @@ export default function NotesSettingsPopover({
 
                 {/* Font Family */}
                 <div className="space-y-1.5">
-                  <span className="text-xs text-muted-foreground">Typeface</span>
-                  <div className="grid grid-cols-3 gap-1 p-0.5 bg-muted/50 rounded-lg border border-border/60">
+                  <span className="text-sm text-muted-foreground">Typeface</span>
+                  <div className="grid grid-cols-3 gap-1 p-0.5 bg-muted/50 rounded-lg border border-border">
                     {fontFamilies.map((ff) => {
                       const isActive = notesSettings.fontFamily === ff.value;
                       return (
@@ -234,11 +234,11 @@ export default function NotesSettingsPopover({
                           key={ff.value}
                           onClick={() => updateNotesSettings({ fontFamily: ff.value })}
                           className={cn(
-                            "py-1 px-2 text-xs rounded-md transition-all text-center cursor-pointer",
+                            "py-1 px-2 text-sm rounded-md transition-all text-center cursor-pointer",
                             ff.value === "serif" && "font-serif",
-                            ff.value === "mono" && "font-mono",
+                            ff.value === "mono" && "",
                             isActive
-                              ? "bg-background text-foreground shadow-2xs font-semibold"
+                              ? "bg-background text-foreground font-semibold"
                               : "text-muted-foreground hover:text-foreground"
                           )}
                         >
@@ -251,8 +251,8 @@ export default function NotesSettingsPopover({
 
                 {/* Line Spacing */}
                 <div className="space-y-1.5">
-                  <span className="text-xs text-muted-foreground">Line spacing</span>
-                  <div className="grid grid-cols-3 gap-1 p-0.5 bg-muted/50 rounded-lg border border-border/60">
+                  <span className="text-sm text-muted-foreground">Line spacing</span>
+                  <div className="grid grid-cols-3 gap-1 p-0.5 bg-muted/50 rounded-lg border border-border">
                     {lineHeights.map((lh) => {
                       const isActive = notesSettings.lineHeight === lh.value;
                       return (
@@ -260,9 +260,9 @@ export default function NotesSettingsPopover({
                           key={lh.value}
                           onClick={() => updateNotesSettings({ lineHeight: lh.value })}
                           className={cn(
-                            "py-1 px-2 text-xs font-medium rounded-md transition-all text-center cursor-pointer",
+                            "py-1 px-2 text-sm font-medium rounded-md transition-all text-center cursor-pointer",
                             isActive
-                              ? "bg-background text-foreground shadow-2xs font-semibold"
+                              ? "bg-background text-foreground font-semibold"
                               : "text-muted-foreground hover:text-foreground"
                           )}
                         >
@@ -278,17 +278,17 @@ export default function NotesSettingsPopover({
 
               {/* 2. Math & Formulas */}
               <div className="space-y-2.5">
-                <div className="flex items-center gap-1.5 font-medium text-xs text-muted-foreground font-mono">
-                  <Sigma className="h-3 w-3 text-sky-500" />
+                <div className="flex items-center gap-1.5 font-medium text-xs text-muted-foreground">
+                  <Sigma className="h-3 w-3 text-muted-foreground" />
                   <span>Formulas & math</span>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-muted/30 border border-border/50">
+                <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-muted/30 border border-border">
                   <div className="space-y-0.5">
-                    <Label htmlFor="katex-switch" className="text-xs font-medium cursor-pointer">
+                    <Label htmlFor="katex-switch" className="text-sm font-medium cursor-pointer">
                       Render KaTeX equations
                     </Label>
-                    <p className="text-xs text-muted-foreground">Format LaTeX math symbols and proofs</p>
+                    <p className="text-sm text-muted-foreground">Format LaTeX math symbols and proofs</p>
                   </div>
                   <Switch
                     id="katex-switch"
@@ -302,18 +302,18 @@ export default function NotesSettingsPopover({
 
               {/* 3. Document Workspace Layout */}
               <div className="space-y-2.5">
-                <div className="flex items-center gap-1.5 font-medium text-xs text-muted-foreground font-mono">
-                  <Layout className="h-3 w-3 text-emerald-500" />
+                <div className="flex items-center gap-1.5 font-medium text-xs text-muted-foreground">
+                  <Layout className="h-3 w-3 text-success" />
                   <span>Layout & rails</span>
                 </div>
 
                 {/* Banner Toggle */}
-                <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-muted/30 border border-border/50">
+                <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-muted/30 border border-border">
                   <div className="space-y-0.5">
-                    <Label htmlFor="banner-switch" className="text-xs font-medium cursor-pointer">
+                    <Label htmlFor="banner-switch" className="text-sm font-medium cursor-pointer">
                       "On this page" summary
                     </Label>
-                    <p className="text-xs text-muted-foreground">Show top chapter overview banner</p>
+                    <p className="text-sm text-muted-foreground">Show top chapter overview banner</p>
                   </div>
                   <Switch
                     id="banner-switch"
@@ -323,12 +323,12 @@ export default function NotesSettingsPopover({
                 </div>
 
                 {/* Auto-scroll Outline Spy Toggle */}
-                <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-muted/30 border border-border/50">
+                <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-muted/30 border border-border">
                   <div className="space-y-0.5">
-                    <Label htmlFor="spy-switch" className="text-xs font-medium cursor-pointer">
+                    <Label htmlFor="spy-switch" className="text-sm font-medium cursor-pointer">
                       Auto-scroll outline
                     </Label>
-                    <p className="text-xs text-muted-foreground">Sync outline highlight to scroll</p>
+                    <p className="text-sm text-muted-foreground">Sync outline highlight to scroll</p>
                   </div>
                   <Switch
                     id="spy-switch"
@@ -342,8 +342,8 @@ export default function NotesSettingsPopover({
 
               {/* 4. Generation Tone */}
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 font-medium text-xs text-muted-foreground font-mono">
-                  <Sparkles className="h-3 w-3 text-amber-500" />
+                <div className="flex items-center gap-1.5 font-medium text-xs text-muted-foreground">
+                  <Sparkles className="h-3 w-3 text-warning" />
                   <span>Regeneration tone</span>
                 </div>
 
@@ -355,14 +355,14 @@ export default function NotesSettingsPopover({
                         key={t.value}
                         onClick={() => updateNotesSettings({ regenerationTone: t.value })}
                         className={cn(
-                          "w-full text-left p-2 rounded-lg border text-xs transition-all cursor-pointer flex flex-col",
+                          "w-full text-left p-2 rounded-lg border text-sm transition-all cursor-pointer flex flex-col",
                           isActive
-                            ? "border-primary/40 bg-primary/5 text-foreground font-medium shadow-2xs"
-                            : "border-border/50 bg-background text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                            ? "border-primary/40 bg-primary/5 text-foreground font-medium"
+                            : "border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted/40"
                         )}
                       >
                         <span className={cn(isActive && "text-primary font-semibold")}>{t.label}</span>
-                        <span className="text-xs text-muted-foreground">{t.desc}</span>
+                        <span className="text-sm text-muted-foreground">{t.desc}</span>
                       </button>
                     );
                   })}
@@ -373,12 +373,12 @@ export default function NotesSettingsPopover({
             <>
               {/* Persona Selector */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span className="flex items-center gap-1.5">
                     <GraduationCap className="h-3 w-3 text-primary" />
                     Academic Persona
                   </span>
-                  <span className="font-bold text-foreground capitalize">
+                  <span className="font-semibold text-foreground capitalize">
                     {ROLE_METADATA[currentRole]?.label}
                   </span>
                 </div>
@@ -393,14 +393,14 @@ export default function NotesSettingsPopover({
                         type="button"
                         onClick={() => setUserRole(r)}
                         className={cn(
-                          "p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col gap-0.5",
+                          "p-2 rounded-lg border text-left transition-all cursor-pointer flex flex-col gap-0.5",
                           isSelected
                             ? "border-primary bg-primary/10 text-foreground font-semibold"
-                            : "border-border/60 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                            : "border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/50"
                         )}
                       >
-                        <span className="text-xs truncate">{meta.label}</span>
-                        <span className="text-xs text-muted-foreground truncate">{meta.desc}</span>
+                        <span className="text-sm truncate">{meta.label}</span>
+                        <span className="text-sm text-muted-foreground truncate">{meta.desc}</span>
                       </button>
                     );
                   })}
@@ -411,9 +411,9 @@ export default function NotesSettingsPopover({
 
               {/* Rigor Depth Slider */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono text-muted-foreground flex items-center gap-1.5">
-                    <Sliders className="size-3 text-sky-500" />
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground flex items-center gap-1.5">
+                    <Sliders className="size-3 text-muted-foreground" />
                     Rigor Level ({currentRigor}/5)
                   </span>
                   <span className="font-semibold text-foreground">
@@ -433,7 +433,7 @@ export default function NotesSettingsPopover({
                   className="w-full accent-primary cursor-pointer h-2 bg-muted rounded-lg"
                 />
 
-                <div className="flex justify-between text-xs font-mono text-muted-foreground">
+                <div className="flex justify-between text-xs text-muted-foreground">
                   <span>1 Intuitive</span>
                   <span>3 Balanced</span>
                   <span>5 Exhaustive</span>
@@ -444,8 +444,8 @@ export default function NotesSettingsPopover({
 
               {/* Citation Format */}
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
-                  <BookMarked className="size-3 text-emerald-500" />
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <BookMarked className="size-3 text-success" />
                   <span>Citation Style</span>
                 </div>
 
@@ -458,10 +458,10 @@ export default function NotesSettingsPopover({
                         type="button"
                         onClick={() => updatePreferences({ citationStyle: c.id })}
                         className={cn(
-                          "py-1.5 px-2 rounded-lg border text-center text-xs transition-all cursor-pointer font-medium",
+                          "py-1.5 px-2 rounded-lg border text-center text-sm transition-all cursor-pointer font-medium",
                           isSelected
                             ? "border-primary bg-primary/10 text-foreground font-semibold"
-                            : "border-border/60 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                            : "border-border bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/50"
                         )}
                       >
                         {c.label}
@@ -474,10 +474,10 @@ export default function NotesSettingsPopover({
               {/* Optional onRegenerate Action */}
               {onRegenerate && (
                 <div className="pt-2">
-                  <Button
+                  <Button hierarchy="primary"
                     onClick={onRegenerate}
                     disabled={isStreaming}
-                    className="w-full h-8 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:opacity-90 gap-1.5 cursor-pointer"
+                    className="w-full h-8 hover:opacity-90"
                   >
                     <RefreshCw className={cn("size-3", isStreaming && "animate-spin")} />
                     <span>Regenerate Notes with Overrides</span>

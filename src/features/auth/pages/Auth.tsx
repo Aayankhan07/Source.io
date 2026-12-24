@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Sparkles, Loader2, Mail, ArrowLeft, ArrowUpRight, Upload, Headphones, ListChecks, ArrowRight } from "lucide-react";
+import { Loader2, Mail, ArrowLeft } from "lucide-react";
+import { BrandMark } from "@/components/common/BrandMark";
 import { track } from "@/lib/analytics/track";
 import { safeNextPath } from "@/features/auth/lib/safeNextPath";
 
@@ -86,109 +87,53 @@ export default function Auth() {
 
 
   return (
-    <main data-theme="light" className="light luminous-app min-h-screen flex bg-white text-slate-900 relative font-sans antialiased">
-      {/* Left split pane: Branding / Features (Hidden on mobile) */}
-      <div className="hidden lg:flex lg:w-1/2 bg-muted/40 border-r border-border p-12 flex-col justify-between relative z-10">
-        {/* Top brand header */}
-        <Link href="/" className="flex items-center gap-2.5 group self-start">
-          <div className="h-8 w-8 rounded-full flex items-center justify-center overflow-hidden border border-border bg-card shadow-2xs">
-            <img src="/favicon.png" className="h-full w-full object-contain" alt="Logo" />
-          </div>
-          <span className="font-semibold tracking-tight text-base font-display text-foreground">Source.io</span>
-          <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-card border border-border text-muted-foreground">
-            STUDIO
-          </span>
+    <main data-theme="light" className="light min-h-screen flex bg-background text-foreground relative font-sans antialiased">
+      <aside className="hidden lg:flex lg:w-1/2 bg-background border-r border-border p-12 flex-col justify-between">
+        <Link href="/" className="flex items-center gap-2.5 self-start">
+          <BrandMark />
+          <span className="font-semibold text-lg font-display">Source.io</span>
         </Link>
-
-        {/* Content Showcase */}
-        <div className="space-y-8 max-w-md my-auto">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-card border border-border text-foreground text-xs font-mono">
-              <Sparkles className="h-3 w-3 text-sky-500" />
-              <span>Grounded Learning Architecture</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight font-display text-foreground leading-tight">
-              One central canvas for all your sources.
-            </h2>
-            <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
-              Consolidate PDFs, YouTube clips, audio notes, and papers. Get structured study sets, spaced flashcards, and a conversational audio recap immediately.
-            </p>
-          </div>
-
-          {/* Stepper demonstration */}
-          <div className="space-y-3.5">
-            <div className="flex gap-3.5 items-start p-3.5 rounded-2xl bg-card border border-border/80 shadow-2xs">
-              <div className="h-8 w-8 rounded-xl bg-sky-50 dark:bg-zinc-800 border border-sky-200 dark:border-zinc-700 flex items-center justify-center text-sky-700 dark:text-zinc-200 shrink-0">
-                <Upload className="h-4 w-4" />
-              </div>
-              <div>
-                <h4 className="text-xs font-semibold text-foreground mb-0.5">Ingest Any Source</h4>
-                <p className="text-xs text-muted-foreground">Drop PDFs, lecture audios, or YouTube links. Synthesized in seconds.</p>
-              </div>
-            </div>
-
-            <div className="flex gap-3.5 items-start p-3.5 rounded-2xl bg-card border border-border/80 shadow-2xs">
-              <div className="h-8 w-8 rounded-xl bg-sky-50 dark:bg-zinc-800 border border-sky-200 dark:border-zinc-700 flex items-center justify-center text-sky-700 dark:text-zinc-200 shrink-0">
-                <Headphones className="h-4 w-4" />
-              </div>
-              <div>
-                <h4 className="text-xs font-semibold text-foreground mb-0.5">Conversational Audio Recap</h4>
-                <p className="text-xs text-muted-foreground">Listen to a 2-host podcast walkthrough with interactive transcripts.</p>
-              </div>
-            </div>
-
-            <div className="flex gap-3.5 items-start p-3.5 rounded-2xl bg-card border border-border/80 shadow-2xs">
-              <div className="h-8 w-8 rounded-xl bg-sky-50 dark:bg-zinc-800 border border-sky-200 dark:border-zinc-700 flex items-center justify-center text-sky-700 dark:text-zinc-200 shrink-0">
-                <ListChecks className="h-4 w-4" />
-              </div>
-              <div>
-                <h4 className="text-xs font-semibold text-foreground mb-0.5">Grounded Inquiry & Quizzes</h4>
-                <p className="text-xs text-muted-foreground">Answers cite precise source passages with similarity confidence scores.</p>
-              </div>
-            </div>
-          </div>
+        <div className="max-w-lg my-auto">
+          <p className="font-display text-4xl xl:text-5xl font-semibold !leading-[1.22] tracking-tight">
+            Study from your own material, and <span className="mark">see where it came from</span>.
+          </p>
+          <p className="mt-6 text-lg text-muted-foreground leading-relaxed max-w-md">
+            Add a PDF, recording or YouTube link. Get notes, flashcards, a quiz and a podcast. Ask questions and open the
+            passage behind each answer.
+          </p>
         </div>
-
-        {/* Footer */}
-        <div className="text-xs text-muted-foreground flex justify-between items-center">
-          <span>© Source.io AI Study Companion</span>
-          <Link href="/" className="hover:text-foreground transition-colors flex items-center gap-1 font-medium">
-            Explore features <ArrowUpRight className="h-3 w-3" />
-          </Link>
-        </div>
-      </div>
+        <p className="text-sm text-muted-foreground">Free to start. No card needed.</p>
+      </aside>
 
       {/* Right split pane: Login / SignUp Form */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center px-6 sm:px-12 py-16 relative z-10">
+      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center px-4 sm:px-12 py-16">
         {/* Brand header for mobile */}
         <div className="lg:hidden flex items-center gap-2 justify-center mb-8">
-          <div className="h-8 w-8 rounded-full flex items-center justify-center overflow-hidden border border-border bg-card shadow-2xs">
-            <img src="/favicon.png" className="h-full w-full object-contain" alt="Logo" />
-          </div>
-          <h1 className="text-lg font-semibold tracking-tight text-foreground font-display">Source.io</h1>
+          <BrandMark />
+          <span className="text-lg font-semibold font-display">Source.io</span>
         </div>
 
         <div className="w-full max-w-sm">
           {/* Card Form */}
-          <div className="bg-card border border-border p-7 sm:p-8 rounded-3xl shadow-xl relative">
+          <div className="bg-card border border-border p-7 sm:p-8 rounded-2xl">
             {signupSuccess ? (
               <div className="text-center py-4 space-y-6 animate-in fade-in zoom-in duration-300">
-                <div className="h-16 w-16 mx-auto rounded-full bg-sky-50 dark:bg-zinc-800 border border-sky-200 dark:border-zinc-700 flex items-center justify-center text-sky-600 dark:text-zinc-200 shadow-sm">
+                <div className="h-16 w-16 mx-auto rounded-full bg-muted border border-border flex items-center justify-center text-foreground">
                   <Mail className="h-8 w-8" />
                 </div>
                 <div className="space-y-2">
-                  <h2 className="text-2xl font-bold tracking-tight text-foreground font-display">Check your inbox</h2>
-                  <p className="text-xs text-muted-foreground max-w-xs mx-auto leading-relaxed">
+                  <h1 className="text-2xl">Check your inbox</h1>
+                  <p className="text-sm text-muted-foreground max-w-xs mx-auto leading-relaxed">
                     We have sent a verification link to <span className="font-semibold text-foreground">{email}</span>. 
                     Please click the link to activate your account.
                   </p>
                 </div>
-                <Button 
+                <Button hierarchy="primary" 
                   onClick={() => {
                     setSignupSuccess(false);
                     setMode("signin");
                   }} 
-                  className="w-full mt-4 font-semibold rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-white"
+                  className="w-full mt-4"
                 >
                   Back to Sign In
                 </Button>
@@ -196,96 +141,77 @@ export default function Auth() {
             ) : (
               <>
                 {(legacySessionExpired || callbackFailed) && (
-                  <p role="status" className="mb-4 rounded-xl border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground leading-relaxed">
+                  <p role="status" className="mb-4 rounded-lg border border-border bg-muted/50 px-3 py-2 text-sm text-muted-foreground leading-relaxed">
                     {callbackFailed
                       ? "That sign-in link is invalid or has expired. Please sign in again."
                       : "We updated how sign-in works. Please sign in once more to continue."}
                   </p>
                 )}
                 <div className="mb-6">
-                  <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground font-display">
+                  <h1 className="text-2xl">
                     {mode === "signin" ? "Welcome back" : "Create your account"}
-                  </h2>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {mode === "signin" ? "Log in to access your study library." : "Start building your intelligent workspace."}
+                  </h1>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {mode === "signin" ? "Sign in to your library." : "Free to start. No card needed."}
                   </p>
-                </div>
-
-                {/* Instant Demo Launcher Pill */}
-                <div className="mb-5">
-                  <Button
-                    asChild
-                    className="w-full bg-muted/60 hover:bg-muted dark:bg-zinc-800/80 dark:hover:bg-zinc-800 text-foreground border border-border/80 font-semibold py-2.5 rounded-full flex items-center justify-center gap-2 text-xs shadow-2xs transition-all"
-                  >
-                    <Link href="/demo">
-                      <Sparkles className="h-3.5 w-3.5 text-foreground shrink-0" />
-                      <span>See a sample document (no sign-up needed)</span>
-                      <ArrowRight className="h-3.5 w-3.5 ml-auto text-muted-foreground" />
-                    </Link>
-                  </Button>
-                </div>
-
-                <div className="relative my-4">
-                  <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2.5 text-xs text-muted-foreground font-mono">or email account</span>
-                  </div>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-3.5">
                   {mode === "signup" && (
                     <div className="space-y-1.5">
-                      <Label htmlFor="name" className="text-xs text-foreground font-medium">Display name</Label>
+                      <Label htmlFor="name" className="text-sm text-foreground font-medium">Display name</Label>
                       <Input 
                         id="name" 
                         value={displayName} 
                         onChange={(e) => setDisplayName(e.target.value)} 
                         placeholder="Your name" 
-                        className="bg-muted/40 border-border focus:border-foreground text-foreground placeholder:text-muted-foreground rounded-xl text-xs"
+                       
                       />
                     </div>
                   )}
                   <div className="space-y-1.5">
-                    <Label htmlFor="email" className="text-xs text-foreground font-medium">Email address</Label>
+                    <Label htmlFor="email" className="text-sm text-foreground font-medium">Email address</Label>
                     <Input 
                       id="email" 
                       type="email" 
+                      autoComplete="email"
                       value={email} 
                       onChange={(e) => setEmail(e.target.value)} 
                       required 
                       placeholder="name@university.edu" 
-                      className="bg-muted/40 border-border focus:border-foreground text-foreground placeholder:text-muted-foreground rounded-xl text-xs"
+                     
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="password" className="text-xs text-foreground font-medium">Password</Label>
+                    <Label htmlFor="password" className="text-sm text-foreground font-medium">Password</Label>
                     <Input 
                       id="password" 
                       type="password" 
+                      autoComplete={mode === "signup" ? "new-password" : "current-password"}
                       value={password} 
                       onChange={(e) => setPassword(e.target.value)} 
                       required 
                       minLength={6} 
                       placeholder="••••••••" 
-                      className="bg-muted/40 border-border focus:border-foreground text-foreground placeholder:text-muted-foreground rounded-xl text-xs"
+                     
                     />
                   </div>
 
-                  <Button 
+                  <Button hierarchy="primary" 
                     type="submit" 
-                    className="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-white font-semibold py-2.5 rounded-full transition-colors text-xs shadow-sm mt-1" 
+                    size="xl" className="w-full" 
                     disabled={submitting}
                   >
                     {submitting ? (
                       <span className="flex items-center justify-center gap-2">
-                        <Loader2 className="h-4 w-4 animate-spin text-white dark:text-zinc-950" /> Connecting…
+                        <Loader2 className="h-4 w-4 animate-spin text-primary-foreground" /> Connecting…
                       </span>
                     ) : (
-                      <span>{mode === "signin" ? "Sign in to Workspace" : "Create Account"}</span>
+                      <span>{mode === "signin" ? "Sign in" : "Create account"}</span>
                     )}
                   </Button>
                   {mode === "signup" && (
-                    <p className="text-xs text-muted-foreground text-center leading-relaxed">
+                    <p className="text-sm text-muted-foreground text-center leading-relaxed">
                       By creating an account you agree to the{" "}
                       <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">Terms</Link> and{" "}
                       <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">Privacy Policy</Link>.
@@ -295,15 +221,15 @@ export default function Auth() {
 
                 <div className="relative my-4">
                   <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2.5 text-xs text-muted-foreground font-mono">or continue with</span>
+                  <div className="relative flex justify-center text-sm">
+                    <span className="bg-card px-2.5 text-xs text-muted-foreground">or continue with</span>
                   </div>
                 </div>
 
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full bg-card border-border hover:bg-accent text-foreground font-medium py-2 rounded-full flex items-center justify-center gap-2 text-xs shadow-2xs"
+                  className="w-full py-2"
                   disabled={submitting}
                   onClick={async () => {
                     setSubmitting(true);
@@ -325,22 +251,25 @@ export default function Auth() {
                     }
                   }}
                 >
-                  <svg className="h-4 w-4" viewBox="0 0 24 24">
-                    <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.3 12 2.3 6.7 2.3 2.4 6.6 2.4 12s4.3 9.7 9.6 9.7c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/>
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z" />
+                    <path fill="#FBBC05" d="M5.84 14.09a6.6 6.6 0 0 1 0-4.18V7.07H2.18a11 11 0 0 0 0 9.86l3.66-2.84z" />
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z" />
                   </svg>
-                  Google Workspace
+                  Google
                 </Button>
 
-                <div className="mt-5 text-center text-xs text-muted-foreground">
+                <div className="mt-5 text-center text-sm text-muted-foreground">
                   {mode === "signin" ? (
                     <>
                       Don't have an account?{" "}
-                      <button className="text-sky-700 dark:text-sky-400 font-semibold hover:underline transition-all rounded focus-ring ml-1" onClick={() => setMode("signup")}>Sign up free</button>
+                      <button className="text-foreground font-semibold hover:underline transition-all rounded focus-ring ml-1" onClick={() => setMode("signup")}>Sign up free</button>
                     </>
                   ) : (
                     <>
                       Already have an account?{" "}
-                      <button className="text-sky-700 dark:text-sky-400 font-semibold hover:underline transition-all rounded focus-ring ml-1" onClick={() => setMode("signin")}>Sign in here</button>
+                      <button className="text-foreground font-semibold hover:underline transition-all rounded focus-ring ml-1" onClick={() => setMode("signin")}>Sign in</button>
                     </>
                   )}
                 </div>
@@ -348,7 +277,10 @@ export default function Auth() {
             )}
           </div>
 
-          <p className="text-center text-xs text-muted-foreground mt-6">
+          <p className="text-center text-sm text-muted-foreground mt-6">
+            <Link href="/demo" className="underline underline-offset-4 hover:text-foreground">Try a sample document first</Link>
+          </p>
+          <p className="text-center text-sm text-muted-foreground mt-3">
             <Link href="/" className="hover:text-foreground transition-colors inline-flex items-center gap-1.5 font-medium">
               <ArrowLeft className="h-3 w-3" /> Back to home
             </Link>

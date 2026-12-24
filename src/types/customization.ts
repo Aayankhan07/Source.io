@@ -25,7 +25,7 @@ export type CitationStyle =
   | "coordinate_pills"     // [p. 14, ¶3]
   | "apa_7"                // (Author et al., 2024, p. 14)
   | "ieee"                 // [1, p. 14]
-  | "exact_coordinate"     // [p. 14, ¶3:L12]
+  | "exact_coordinate"     // Withdrawn; read as coordinate_pills
   | "apa"
   | "mla"
   | "chicago"
@@ -151,7 +151,7 @@ export const ROLE_PRESETS: Record<UserRole, WorkspacePreferences> = {
       actionItems: false,
     },
     rigorLevel: 4,
-    citationStyle: "exact_coordinate",
+    citationStyle: "coordinate_pills",
     quizStyle: "case_vignettes",
     flashcardAlgorithm: "leitner_5_box",
     podcastStyle: "socratic_debate",
@@ -219,58 +219,12 @@ export const ROLE_PRESETS: Record<UserRole, WorkspacePreferences> = {
   },
 };
 
-/** Contextual Tab Labels adapted to each academic role */
-export const TAB_LABELS: Record<UserRole, Record<StudyModeId, string>> = {
-  school_student: { notes: "Study Guide", flashcards: "Word Cards", cards: "Word Cards", quiz: "Practice Check", podcast: "Audio Story", ask: "Ask Tutor" },
-  high_school:    { notes: "Cornell Notes", flashcards: "Flashcards", cards: "Flashcards", quiz: "Exam Practice", podcast: "Audio Recap", ask: "Ask Copilot" },
-  undergrad:      { notes: "Notes", flashcards: "Flashcards", cards: "Flashcards", quiz: "Quiz", podcast: "Podcast", ask: "Ask Copilot" },
-  scholar:        { notes: "Synthesis", flashcards: "Leitner Deck", cards: "Leitner Deck", quiz: "Board Quiz", podcast: "Seminar Audio", ask: "Ask Copilot" },
-  researcher:     { notes: "Lit Review", flashcards: "Key Claims", cards: "Key Claims", quiz: "Method Audit", podcast: "Paper Colloquium", ask: "Query Corpus" },
-  teacher:        { notes: "Lesson Plan", flashcards: "Handout Cards", cards: "Handout Cards", quiz: "Exam Builder", podcast: "Lecture Audio", ask: "Curriculum Assistant" },
-  custom:         { notes: "Notes", flashcards: "Flashcards", cards: "Flashcards", quiz: "Quiz", podcast: "Podcast", ask: "Ask Copilot" },
-};
-
-export const ROLE_METADATA: Record<UserRole, { label: string; badge: string; desc: string; iconName: string }> = {
-  undergrad: {
-    label: "Bachelor's / Undergrad",
-    badge: "College",
-    desc: "Lectures, proofs, KaTeX derivations & exam synthesis.",
-    iconName: "GraduationCap",
-  },
-  high_school: {
-    label: "High School (AP / IB / A-Level)",
-    badge: "Exam Board",
-    desc: "Cornell syllabus notes, step-by-step examples & exam traps.",
-    iconName: "BookOpen",
-  },
-  school_student: {
-    label: "School Student (Grades 6–8)",
-    badge: "Junior",
-    desc: "Simple analogies, bold definitions & visual guides.",
-    iconName: "Smile",
-  },
-  scholar: {
-    label: "Scholar / Postgrad",
-    badge: "Grad / Med / Law",
-    desc: "Dense monographs, clinical & legal differentials, high rigor.",
-    iconName: "Library",
-  },
-  researcher: {
-    label: "Researcher / PhD",
-    badge: "Faculty / PI",
-    desc: "IMRaD literature critique, methodology audits & APA/IEEE citations.",
-    iconName: "Microscope",
-  },
-  teacher: {
-    label: "Teacher / Educator",
-    badge: "Instructor",
-    desc: "Lesson plans, timed lecture pacing, exam rubrics & handouts.",
-    iconName: "Presentation",
-  },
-  custom: {
-    label: "Custom / Self-Learner",
-    badge: "Independent",
-    desc: "Modular control over all note blocks, tabs, and AI rigor.",
-    iconName: "Sliders",
-  },
+export const ROLE_METADATA: Record<UserRole, { label: string; desc: string }> = {
+  undergrad: { label: "Undergraduate", desc: "Lectures, formulas and exam prep." },
+  high_school: { label: "High school", desc: "Cornell-style notes and worked examples." },
+  school_student: { label: "Middle school", desc: "Simple words, clear definitions, analogies." },
+  scholar: { label: "Postgraduate", desc: "Dense texts, law and medicine, more depth." },
+  researcher: { label: "Researcher", desc: "Paper critiques, methods and APA references." },
+  teacher: { label: "Teacher", desc: "Lesson plans, discussion questions and handouts." },
+  custom: { label: "Self-learner", desc: "Balanced defaults to adjust as you like." },
 };

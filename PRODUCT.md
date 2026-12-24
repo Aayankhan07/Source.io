@@ -38,18 +38,19 @@ reading it directly.
 
 The mechanism a neighboring product could not truthfully copy: **one source
 becomes five different modes of engagement with the same content, and every
-generated answer can be traced back to the passage it came from.** The five
+chat answer lists the passages it came from.** The five
 outputs are not five features bolted together — they are five renderings of a
 single ingested document, which is why the workspace is organized per-document
 rather than per-tool.
 
-Grounding is the trust claim: chat answers carry citations into `document_chunks`
-with a similarity score, not free-floating model output.
+Grounding is the trust claim: chat answers carry citations into `document_chunks`,
+not free-floating model output. Page and paragraph references inside generated notes
+are written by the model and are not verified, so never describe them as exact.
 
 ## Operating Context
 
 - One document at a time. The library is a sidebar; the workspace is one source
-  with five tabs. This is the product's spine (see `docs/architecture.md`).
+  with four tabs (Notes, Flashcards, Quiz, Podcast) and a chat side panel beside the notes. This is the product's spine (see `docs/architecture.md`).
 - Generation is asynchronous and visible: ingest → notes (SSE streamed) →
   derivatives / podcast / embeddings. Users watch work happen; waiting states are
   a real and frequent part of the experience, not an edge case.
@@ -84,12 +85,10 @@ with a similarity score, not free-floating model output.
 Confirmed binding by the user:
 
 - The name **Source.io** and the existing favicon asset (`public/favicon.png`).
-- The **five-tab workspace structure** — Notes, Flashcards, Quiz, Podcast, Chat —
-  as the organizing model of a document. Its visual treatment is open.
+- **Five modes per document** as the organizing model: Notes, Flashcards, Quiz and
+  Podcast as tabs, with Chat as a side panel next to the notes (a bottom sheet on phones).
 
-Explicitly *not* binding: palette, typography, component language, layout system,
-motion, and light/dark. The user confirmed everything outside the two items above
-is in play.
+The visual system ("annotated paper") is described in `DESIGN.md`.
 
 ## Evidence on Hand
 

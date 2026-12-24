@@ -1,138 +1,50 @@
 "use client";
 
-import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Mic, Volume2, Check } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { useSettings } from "../context/SettingsContext";
 import { VOICE_DUOS } from "@/features/podcast/voices";
+import { useSettings } from "../context/SettingsContext";
+import { ChoiceGroup, SettingsRow, SettingsRows, SettingsSection } from "./SettingsSection";
+
+const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
 
 export default function AudioSettings() {
   const { settings, updateSettings } = useSettings();
 
-  // Kokoro-82M voice pairs; audio is rendered on the user's device (see src/features/podcast).
-  const voiceDuos = VOICE_DUOS;
-
-  const speeds = [1.0, 1.25, 1.5, 1.75, 2.0];
-
   return (
-    <div className="space-y-6">
-      {/* 1. Host Voice Selection */}
-      <div className="rounded-[28px] bg-white dark:bg-slate-900/90 border border-black/[0.04] dark:border-white/10 shadow-tactile-card p-6 sm:p-7 space-y-4">
-        <div>
-          <div className="flex items-center gap-2.5 mb-1">
-            <span className="p-1.5 rounded-xl bg-muted text-foreground border border-border/80">
-              <Mic className="size-4" />
-            </span>
-            <h3 className="text-base sm:text-lg font-bold font-display text-slate-900 dark:text-white">
-              Podcast Host Voices
-            </h3>
-          </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Choose the two voices used when you create podcast audio. Audio is generated on your device, so your script never leaves Source.io for a voice service.
-          </p>
+    <div className="space-y-5">
+      <SettingsSection
+        title="Podcast voices"
+        description="Audio is made on your device, so your script is never sent to a voice service."
+      >
+        <ChoiceGroup
+          label="Podcast voices"
+          value={settings.podcastVoiceDuo}
+          options={VOICE_DUOS.map((d) => ({ id: d.value, label: d.title, hint: d.hosts }))}
+          onChange={(id) => updateSettings({ podcastVoiceDuo: id })}
+        />
+      </SettingsSection>
+      <SettingsSection title="Playback">
+        <p className="text-sm font-medium mb-3">Starting speed</p>
+        <ChoiceGroup
+          label="Starting speed"
+          value={String(settings.playbackSpeed)}
+          options={SPEEDS.map((s) => ({ id: String(s), label: `${s}×` }))}
+          onChange={(id) => updateSettings({ playbackSpeed: Number(id) })}
+        />
+        <div className="mt-6">
+          <SettingsRows>
+            <SettingsRow
+              label="Write a podcast script for every new document"
+              description="Runs after your notes are ready and uses one AI action. You choose when to create the audio."
+            >
+              <Switch
+                checked={settings.autoGeneratePodcast}
+                onCheckedChange={(checked) => updateSettings({ autoGeneratePodcast: checked })}
+              />
+            </SettingsRow>
+          </SettingsRows>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {voiceDuos.map((duo) => {
-            const isSelected = settings.podcastVoiceDuo === duo.value;
-            return (
-              <button
-                type="button"
-                key={duo.value}
-                aria-pressed={isSelected}
-                onClick={() => updateSettings({ podcastVoiceDuo: duo.value })}
-                className={cn(
-                  "p-4 rounded-[20px] border text-left transition-all cursor-pointer flex flex-col justify-between select-none",
-                  isSelected
-                    ? "bg-[#1E232A] text-white dark:bg-white dark:text-slate-950 shadow-tactile-pill border-transparent scale-[1.01]"
-                    : "bg-slate-50/70 dark:bg-white/[0.03] border-slate-200/80 dark:border-white/10 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5"
-                )}
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className={cn(
-                      "text-xs font-mono px-2 py-0.5 rounded-md border",
-                      isSelected
-                        ? "bg-white/20 dark:bg-slate-950/10 border-white/20 text-white dark:text-slate-950 font-semibold"
-                        : "bg-slate-100 dark:bg-white/10 border-slate-200 dark:border-white/10 text-slate-500"
-                    )}>
-                      {duo.style}
-                    </span>
-                    {isSelected && <Check className="size-3.5 text-white dark:text-slate-950 stroke-[2.5]" />}
-                  </div>
-                  <span className={cn("text-xs font-bold block pt-0.5", isSelected ? "text-white dark:text-slate-950" : "text-slate-900 dark:text-white")}>
-                    {duo.title}
-                  </span>
-                  <span className={cn("text-xs block", isSelected ? "text-slate-200 dark:text-slate-700" : "text-slate-600 dark:text-slate-300")}>
-                    {duo.hosts}
-                  </span>
-                  <p className={cn("text-xs leading-relaxed", isSelected ? "text-slate-300 dark:text-slate-600" : "text-slate-500 dark:text-slate-400")}>
-                    {duo.desc}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 2. Audio Playback Defaults */}
-      <div className="rounded-[28px] bg-white dark:bg-slate-900/90 border border-black/[0.04] dark:border-white/10 shadow-tactile-card p-6 sm:p-7 space-y-5">
-        <div>
-          <div className="flex items-center gap-2.5 mb-1">
-            <span className="p-1.5 rounded-xl bg-muted text-foreground border border-border/80">
-              <Volume2 className="size-4" />
-            </span>
-            <h3 className="text-base sm:text-lg font-bold font-display text-slate-900 dark:text-white">
-              Playback Controls & Defaults
-            </h3>
-          </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Set your default listening speed and pipeline automation for incoming documents.
-          </p>
-        </div>
-
-        {/* Default Playback Speed */}
-        <div className="space-y-2">
-          <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Default Playback Rate</Label>
-          <div className="flex items-center gap-1.5 p-1 bg-slate-100/70 dark:bg-white/[0.04] rounded-[16px] border border-slate-200/80 dark:border-white/10 max-w-md">
-            {speeds.map((s) => (
-              <button
-                type="button"
-                key={s}
-                aria-pressed={settings.playbackSpeed === s}
-                onClick={() => updateSettings({ playbackSpeed: s })}
-                className={cn(
-                  "flex-1 py-2 text-xs font-mono font-medium rounded-[12px] transition-all cursor-pointer text-center",
-                  settings.playbackSpeed === s
-                    ? "bg-[#1E232A] text-white dark:bg-white dark:text-slate-950 shadow-2xs font-bold"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                )}
-              >
-                {s.toFixed(2).replace(/\.00$/, ".0")}x
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Auto-generate Podcast Toggle */}
-        <div className="flex items-center justify-between gap-4 p-4 rounded-[20px] bg-slate-50/70 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10">
-          <div className="space-y-0.5">
-            <Label htmlFor="auto-pod" className="text-xs font-bold text-slate-900 dark:text-white cursor-pointer">
-              Auto-write podcast script on document upload
-            </Label>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              When enabled, the two-host podcast script is written automatically after notes compile (uses one AI action). Audio is created when you choose.
-            </p>
-          </div>
-          <Switch
-            id="auto-pod"
-            checked={settings.autoGeneratePodcast}
-            onCheckedChange={(checked) => updateSettings({ autoGeneratePodcast: checked })}
-          />
-        </div>
-      </div>
+      </SettingsSection>
     </div>
   );
 }

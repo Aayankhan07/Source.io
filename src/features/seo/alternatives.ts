@@ -47,7 +47,7 @@ export const ALTERNATIVES: Alternative[] = [
       {
         topic: "Checking answers against the source",
         them: "Depends on who wrote the set.",
-        sourceio: "Chat answers list the passages of your document they used, with a similarity score.",
+        sourceio: "Chat answers list the passages of your document they used.",
       },
       {
         topic: "Formats",
@@ -174,7 +174,7 @@ export const ALTERNATIVES: Alternative[] = [
       {
         topic: "Checking answers",
         them: "See Knowt's own documentation for how it shows sources.",
-        sourceio: "Every chat answer lists the passages it used, with a similarity score.",
+        sourceio: "Every chat answer lists the passages it used.",
       },
       {
         topic: "Audio",

@@ -68,7 +68,7 @@ describe("SEO & Crawl Assets", () => {
 
       // Verify visual FAQ section exists
       expect(content).toContain('id="faq"');
-      expect(content).toContain("Frequently Asked Questions");
+      expect(content).toContain("Frequently asked questions");
     });
   });
 });

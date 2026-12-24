@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/common/BrandMark";
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -60,22 +61,12 @@ export function TactileLeftDock({
 
   return (
     <>
-      {/* 1. Brand Logo: Independent at Top-Left Corner (As in reference image) */}
       <div className="hidden md:flex fixed top-6 left-6 z-40 select-none">
-        <Link 
-          href="/app"
-          className="size-12 rounded-[16px] bg-primary text-primary-foreground flex items-center justify-center shadow-tactile-pill hover:scale-105 active:scale-95 transition-all duration-200"
-          title="Source.io"
-        >
-          {/* Exact geometric box emblem from reference image */}
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="3.5" y="3.5" width="17" height="17" rx="3.5" stroke="currentColor" strokeWidth="2.2" />
-            <rect x="8" y="8" width="8" height="8" rx="1.5" fill="currentColor" opacity="0.9" />
-          </svg>
+        <Link href="/app" aria-label="Source.io home">
+          <BrandMark className="size-12" />
         </Link>
       </div>
 
-      {/* 2. Floating Capsule Dock: Centered Vertically in the Middle of the Page (As in reference image) */}
       <aside 
         className={cn(
           "hidden md:flex flex-col fixed left-6 top-1/2 -translate-y-1/2 z-40 select-none transition-all duration-300 ease-out",
@@ -85,7 +76,7 @@ export function TactileLeftDock({
         <motion.div 
           animate={{ width: isExpanded ? 230 : 64 }}
           transition={{ type: "spring", stiffness: 380, damping: 30 }}
-          className="bg-card/95 backdrop-blur-xl rounded-[32px] border border-border p-2.5 flex flex-col items-center shadow-tactile-dock overflow-hidden"
+          className="bg-card rounded-2xl border border-border p-2.5 flex flex-col items-center shadow-float overflow-hidden"
         >
           {/* Navigation Items Stack */}
           <div className="flex flex-col items-stretch gap-3 w-full">
@@ -96,17 +87,19 @@ export function TactileLeftDock({
               return (
                 <button
                   key={item.id}
+                  type="button"
                   onClick={(e) => handleItemClick(e, item)}
-                  title={item.label}
+                  aria-label={item.label}
+                  aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "h-11 rounded-[20px] flex items-center transition-all duration-200 cursor-pointer relative group",
+                    "h-11 rounded-lg flex items-center transition-all duration-200 cursor-pointer relative group",
                     isExpanded ? "px-3.5 gap-3.5 w-full justify-start" : "w-11 justify-center mx-auto",
                     isActive
-                      ? "bg-primary text-primary-foreground shadow-sm"
+                      ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground hover:bg-accent"
                   )}
                 >
-                  <Icon className={cn("size-5 shrink-0 stroke-[2]", isActive ? "stroke-[2.2]" : "stroke-[1.8]")} />
+                  <Icon className="size-5 shrink-0" aria-hidden="true" />
 
                   {/* Expanded Text Label */}
                   {isExpanded && (
@@ -116,7 +109,7 @@ export function TactileLeftDock({
                       exit={{ opacity: 0, x: -6 }}
                       transition={{ duration: 0.15 }}
                       className={cn(
-                        "text-xs font-semibold tracking-wide whitespace-nowrap overflow-hidden text-ellipsis",
+                        "text-sm font-semibold whitespace-nowrap overflow-hidden text-ellipsis",
                         isActive ? "text-primary-foreground" : "text-foreground"
                       )}
                     >
@@ -126,7 +119,7 @@ export function TactileLeftDock({
 
                   {/* Tooltip in collapsed mode */}
                   {!isExpanded && (
-                    <span className="pointer-events-none absolute left-14 px-2.5 py-1 rounded-lg bg-popover text-popover-foreground border border-border text-xs font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-md z-50">
+                    <span className="pointer-events-none absolute left-14 px-2.5 py-1 rounded-lg bg-popover text-popover-foreground border border-border text-sm font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-50">
                       {item.label}
                     </span>
                   )}
@@ -140,16 +133,17 @@ export function TactileLeftDock({
             {/* Quick theme toggle */}
             <button
               onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
               title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
               className={cn(
-                "h-8 rounded-[14px] text-muted-foreground hover:text-foreground hover:bg-accent flex items-center transition-all cursor-pointer",
+                "h-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent flex items-center transition-all cursor-pointer",
                 isExpanded ? "w-full px-3 gap-2.5 justify-start" : "w-8 justify-center mx-auto"
               )}
             >
               {theme === "dark" ? <Sun className="size-4 shrink-0" /> : <Moon className="size-4 shrink-0" />}
               {isExpanded && (
-                <span className="text-xs font-medium text-foreground">
-                  {theme === "dark" ? "Light Mode" : "Dark Mode"}
+                <span className="text-sm font-medium text-foreground">
+                  {theme === "dark" ? "Light mode" : "Dark mode"}
                 </span>
               )}
             </button>
@@ -157,19 +151,20 @@ export function TactileLeftDock({
             {/* Expand / Collapse Button */}
             <button
               onClick={toggleExpand}
+              aria-label={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
               title={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
               className={cn(
-                "h-8 rounded-[14px] text-muted-foreground hover:text-foreground hover:bg-accent flex items-center transition-all cursor-pointer",
+                "h-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent flex items-center transition-all cursor-pointer",
                 isExpanded ? "w-full px-3 gap-2.5 justify-start" : "w-8 justify-center mx-auto"
               )}
             >
               {isExpanded ? (
                 <>
-                  <ChevronLeft className="size-4 shrink-0 stroke-[2.2]" />
-                  <span className="text-xs font-medium text-foreground">Collapse</span>
+                  <ChevronLeft className="size-4 shrink-0" />
+                  <span className="text-sm font-medium text-foreground">Collapse</span>
                 </>
               ) : (
-                <ChevronRight className="size-4 shrink-0 stroke-[2.2]" />
+                <ChevronRight className="size-4 shrink-0" />
               )}
             </button>
           </div>
@@ -177,22 +172,25 @@ export function TactileLeftDock({
       </aside>
 
       {/* Mobile Floating Bottom Navigation Bar */}
-      <nav className="md:hidden fixed bottom-4 left-4 right-4 z-50 bg-card/95 backdrop-blur-lg rounded-[24px] border border-border p-2 px-3 flex items-center justify-between shadow-tactile-dock">
+      <nav aria-label="Main" className="md:hidden fixed bottom-4 left-4 right-4 z-50 bg-card rounded-2xl border border-border p-2 px-3 flex items-center justify-between shadow-float">
         {navItems.slice(0, 5).map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
           return (
             <button
               key={item.id}
+              type="button"
               onClick={(e) => handleItemClick(e, item)}
+              aria-current={isActive ? "page" : undefined}
               className={cn(
-                "p-2.5 rounded-[16px] transition-all flex items-center justify-center",
+                "flex-1 min-h-12 px-2 rounded-lg transition-colors flex flex-col items-center justify-center gap-0.5 text-sm font-medium focus-ring",
                 isActive
-                  ? "bg-primary text-primary-foreground shadow-sm"
+                  ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground"
               )}
             >
-              <Icon className="size-5" />
+              <Icon className="size-5" aria-hidden="true" />
+              {item.label}
             </button>
           );
         })}

@@ -5,7 +5,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { learningKeys } from "@/lib/queryKeys";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { LEITNER_INTERVAL_DAYS, LEITNER_MAX_BOX, clampBox } from "@/features/learning/leitner";
-import type { LeitnerBox } from "../components/TactilePerformanceChart";
+
+/** One Leitner box of real review data. */
+export interface LeitnerBox {
+  box: string;
+  name: string;
+  interval: string;
+  count: number;
+}
 
 const BOX_NAMES = ["New", "Learning", "Reviewing", "Known", "Mastered"] as const;
 

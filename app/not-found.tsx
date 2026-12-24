@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Compass } from "lucide-react";
 
 export default function NotFoundPage() {
   const pathname = usePathname();
@@ -14,25 +13,19 @@ export default function NotFoundPage() {
   }, [pathname]);
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-background px-6 relative overflow-hidden select-none">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] rounded-full bg-primary/5 blur-[80px] pointer-events-none" />
-
-      <div className="glass-panel rounded-2xl p-10 text-center max-w-md space-y-5 relative z-10">
-        <div className="h-12 w-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto">
-          <Compass className="h-6 w-6" />
-        </div>
-
+    <main className="min-h-screen flex items-center justify-center bg-background px-6">
+      <div className="bg-card rounded-2xl p-10 text-center max-w-md space-y-5 border border-border">
         <div className="space-y-2">
-          <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Error 404</p>
-          <h1 className="text-2xl font-bold text-foreground font-display tracking-tight">This page doesn't exist</h1>
+          <p className="text-xs text-muted-foreground">Error 404</p>
+          <h1 className="text-3xl">This page doesn't exist</h1>
           <p className="text-sm text-muted-foreground leading-relaxed">
             The link may be outdated, or the page was moved. Your documents are safe.
           </p>
         </div>
 
         <div className="flex items-center justify-center gap-2 pt-1">
-          <Button asChild className="bg-primary hover:bg-primary/95 text-primary-foreground font-semibold">
-            <Link href="/app">Go to workspace</Link>
+          <Button hierarchy="primary" asChild>
+            <Link href="/app">Open library</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/">Back to home</Link>

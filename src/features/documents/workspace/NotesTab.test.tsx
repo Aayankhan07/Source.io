@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import type { DocumentRow } from "@/features/documents/types";
 
 vi.mock("@/components/common/MarkdownView", () => ({
@@ -18,8 +18,10 @@ vi.mock("@/components/ui/resizable", () => ({
   ResizablePanel: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   ResizableHandle: () => null,
 }));
+const modes = vi.hoisted(() => ({ enabled: ["notes", "flashcards", "quiz", "podcast", "ask"] }));
 vi.mock("@/features/settings/context/SettingsContext", () => ({
   useSettings: () => ({
+    preferences: { enabledModes: modes.enabled },
     settings: { readingTargetWpm: 200, preferredModel: "llama-3.3-70b" },
     notesSettings: { showPageSummaryBanner: true },
   }),
@@ -56,6 +58,7 @@ function mockViewport(desktop: boolean) {
 const originalMatchMedia = window.matchMedia;
 afterEach(() => {
   window.matchMedia = originalMatchMedia;
+  modes.enabled = ["notes", "flashcards", "quiz", "podcast", "ask"];
 });
 
 function renderNotes(overrides: Partial<React.ComponentProps<typeof NotesTab>> = {}) {
@@ -76,15 +79,32 @@ function renderNotes(overrides: Partial<React.ComponentProps<typeof NotesTab>> =
 }
 
 describe("NotesTab", () => {
-  it.each([
-    ["desktop", true],
-    ["mobile", false],
-  ])("mounts the notes and the Ask panel exactly once on %s", (_label, desktop) => {
-    mockViewport(desktop);
+  it("shows notes, outline and chat side by side on desktop", () => {
+    mockViewport(true);
     renderNotes();
     expect(screen.getAllByTestId("markdown-view")).toHaveLength(1);
     expect(screen.getAllByTestId("ask-panel")).toHaveLength(1);
-    expect(screen.queryAllByTestId("outline")).toHaveLength(desktop ? 1 : 0);
+    expect(screen.getAllByTestId("outline")).toHaveLength(1);
+  });
+
+  it("keeps chat in a sheet on mobile until it is asked for", () => {
+    mockViewport(false);
+    renderNotes();
+    expect(screen.getAllByTestId("markdown-view")).toHaveLength(1);
+    expect(screen.queryByTestId("ask-panel")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+    expect(screen.getAllByTestId("ask-panel")).toHaveLength(1);
+  });
+
+  it.each([
+    ["desktop", true],
+    ["mobile", false],
+  ])("hides chat on %s when it is switched off in Settings", (_label, desktop) => {
+    modes.enabled = ["notes", "flashcards", "quiz", "podcast"];
+    mockViewport(desktop);
+    renderNotes();
+    expect(screen.queryByTestId("ask-panel")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Ask/ })).not.toBeInTheDocument();
   });
 
   it("gives the mobile view the same actions as desktop", () => {
@@ -92,6 +112,8 @@ describe("NotesTab", () => {
     renderNotes();
     expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Export PDF/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+    expect(screen.getByRole("button", { name: /Regenerate notes/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Delete document" })).toBeInTheDocument();
   });
 
@@ -121,6 +143,6 @@ describe("NotesTab", () => {
   it("shows the processing state on mobile", () => {
     mockViewport(false);
     renderNotes({ note: null, doc: { ...doc, status: "processing" } });
-    expect(screen.getByText("Parsing source file...")).toBeInTheDocument();
+    expect(screen.getByText("Reading your source…")).toBeInTheDocument();
   });
 });

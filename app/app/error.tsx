@@ -24,15 +24,15 @@ export default function WorkspaceError({
     <div className="h-full min-h-[60vh] flex items-center justify-center px-6 py-12">
       <div
         role="alert"
-        className="rounded-[28px] bg-card border border-border shadow-tactile-card p-8 sm:p-10 text-center max-w-md w-full space-y-5"
+        className="rounded-2xl bg-card border border-border p-8 sm:p-10 text-center max-w-md w-full space-y-5"
       >
         <div className="size-12 rounded-2xl bg-muted border border-border flex items-center justify-center text-foreground mx-auto">
           <AlertTriangle className="size-6" />
         </div>
 
         <div className="space-y-2">
-          <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Workspace error</p>
-          <h1 className="text-xl font-bold text-foreground font-display tracking-tight">
+          <p className="text-xs text-muted-foreground">Workspace error</p>
+          <h1 className="text-xl font-semibold text-foreground font-display tracking-tight">
             This view failed to load
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed">
@@ -40,14 +40,13 @@ export default function WorkspaceError({
             documents and study sets are safe.
           </p>
           {error.digest && (
-            <p className="text-xs font-mono text-muted-foreground">Reference: {error.digest}</p>
+            <p className="text-xs text-muted-foreground">Reference: {error.digest}</p>
           )}
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-          <Button
+          <Button hierarchy="primary"
             onClick={() => retry()}
-            className="rounded-full text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/95"
           >
             <RotateCcw className="size-3.5 mr-1.5" />
             Try again
@@ -55,7 +54,6 @@ export default function WorkspaceError({
           <Button
             asChild
             variant="outline"
-            className="rounded-full text-xs border-border text-foreground hover:bg-muted"
           >
             <Link href="/app">Back to library</Link>
           </Button>

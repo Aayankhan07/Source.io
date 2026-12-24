@@ -1,244 +1,69 @@
-"use client";
-
-import React from "react";
 import Link from "next/link";
-import { Check, ArrowRight, Key } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PLANS, type PlanLimits } from "@/lib/plans";
+import { cn } from "@/lib/utils";
+import { Reveal } from "./scenes/primitives";
 
-export function PricingComparisonSection() {
-  const shouldReduceMotion = useReducedMotion();
+function facts(plan: PlanLimits) {
+  return [
+    `${plan.dailyActions} AI actions a day`,
+    `${plan.documents} documents, up to ${plan.pagesPerDocument} pages each`,
+    `${plan.dailyAudioRenders} podcast episodes a day`,
+    `Files up to ${plan.uploadMb} MB`,
+    "Notes, flashcards, quiz, podcast and chat",
+  ];
+}
 
+function Plan({ plan, price, note, cta, primary }: { plan: PlanLimits; price: string; note: string; cta: string; primary?: boolean }) {
   return (
-    <motion.section
-      id="pricing"
-      initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: shouldReduceMotion ? 0.3 : 0.7, ease: [0.16, 1, 0.3, 1] }}
-      className="py-12 sm:py-20 relative z-10 w-full scroll-mt-24"
-    >
-      {/* Section Header */}
-      <div className="text-center max-w-4xl mx-auto space-y-3 mb-10">
-        <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-mono uppercase tracking-wider text-slate-900 border border-slate-300 shadow-2xs mb-1">
-          Transparent Pricing
-        </span>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display tracking-tight text-slate-950 text-balance">
-          A real free tier. No deceptive trial traps.
-        </h2>
-        <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto text-balance">
-          Every account receives 25 AI actions per day, reset at 00:00 UTC. Add your own API key any time and generations on your key have no daily cap.
+    <div className={cn("h-full rounded-2xl border bg-card p-6 sm:p-9 flex flex-col", primary ? "border-foreground" : "border-border")}>
+      <h3 className="font-display text-2xl">{plan.id === "free" ? "Free Forever" : plan.name}</h3>
+      <p className="mt-4">
+        <span className="font-display text-5xl font-semibold">{price}</span>
+        {plan.priceMonthlyUsd > 0 && <span className="text-muted-foreground"> a month</span>}
+      </p>
+      <p className="mt-3 text-muted-foreground">{note}</p>
+      <ul className="mt-7 mb-9 space-y-3">
+        {facts(plan).map((f) => (
+          <li key={f} className="flex gap-3">
+            <Check className="size-5 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            {f}
+          </li>
+        ))}
+      </ul>
+      <Button asChild hierarchy={primary ? "primary" : "secondary"} className="mt-auto h-12 text-base">
+        <Link href="/auth?mode=signup">{cta}</Link>
+      </Button>
+    </div>
+  );
+}
+
+export function PricingComparisonSection({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
+  return (
+    <section id="pricing" className="py-20 sm:py-28 scroll-mt-20 max-w-5xl mx-auto">
+      <Reveal>
+        <Heading className="font-display text-3xl sm:text-5xl font-semibold tracking-tight">Free to use. $9 if you need more.</Heading>
+        <p className="mt-4 text-lg text-muted-foreground max-w-2xl">
+          One AI action makes one set of notes, one card and quiz set, one podcast script or one chat answer. Your allowance
+          resets every day at 00:00 UTC.
         </p>
+      </Reveal>
+      <div className="mt-10 grid md:grid-cols-2 gap-5">
+        <Reveal>
+          <Plan plan={PLANS.free} price="$0" note="For regular coursework. No card needed." cta="Start free" />
+        </Reveal>
+        <Reveal delay={0.08}>
+          <Plan plan={PLANS.scholar} price={`$${PLANS.scholar.priceMonthlyUsd}`} note="For heavy semesters and exam season. Cancel any time." cta="Get Scholar Pass" primary />
+        </Reveal>
       </div>
-
-      {/* 2-Tier Pricing Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch max-w-4xl mx-auto pt-4">
-        {/* Plan 1: Free Forever */}
-        <div 
-          onMouseMove={(e) => {
-            if (shouldReduceMotion) return;
-            const rect = e.currentTarget.getBoundingClientRect();
-            e.currentTarget.style.setProperty("--card-x", `${e.clientX - rect.left}px`);
-            e.currentTarget.style.setProperty("--card-y", `${e.clientY - rect.top}px`);
-          }}
-          className="group relative rounded-[28px] bg-white border border-slate-200/90 hover:border-slate-300 p-7 sm:p-8 flex flex-col justify-between shadow-tactile-card hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 overflow-hidden"
-        >
-          {/* Spotlight Cursor Glow */}
-          <div 
-            className="pointer-events-none absolute -inset-px rounded-[28px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-0"
-            style={{
-              background: "radial-gradient(400px circle at var(--card-x, 150px) var(--card-y, 150px), rgba(15, 23, 42, 0.04), transparent 70%)"
-            }}
-          />
-
-          <div className="relative z-10">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-mono uppercase font-bold tracking-wider text-slate-500">
-                FREE FOREVER
-              </span>
-              <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full border border-slate-300 bg-slate-100 text-slate-900 group-hover:scale-105 transition-transform">
-                Daily Refill
-              </span>
-            </div>
-
-            <div className="mb-4">
-              <span className="text-4xl sm:text-5xl font-black font-display text-slate-900">$0</span>
-              <p className="text-xs text-slate-500 mt-1.5 font-medium">
-                No credit card or payment info needed
-              </p>
-            </div>
-
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
-              Includes 5-step role onboarding, all 7 academic personas, modular note customization, and 25 daily AI actions that reset every night at 00:00 UTC.
-            </p>
-
-            <ul className="space-y-3 text-xs sm:text-[13px] text-slate-700 border-t border-slate-100 pt-6">
-              <li className="flex items-start gap-2.5">
-                <Check className="size-4 text-slate-900 shrink-0 mt-0.5" />
-                <span>25 AI actions per day</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="size-4 text-slate-900 shrink-0 mt-0.5" />
-                <span>3 documents, up to 25 pages each</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="size-4 text-slate-900 shrink-0 mt-0.5" />
-                <span>All 5 study modes (Notes, Cards, Quiz, Audio, Chat)</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="size-4 text-slate-900 shrink-0 mt-0.5" />
-                <span>Sub-second KaTeX math & LaTeX formula rendering</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="size-4 text-slate-900 shrink-0 mt-0.5" />
-                <span>Your documents are never sold or used to train our models</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="size-4 text-slate-900 shrink-0 mt-0.5" />
-                <span>Instant export to clean Markdown notes</span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="pt-8 relative z-10">
-            <motion.div
-              whileHover={{ scale: 1.02, y: -1 }}
-              whileTap={{ scale: 0.965, y: 0.5 }}
-              transition={{ type: "spring", stiffness: 450, damping: 25 }}
-            >
-              <Link
-                href="/auth?mode=signup"
-                className="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs hover:shadow-sm"
-              >
-                <span>Start free without credit card</span>
-                <ArrowRight className="size-3.5" />
-              </Link>
-            </motion.div>
-          </div>
-        </div>
-
-        {/* Plan 2: Scholar Pass (Highlighted Card) */}
-        <div 
-          onMouseMove={(e) => {
-            if (shouldReduceMotion) return;
-            const rect = e.currentTarget.getBoundingClientRect();
-            e.currentTarget.style.setProperty("--card-x", `${e.clientX - rect.left}px`);
-            e.currentTarget.style.setProperty("--card-y", `${e.clientY - rect.top}px`);
-          }}
-          className="group relative rounded-[28px] bg-white border-2 border-slate-900 p-7 sm:p-8 flex flex-col justify-between shadow-2xl hover:shadow-[0_20px_50px_rgba(0,0,0,0.15)] hover:-translate-y-2 transition-all duration-300"
-        >
-          {/* Spotlight Cursor Glow */}
-          <div 
-            className="pointer-events-none absolute -inset-px rounded-[28px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-0 overflow-hidden"
-            style={{
-              background: "radial-gradient(450px circle at var(--card-x, 150px) var(--card-y, 150px), rgba(15, 23, 42, 0.04), transparent 70%)"
-            }}
-          />
-
-          {/* Top Floating Badge */}
-          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-black text-white text-xs font-mono font-bold px-3 py-1 rounded-full shadow-md whitespace-nowrap z-30 group-hover:scale-105 transition-transform">
-            BUILT FOR SCHOLARS, RESEARCHERS & EDUCATORS
-          </div>
-
-          <div className="relative z-10">
-            <div className="flex items-center justify-between mb-4 mt-1">
-              <span className="text-xs font-mono uppercase font-bold tracking-wider text-slate-900">
-                SCHOLAR PASS
-              </span>
-              <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full border border-slate-900 bg-slate-900 text-white group-hover:scale-105 transition-transform">
-                8x the daily limit
-              </span>
-            </div>
-
-            <div className="mb-4">
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-4xl sm:text-5xl font-black font-display text-slate-900">$9</span>
-                <span className="text-xs font-mono text-slate-500">/ month</span>
-              </div>
-              <p className="text-xs text-slate-500 mt-1.5 font-medium">
-                Billed monthly • Cancel anytime
-              </p>
-            </div>
-
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
-              For heavy semesters, thesis literature reviews, and medical or legal exam board preparations.
-            </p>
-
-            <ul className="space-y-3 text-xs sm:text-[13px] text-slate-700 border-t border-slate-100 pt-6">
-              <li className="flex items-start gap-2.5">
-                <Check className="size-4 text-slate-900 shrink-0 mt-0.5" />
-                <span className="font-semibold text-slate-900">200 AI actions per day</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="size-4 text-slate-900 shrink-0 mt-0.5" />
-                <span className="font-semibold text-slate-900">All role presets, including research critique and teacher exam modes</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="size-4 text-slate-900 shrink-0 mt-0.5" />
-                <span>100 documents, up to 50 pages each</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="size-4 text-slate-900 shrink-0 mt-0.5" />
-                <span>High-bitrate studio audio podcast generation</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="size-4 text-slate-900 shrink-0 mt-0.5" />
-                <span>50 audio recaps per day and 100 MB uploads</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="size-4 text-slate-900 shrink-0 mt-0.5" />
-                <span>Every page of each document used for notes, cards and quizzes</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="size-4 text-slate-900 shrink-0 mt-0.5" />
-                <span>Full source coordinate & citation inspector</span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="pt-8 relative z-10">
-            <motion.div
-              whileHover={{ scale: 1.02, y: -1 }}
-              whileTap={{ scale: 0.965, y: 0.5 }}
-              transition={{ type: "spring", stiffness: 450, damping: 25 }}
-            >
-              <Link
-                href="/auth?mode=signup"
-                className="relative w-full py-3.5 px-4 rounded-xl bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all shadow-md hover:shadow-xl border-t border-white/20 cursor-pointer"
-              >
-                <span>Get Scholar Pass</span>
-                <ArrowRight className="size-3.5" />
-              </Link>
-            </motion.div>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom BYOK (Bring Your Own Key) Callout Banner */}
-      <div className="max-w-4xl mx-auto mt-8">
-        <div className="p-4 sm:p-5 rounded-[22px] bg-white border border-slate-200 shadow-tactile-card flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3">
-            <div className="size-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-800 shrink-0 mt-0.5 sm:mt-0">
-              <Key className="size-4" />
-            </div>
-            <div>
-              <p className="text-xs sm:text-sm font-bold text-slate-900 font-display">
-                Developer &amp; Hacker Friendly: Bring Your Own API Key (BYOK)
-              </p>
-              <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                Have your own Groq or Gemini API key? Plug it in under Settings and bypass all daily rate limits for free forever.
-              </p>
-            </div>
-          </div>
-
-          <Link
-            href="/auth?redirect=/app/settings"
-            className="group inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-900 hover:text-slate-950 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 sm:border-transparent sm:bg-transparent sm:p-0 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-          >
-            <span>Configure in Settings</span>
-            <ArrowRight className="size-3.5 group-hover:translate-x-1 transition-transform duration-200" />
-          </Link>
-        </div>
-      </div>
-    </motion.section>
+      <Reveal className="mt-6 text-muted-foreground max-w-3xl">
+        <p>
+          Have a Groq, Gemini or OpenAI key? Add it in{" "}
+          <Link href="/auth?redirect=/app/settings" className="underline underline-offset-4 hover:text-foreground">Settings</Link>.
+          Anything made with your key has no daily limit, and documents can be up to {PLANS.byok.pagesPerDocument} pages.
+        </p>
+      </Reveal>
+    </section>
   );
 }

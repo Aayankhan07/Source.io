@@ -99,7 +99,7 @@ test.describe("Authenticated study journey", () => {
       await page.getByRole("tab", { name: CARDS_TAB }).click();
       await expect(
         page
-          .getByText(/No flashcards yet|Generate Flashcard Deck|Review Full Deck|Press Space to reveal answer/i)
+          .getByText(/No flashcards yet|Generate flashcards|Go again|to see the answer/i)
           .first(),
       ).toBeVisible({ timeout: 60_000 });
 
@@ -107,7 +107,7 @@ test.describe("Authenticated study journey", () => {
       await page.getByRole("tab", { name: QUIZ_TAB }).click();
       await expect(
         page
-          .getByText(/Generate Practice Quiz|Generating Quiz|Retake Quiz|Generate New Questions|Submit|Previous/i)
+          .getByText(/Generate quiz|Writing questions|Retake quiz|New questions|Submit|Previous/i)
           .first(),
       ).toBeVisible({ timeout: 60_000 });
 
