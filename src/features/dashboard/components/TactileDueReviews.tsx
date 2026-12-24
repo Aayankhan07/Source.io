@@ -70,7 +70,7 @@ export function TactileDueReviews() {
       {hidden > 0 && <p className="text-sm text-muted-foreground">+ {hidden} more sources with due cards</p>}
 
       {summary.totalDue > 0 && reminder.supported && reminder.permission !== "denied" && (
-        <div className="flex items-center justify-between gap-3 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <p className="text-sm text-muted-foreground">
             {reminder.active
               ? "We will remind you here once a day while this tab is open in the background."

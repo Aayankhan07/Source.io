@@ -24,7 +24,7 @@ export default function WorkspaceError({
     <div className="h-full min-h-[60vh] flex items-center justify-center px-6 py-12">
       <div
         role="alert"
-        className="rounded-2xl bg-card border border-border p-8 sm:p-10 text-center max-w-md w-full space-y-5"
+        className="rounded-2xl bg-card shadow-soft border border-border p-8 sm:p-10 text-center max-w-md w-full space-y-5"
       >
         <div className="size-12 rounded-2xl bg-muted border border-border flex items-center justify-center text-foreground mx-auto">
           <AlertTriangle className="size-6" />

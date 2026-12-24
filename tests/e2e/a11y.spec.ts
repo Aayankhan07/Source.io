@@ -129,8 +129,8 @@ test.describe("a11y: sign-in with the dark theme saved", () => {
   });
 });
 
-test.describe("home scroll scenes", () => {
-  test("are ordinary sections in their final state with reduced motion", async ({ page }) => {
+test.describe("home sections", () => {
+  test("show their final state with reduced motion", async ({ page }) => {
     await open(page, "/");
     const sections = await page.locator("main > section").evaluateAll((els) =>
       els.map((el) => {
@@ -149,22 +149,22 @@ test.describe("home scroll scenes", () => {
 
 test.describe("home with motion on", () => {
   test.use({ reducedMotion: "no-preference" });
-  for (const height of [600, 700, 820]) {
-    test(`keeps scene headings clear of the header on a ${height}px tall laptop window`, async ({ browser, baseURL }) => {
-      // The screen stays laptop-sized: a short screen would switch to the static version.
-      const context = await browser.newContext({ baseURL, viewport: { width: 1280, height }, screen: { width: 1280, height: 900 }, reducedMotion: "no-preference" });
-      const page = await context.newPage();
-      await page.goto("/", { waitUntil: "load" });
+  test("menu links land with the heading clear of the header", async ({ page }) => {
+    for (const id of ["how-it-works", "personas", "comparison", "pricing", "faq"]) {
+      await page.goto(`/#${id}`, { waitUntil: "load" });
+      const heading = page.locator(`#${id} h2`).first();
+      await expect(heading).toBeInViewport();
       const header = await page.locator("header").first().evaluate((el) => el.getBoundingClientRect().bottom);
-      for (const label of ["Any source", "One page, five ways", "Trace it back", "Made for how you study"]) {
-        const box = await page.locator(`section[aria-label="${label}"]`).evaluate(async (el) => {
-          window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + (el.clientHeight - window.innerHeight) / 2, behavior: "instant" });
-          await new Promise((r) => setTimeout(r, 900));
-          return el.querySelector("h2")!.getBoundingClientRect().top;
-        });
-        expect(box, `${label} heading`).toBeGreaterThanOrEqual(header - 1);
-      }
-      await context.close();
+      await expect.poll(() => heading.evaluate((el) => el.getBoundingClientRect().top), { message: id }).toBeGreaterThanOrEqual(header);
+    }
+  });
+
+  for (const tab of ["Flashcards", "Quiz", "Podcast"]) {
+    test(`sample workspace has no serious violations on ${tab}`, async ({ page }) => {
+      await page.goto("/", { waitUntil: "load" });
+      await page.locator("#modes").getByRole("tab", { name: tab }).click();
+      await page.waitForTimeout(1500);
+      expect(await blockingViolations(page)).toEqual([]);
     });
   }
 

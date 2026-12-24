@@ -15,7 +15,7 @@ export function SettingsSection({
 }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="rounded-2xl bg-card border border-border p-5 sm:p-7">
+    <section aria-labelledby={id} className="rounded-2xl bg-card shadow-soft border border-border p-5 sm:p-7">
       <div className="flex flex-col items-start sm:flex-row sm:justify-between gap-4 mb-5">
         <div>
           <h2 id={id} className="text-xl">{title}</h2>

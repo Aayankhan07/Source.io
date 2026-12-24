@@ -75,7 +75,7 @@ export default async function AlternativePage({ params }: Props) {
       </Section>
 
       <div className="mt-12 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-border bg-card p-5">
+        <div className="rounded-2xl border border-border bg-card shadow-soft p-5">
           <h2 className="text-lg font-semibold">Choose {alt.name} if</h2>
           <ul className="mt-3 list-disc pl-5 space-y-2 text-sm leading-relaxed">
             {alt.chooseThem.map((c) => (
@@ -83,7 +83,7 @@ export default async function AlternativePage({ params }: Props) {
             ))}
           </ul>
         </div>
-        <div className="rounded-2xl border border-border bg-card p-5">
+        <div className="rounded-2xl border border-border bg-card shadow-soft p-5">
           <h2 className="text-lg font-semibold">Choose Source.io if</h2>
           <ul className="mt-3 list-disc pl-5 space-y-2 text-sm leading-relaxed">
             {alt.chooseSourceio.map((c) => (

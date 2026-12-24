@@ -358,7 +358,7 @@ export default function WorkspaceOutline({
       <TooltipProvider delayDuration={150}>
         <aside
           className={cn(
-            "flex flex-col h-full w-full rounded-2xl bg-card border border-border text-foreground items-center shrink-0 select-none py-2.5 overflow-hidden",
+            "flex flex-col h-full w-full rounded-2xl bg-card shadow-soft border border-border text-foreground items-center shrink-0 select-none py-2.5 overflow-hidden",
             className
           )}
         >
@@ -461,7 +461,7 @@ export default function WorkspaceOutline({
   return (
     <aside
       className={cn(
-        "flex flex-col h-full w-full rounded-2xl bg-card border border-border text-foreground overflow-hidden select-none",
+        "flex flex-col h-full w-full rounded-2xl bg-card shadow-soft border border-border text-foreground overflow-hidden select-none",
         className
       )}
     >

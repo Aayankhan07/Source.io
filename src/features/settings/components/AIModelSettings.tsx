@@ -168,7 +168,7 @@ export default function AIModelSettings() {
       </SettingsSection>
 
       {/* 4. Your own API keys: stored encrypted on the server; only the last 4 characters are shown */}
-      <div className="rounded-2xl bg-card border border-border p-6 sm:p-7 space-y-5">
+      <div className="rounded-2xl bg-card shadow-soft border border-border p-6 sm:p-7 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-xl mb-1">Use your own AI key (optional)</h2>

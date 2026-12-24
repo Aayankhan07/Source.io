@@ -29,7 +29,7 @@ export function AuthShell({ children, footer }: { children: ReactNode; footer?: 
           <span className="text-lg font-semibold font-display">Source.io</span>
         </div>
         <div className="w-full max-w-sm">
-          <div className="bg-card border border-border p-7 sm:p-8 rounded-2xl">{children}</div>
+          <div className="bg-card shadow-soft border border-border p-7 sm:p-8 rounded-2xl">{children}</div>
           {footer}
         </div>
       </div>

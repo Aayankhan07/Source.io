@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PLANS, type PlanLimits } from "@/lib/plans";
 import { cn } from "@/lib/utils";
+import { CONTAINER, HEADING, LEAD, SECTION } from "./layout";
 import { Reveal } from "./scenes/primitives";
 
 function facts(plan: PlanLimits) {
@@ -17,17 +18,17 @@ function facts(plan: PlanLimits) {
 
 function Plan({ plan, price, note, cta, primary }: { plan: PlanLimits; price: string; note: string; cta: string; primary?: boolean }) {
   return (
-    <div className={cn("h-full rounded-2xl border bg-card p-6 sm:p-9 flex flex-col", primary ? "border-foreground" : "border-border")}>
+    <div className={cn("h-full rounded-2xl border bg-card p-6 sm:p-8 flex flex-col shadow-soft", primary ? "border-primary ring-1 ring-primary" : "border-border")}>
       <h3 className="font-display text-2xl">{plan.id === "free" ? "Free Forever" : plan.name}</h3>
       <p className="mt-4">
-        <span className="font-display text-5xl font-semibold">{price}</span>
+        <span className="font-display text-5xl font-bold">{price}</span>
         {plan.priceMonthlyUsd > 0 && <span className="text-muted-foreground"> a month</span>}
       </p>
       <p className="mt-3 text-muted-foreground">{note}</p>
-      <ul className="mt-7 mb-9 space-y-3">
+      <ul className="mt-6 mb-8 space-y-2.5">
         {facts(plan).map((f) => (
           <li key={f} className="flex gap-3">
-            <Check className="size-5 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <Check className="size-5 mt-0.5 shrink-0 text-primary" aria-hidden="true" />
             {f}
           </li>
         ))}
@@ -41,10 +42,10 @@ function Plan({ plan, price, note, cta, primary }: { plan: PlanLimits; price: st
 
 export function PricingComparisonSection({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
   return (
-    <section id="pricing" className="py-20 sm:py-28 scroll-mt-20 max-w-5xl mx-auto">
+    <section id="pricing" className={cn(CONTAINER, SECTION)}>
       <Reveal>
-        <Heading className="font-display text-3xl sm:text-5xl font-semibold tracking-tight">Free to use. $9 if you need more.</Heading>
-        <p className="mt-4 text-lg text-muted-foreground max-w-2xl">
+        <Heading className={HEADING}>Free to use. $9 if you need more.</Heading>
+        <p className={LEAD}>
           One AI action makes one set of notes, one card and quiz set, one podcast script or one chat answer. Your allowance
           resets every day at 00:00 UTC.
         </p>

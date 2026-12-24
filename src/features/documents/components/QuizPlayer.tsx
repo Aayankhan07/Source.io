@@ -188,7 +188,7 @@ export function QuizPlayer({
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto p-6 space-y-6 text-sm bg-background font-sans print:p-0">
-          <div className="border border-border rounded-2xl p-5 bg-card space-y-4">
+          <div className="border border-border rounded-2xl p-5 bg-card shadow-soft space-y-4">
             <div className="border-b border-border pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="font-semibold text-base text-foreground font-display">
@@ -388,7 +388,7 @@ export function QuizPlayer({
   // Empty state when no quiz exists
   if (!quiz || questions.length === 0) {
     return (
-      <div className="bg-card p-10 rounded-2xl border border-border text-center space-y-5 max-w-xl mx-auto my-6">
+      <div className="bg-card shadow-soft p-10 rounded-2xl border border-border text-center space-y-5 max-w-xl mx-auto my-6">
         <div className="size-16 rounded-2xl bg-muted/60 border border-border flex items-center justify-center text-foreground mx-auto">
           <ListChecks className="size-8 text-foreground" />
         </div>
@@ -424,7 +424,7 @@ export function QuizPlayer({
       <>
         <div className="max-w-2xl mx-auto my-4 space-y-6">
         {/* Score Hero Card */}
-        <div className="bg-card rounded-2xl border border-border p-8 text-center space-y-5 relative overflow-hidden">
+        <div className="bg-card shadow-soft rounded-2xl border border-border p-8 text-center space-y-5 relative overflow-hidden">
 
           <div
             className={cn(
@@ -540,7 +540,7 @@ export function QuizPlayer({
                 <div
                   key={q.id}
                   className={cn(
-                    "rounded-2xl border transition-all bg-card overflow-hidden",
+                    "rounded-2xl border transition-all bg-card shadow-soft overflow-hidden",
                     isCorrect
                       ? "border-success/30 hover:border-success/30"
                       : "border-destructive/30 hover:border-destructive/30",
@@ -714,7 +714,7 @@ export function QuizPlayer({
                 key={q.id}
                 className={cn(
                   "h-full flex-1 border-r border-background/40 transition-all duration-300",
-                  !answered && isCurrent && "bg-foreground",
+                  !answered && isCurrent && "bg-primary",
                   !answered && !isCurrent && "bg-transparent",
                   answered && correct && "bg-success",
                   answered && !correct && "bg-destructive",
@@ -726,7 +726,7 @@ export function QuizPlayer({
       </div>
 
       {/* Main Question Card */}
-      <div className="bg-card rounded-2xl border border-border p-6 sm:p-8 space-y-6">
+      <div className="bg-card shadow-soft rounded-2xl border border-border p-6 sm:p-8 space-y-6">
         {/* Question Text */}
         <div className="space-y-3">
           <span className="text-xs text-muted-foreground font-semibold flex items-center gap-1.5">

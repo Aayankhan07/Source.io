@@ -60,6 +60,7 @@ export function NotesDocument({
   const { settings, notesSettings } = useSettings();
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
+  const [confirmRegenerate, setConfirmRegenerate] = useState(false);
   const copiedTimer = useRef<number | null>(null);
   useEffect(() => () => {
     if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
@@ -90,7 +91,7 @@ export function NotesDocument({
         <div
           id="printable-notes-section"
           className={cn(
-            "bg-card border border-border printable-note-card",
+            "bg-card shadow-soft border border-border printable-note-card",
             compact ? "rounded-2xl p-5 sm:p-8" : "rounded-2xl p-6 sm:p-10 lg:p-12",
           )}
         >
@@ -125,6 +126,30 @@ export function NotesDocument({
                 <Printer aria-hidden="true" />
                 <span className={cn(compact && "sr-only")}>Export PDF</span>
               </Button>
+              <Popover open={confirmRegenerate} onOpenChange={setConfirmRegenerate}>
+                <PopoverTrigger asChild>
+                  <Button size={compact ? "icon" : undefined} disabled={streaming}>
+                    <RefreshCw className={cn(streaming && "animate-spin")} aria-hidden="true" />
+                    <span className={cn(compact && "sr-only")}>Regenerate</span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" aria-label="Regenerate notes" className="w-72 p-4 rounded-lg">
+                  <p className="font-medium">Write these notes again?</p>
+                  <p className="mt-1 text-sm text-muted-foreground">The new notes replace these ones and use an AI action.</p>
+                  <div className="mt-4 flex gap-2">
+                    <Button
+                      hierarchy="primary"
+                      onClick={() => {
+                        setConfirmRegenerate(false);
+                        onGenerate({ force: true });
+                      }}
+                    >
+                      Regenerate notes
+                    </Button>
+                    <Button onClick={() => setConfirmRegenerate(false)}>Keep these</Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button hierarchy="tertiary-gray" size="icon" aria-label="More actions">
@@ -132,10 +157,6 @@ export function NotesDocument({
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent align="end" className="w-56 p-1.5 rounded-lg">
-                  <button type="button" onClick={() => onGenerate({ force: true })} disabled={streaming} className={MENU_ITEM}>
-                    <RefreshCw className={cn("size-4 text-muted-foreground", streaming && "animate-spin")} aria-hidden="true" />
-                    Regenerate notes
-                  </button>
                   <NotesSettingsPopover className={MENU_ITEM} onRegenerate={() => onGenerate({ force: true })} isStreaming={streaming} />
                   <button type="button" onClick={onRequestDelete} className={cn(MENU_ITEM, "text-destructive hover:bg-destructive/10")}>
                     <Trash2 className="size-4" aria-hidden="true" />
@@ -165,7 +186,7 @@ export function NotesDocument({
     );
   } else if (doc.status === "ready") {
     body = (
-      <div className="rounded-2xl border border-border p-10 text-center space-y-4 max-w-md mx-auto mt-12 bg-card animate-fade-in no-print">
+      <div className="rounded-2xl border border-border p-10 text-center space-y-4 max-w-md mx-auto mt-12 bg-card shadow-soft animate-fade-in no-print">
         <div className="space-y-1">
           <h3 className="font-semibold text-foreground font-display text-base">Generate study notes</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">

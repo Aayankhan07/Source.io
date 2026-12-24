@@ -14,7 +14,7 @@ export default function NotFoundPage() {
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-background px-6">
-      <div className="bg-card rounded-2xl p-10 text-center max-w-md space-y-5 border border-border">
+      <div className="bg-card shadow-soft rounded-2xl p-10 text-center max-w-md space-y-5 border border-border">
         <div className="space-y-2">
           <p className="text-xs text-muted-foreground">Error 404</p>
           <h1 className="text-3xl">This page doesn't exist</h1>

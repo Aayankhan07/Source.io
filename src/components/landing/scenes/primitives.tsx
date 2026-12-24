@@ -1,59 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import type { ReactNode } from "react";
+import { motion, useTransform, type MotionValue } from "motion/react";
 import { cn } from "@/lib/utils";
-import { SCROLL_SPRING, VIEWPORT, reveal } from "../motion";
-
-/** True below `width` once mounted. Only changes how far things travel, never what is shown. */
-export function useBelow(width: number) {
-  const [below, setBelow] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia(`(max-width: ${width - 1}px)`);
-    const update = () => setBelow(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, [width]);
-  return below;
-}
-
-/**
- * A stage that stays put while the page scrolls past it. `children` receives 0 to 1 progress.
- * With reduced motion, no JavaScript or a very short screen, globals.css turns it into an
- * ordinary section: mark animated parts with `data-m` so they show their final state there.
- */
-export function PinnedScene({
-  id,
-  label,
-  length,
-  phoneLength,
-  className,
-  children,
-}: {
-  id?: string;
-  label: string;
-  /** Scroll distance in viewport heights. */
-  length: number;
-  phoneLength: number;
-  className?: string;
-  children: (progress: MotionValue<number>) => ReactNode;
-}) {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const progress = useSpring(scrollYProgress, SCROLL_SPRING);
-  return (
-    <section
-      ref={ref}
-      id={id}
-      aria-label={label}
-      className="scene"
-      style={{ "--scene": `${length * 100}svh`, "--scene-phone": `${phoneLength * 100}svh` } as CSSProperties}
-    >
-      <div className={cn("scene-stage", className)}>{children(progress)}</div>
-    </section>
-  );
-}
+import { VIEWPORT, reveal } from "../motion";
 
 /** Fades content up once, as it enters. */
 export function Reveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
@@ -120,19 +70,19 @@ export function HighlightStroke({
 export function SourcePage({
   children,
   className,
-  file = "quantum_intro.pdf",
-  page = "22",
+  file,
+  page,
 }: {
   children: ReactNode;
   className?: string;
-  file?: string;
-  page?: string | null;
+  file: string;
+  page?: number;
 }) {
   return (
-    <div className={cn("rounded-lg border border-border bg-card text-foreground p-6 sm:p-10 font-serif", className)}>
-      <div className="flex justify-between font-sans text-xs text-muted-foreground mb-3 lg:mb-6">
+    <div className={cn("rounded-lg border border-border bg-card text-foreground p-5 sm:p-7 font-serif", className)}>
+      <div className="flex justify-between gap-4 font-sans text-xs text-muted-foreground mb-4">
         <span>{file}</span>
-        {page && <span>{page}</span>}
+        {page && <span>Page {page}</span>}
       </div>
       {children}
     </div>

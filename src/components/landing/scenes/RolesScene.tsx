@@ -1,65 +1,106 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, useTransform, type MotionValue } from "motion/react";
-import { PinnedScene } from "./primitives";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ROLE_ICONS, ROLE_ORDER, STUDY_TOOLS } from "@/features/settings/studyTools";
+import { cn } from "@/lib/utils";
+import { ROLE_METADATA, ROLE_PRESETS, type UserRole } from "@/types/customization";
+import { CONTAINER, HEADING, LEAD, SECTION } from "../layout";
+import { Reveal } from "./primitives";
+import { ROLE_EXAMPLES } from "./sample";
 
-const ROLES = [
-  { who: "Undergraduates", add: "A lecture recording and its slides", get: "Notes with the formulas worked through, and a quiz before the exam." },
-  { who: "High school students", add: "A chapter for next week's test", get: "Cornell-style notes, worked examples and flashcards to review each day." },
-  { who: "Postgraduates", add: "A dense clinical or legal text", get: "Deeper notes, comparison tables and case-style questions." },
-  { who: "Researchers", add: "A paper you need to assess", get: "A critique of its methods and claims, with APA references." },
-  { who: "Teachers", add: "The reading for Monday's class", get: "A lesson plan, discussion questions and a printable quiz." },
-  { who: "Self-learners", add: "A talk you want to remember", get: "Balanced defaults you can adjust, and a podcast for the walk home." },
-];
-
-/** Role examples move sideways while you scroll. On phones they are a plain vertical list. */
-export function RolesScene() {
+/** What the role sets, read from the same defaults the app uses. */
+function RoleSettings({ role }: { role: UserRole }) {
+  const preset = ROLE_PRESETS[role];
+  const example = ROLE_EXAMPLES[role];
   return (
-    <PinnedScene id="personas" label="Made for how you study" length={2} phoneLength={0} className="scene-wide flex flex-col justify-center">
-      {(p) => <RolesStage p={p} />}
-    </PinnedScene>
+    <dl className="space-y-6">
+      <div>
+        <dt className="text-sm text-muted-foreground">You add</dt>
+        <dd className="mt-1 text-lg font-medium">{example.add}</dd>
+      </div>
+      <div>
+        <dt className="text-sm text-muted-foreground">You get</dt>
+        <dd className="mt-1 text-lg font-medium">{example.get}</dd>
+      </div>
+      <div>
+        <dt className="text-sm text-muted-foreground">Depth, {preset.rigorLevel} of 5</dt>
+        <dd aria-hidden="true" className="mt-2.5 flex gap-1.5">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <span key={n} className={cn("h-1.5 flex-1 rounded-full", n <= preset.rigorLevel ? "bg-primary" : "bg-accent")} />
+          ))}
+        </dd>
+      </div>
+      <div>
+        <dt className="text-sm text-muted-foreground">Tools turned on</dt>
+        <dd className="mt-2">
+          <ul className="flex flex-wrap gap-2">
+            {STUDY_TOOLS.filter((t) => preset.enabledModes.includes(t.id)).map((t) => (
+              <li key={t.id} className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-sm">
+                <t.icon className="size-4 text-muted-foreground" aria-hidden="true" />
+                {t.label}
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    </dl>
   );
 }
 
-function RolesStage({ p }: { p: MotionValue<number> }) {
-  const track = useRef<HTMLUListElement>(null);
-  const [distance, setDistance] = useState(0);
-  useEffect(() => {
-    const measure = () => {
-      const el = track.current;
-      if (el) setDistance(Math.max(0, el.scrollWidth - window.innerWidth));
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
-  const x = useTransform(p, [0.05, 0.95], [0, -distance]);
-
+/** Pick a role and see the same page written for it. */
+export function RolesScene() {
   return (
-    <>
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 mb-8 md:mb-14">
-        <h2 className="text-4xl sm:text-6xl lg:text-7xl">Made for how you study</h2>
-        <p className="mt-4 text-lg text-muted-foreground max-w-2xl">
-          Tell it who you are and it sets the depth and format. Change any of it later.
-        </p>
-      </div>
-      <motion.ul
-        ref={track}
-        data-m
-        style={{ x }}
-        className="scene-track flex flex-col md:flex-row md:w-max gap-4 md:gap-6 px-4 sm:px-6 md:px-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]"
-      >
-        {ROLES.map((r) => (
-          <li key={r.who} className="md:w-[25rem] rounded-2xl border border-border bg-card p-6 md:p-8 flex flex-col">
-            <h3 className="font-display text-2xl md:text-3xl">{r.who}</h3>
-            <p className="mt-5 text-sm text-muted-foreground">Add</p>
-            <p className="text-lg">{r.add}</p>
-            <p className="mt-4 text-sm text-muted-foreground">Get</p>
-            <p className="text-lg">{r.get}</p>
-          </li>
-        ))}
-      </motion.ul>
-    </>
+    <section id="personas" aria-label="Made for how you study" className={cn(CONTAINER, SECTION)}>
+      <Reveal>
+        <h2 className={HEADING}>Made for how you study</h2>
+        <p className={LEAD}>Pick who you are and see the same page change. In the app you can adjust any of it later.</p>
+      </Reveal>
+      <Tabs defaultValue="undergrad" className="mt-8">
+        <TabsList aria-label="Who you are" className="h-auto flex-wrap justify-start gap-2 bg-transparent p-0">
+          {ROLE_ORDER.map((role) => {
+            const Icon = ROLE_ICONS[role];
+            return (
+              <TabsTrigger
+                key={role}
+                value={role}
+                className="h-11 gap-2 rounded-full border border-border bg-card px-4 text-foreground hover:border-border-strong data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              >
+                <Icon className="size-4" aria-hidden="true" />
+                {ROLE_METADATA[role].label}
+              </TabsTrigger>
+            );
+          })}
+        </TabsList>
+        {ROLE_ORDER.map((role) => {
+          const example = ROLE_EXAMPLES[role];
+          return (
+            <TabsContent key={role} value={role} className="mt-5">
+              <div className="grid overflow-hidden rounded-2xl border border-border bg-card shadow-soft lg:min-h-[29rem] lg:grid-cols-[1fr_1.25fr]">
+                <div className="p-6 sm:p-9">
+                  <RoleSettings role={role} />
+                </div>
+                <div className="flex flex-col justify-center border-t border-border bg-background p-5 sm:p-9 lg:border-l lg:border-t-0">
+                  <div className="animate-fade-in rounded-lg border border-border bg-card p-5 sm:p-7 shadow-soft">
+                    <p className="font-serif text-2xl font-semibold">Decoherence</p>
+                    <dl className="mt-4 space-y-4">
+                      {example.notes.map((n) => (
+                        <div key={n.label}>
+                          <dt className="text-sm font-semibold">{n.label}</dt>
+                          <dd className="mt-0.5 font-serif text-base sm:text-lg leading-relaxed">
+                            {n.text}
+                            {n.ref && <span className="citation-chip">{n.ref}</span>}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                  <p className="mt-3 text-sm text-muted-foreground">An example, written from the quantum computing sample.</p>
+                </div>
+              </div>
+            </TabsContent>
+          );
+        })}
+      </Tabs>
+    </section>
   );
 }

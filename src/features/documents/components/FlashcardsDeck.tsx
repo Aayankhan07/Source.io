@@ -244,7 +244,7 @@ export function FlashcardsDeck({
   // Empty state
   if (!cards || cards.length === 0) {
     return (
-      <div className="bg-card p-10 sm:p-12 rounded-2xl border border-border text-center space-y-4 max-w-lg mx-auto mt-6">
+      <div className="bg-card shadow-soft p-10 sm:p-12 rounded-2xl border border-border text-center space-y-4 max-w-lg mx-auto mt-6">
         <div className="size-14 rounded-2xl bg-muted border border-border flex items-center justify-center text-muted-foreground mx-auto">
           <Layers className="size-7 text-muted-foreground" aria-hidden="true" />
         </div>
@@ -269,7 +269,7 @@ export function FlashcardsDeck({
   // Completion Screen
   if (isCompleted) {
     return (
-      <div className="bg-card p-8 sm:p-12 rounded-2xl border border-border text-center space-y-6 max-w-xl mx-auto mt-6 animate-fade-in">
+      <div className="bg-card shadow-soft p-8 sm:p-12 rounded-2xl border border-border text-center space-y-6 max-w-xl mx-auto mt-6 animate-fade-in">
         <div className="size-16 rounded-2xl bg-success/10 border border-success/30 text-success flex items-center justify-center mx-auto">
           <CheckCircle2 className="size-8" aria-hidden="true" />
         </div>
@@ -463,7 +463,7 @@ export function FlashcardsDeck({
                 }}
                 aria-label={`Open card ${idx + 1}`}
                 className={cn(
-                  "p-5 rounded-2xl border transition-all cursor-pointer space-y-2.5 text-left bg-card hover:bg-muted/30",
+                  "p-5 rounded-2xl border transition-all cursor-pointer space-y-2.5 text-left bg-card shadow-soft hover:bg-muted/30",
                   idx === currentIndex ? "border-primary ring-1 ring-primary/40" : "border-border",
                   isMastered && "border-success/30 bg-success/10",
                   isLearning && "border-warning/30 bg-warning/10"
@@ -504,7 +504,7 @@ export function FlashcardsDeck({
               <div
                 aria-hidden={isFlipped}
                 className={cn(
-                  "absolute inset-0 w-full h-full p-6 sm:p-10 rounded-2xl bg-card border border-border flex flex-col justify-between backface-hidden",
+                  "absolute inset-0 w-full h-full p-6 sm:p-10 rounded-2xl bg-card shadow-soft border border-border flex flex-col justify-between backface-hidden",
                   "hover:border-primary/40 transition-colors"
                 )}
               >
@@ -534,7 +534,7 @@ export function FlashcardsDeck({
               <div
                 aria-hidden={!isFlipped}
                 className={cn(
-                  "absolute inset-0 w-full h-full p-6 sm:p-10 rounded-2xl bg-card border border-border flex flex-col justify-between backface-hidden rotate-y-180",
+                  "absolute inset-0 w-full h-full p-6 sm:p-10 rounded-2xl bg-card shadow-soft border border-border flex flex-col justify-between backface-hidden rotate-y-180",
                   "hover:border-primary/40 transition-colors"
                 )}
               >
@@ -544,7 +544,7 @@ export function FlashcardsDeck({
                 </div>
 
                 <div className="my-auto py-4 min-h-0 overflow-y-auto">
-                  <div className="text-lg sm:text-xl font-serif text-foreground leading-relaxed">
+                  <div className="text-lg sm:text-xl text-foreground leading-relaxed">
                     <MarkdownView fontSize="inherit">{currentCard.back}</MarkdownView>
                   </div>
                 </div>

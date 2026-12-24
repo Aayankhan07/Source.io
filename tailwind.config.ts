@@ -15,8 +15,9 @@ export default {
     extend: {
       fontFamily: {
         sans: ["var(--font-geist)", "ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
-        // Literata carries headings and long-form reading. Mono is for citations, keys and timestamps only.
-        display: ["var(--font-literata)", "Georgia", "ui-serif", "serif"],
+        // Outfit carries headings. Literata is for notes and the source pages they quote.
+        // Mono is for citations, keys and timestamps only.
+        display: ["var(--font-outfit)", "ui-sans-serif", "system-ui", "sans-serif"],
         serif: ["var(--font-literata)", "Georgia", "ui-serif", "serif"],
         mono: ["var(--font-geist-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
@@ -33,13 +34,17 @@ export default {
         accent: { DEFAULT: "hsl(var(--accent))", foreground: "hsl(var(--accent-foreground))" },
         popover: { DEFAULT: "hsl(var(--popover))", foreground: "hsl(var(--popover-foreground))" },
         card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
-        // Citations, source passages and reading position only (see DESIGN.md).
+        // Citations and source passages only (see DESIGN.md).
         highlight: { DEFAULT: "hsl(var(--highlight))", foreground: "hsl(var(--highlight-foreground))" },
+        // The second podcast host, and the study streak.
+        "host-2": "hsl(var(--host-2))",
+        streak: "hsl(var(--streak))",
         success: "hsl(var(--success))",
         warning: "hsl(var(--warning))",
       },
       boxShadow: {
-        // The only elevation: things that float above the page (menus, dialogs, docks).
+        // Resting cards, then things that float above the page (menus, dialogs, docks).
+        soft: "var(--shadow-soft)",
         float: "var(--shadow-float)",
       },
       borderRadius: {

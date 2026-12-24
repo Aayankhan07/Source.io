@@ -12,7 +12,7 @@ export function Placeholder({ title, desc, loading = false }: { title: string; d
   return (
     <div
       role="status"
-      className="bg-card border border-border rounded-2xl p-10 text-center max-w-md mx-auto mt-12 space-y-3"
+      className="bg-card shadow-soft border border-border rounded-2xl p-10 text-center max-w-md mx-auto mt-12 space-y-3"
     >
       {loading ? (
         <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" aria-hidden="true" />
@@ -33,7 +33,7 @@ export function NotesSkeleton({ label = "Loading notes" }: { label?: string }) {
     <div
       role="status"
       aria-label={label}
-      className="rounded-2xl sm:rounded-2xl bg-card border border-border p-6 sm:p-10 space-y-6"
+      className="rounded-2xl sm:rounded-2xl bg-card shadow-soft border border-border p-6 sm:p-10 space-y-6"
     >
       <div className="flex items-center justify-between gap-3 pb-6 border-b border-border">
         <Skeleton className="h-6 w-28 rounded-full" />

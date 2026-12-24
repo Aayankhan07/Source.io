@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeStudyStreak, localDayKey } from "./streak";
+import { computeStudyStreak, lastSevenDays, localDayKey } from "./streak";
 
 const NY = "America/New_York";
 const TOKYO = "Asia/Tokyo";
@@ -11,6 +11,21 @@ describe("localDayKey", () => {
     expect(localDayKey(instant, UTC)).toBe("2026-11-26");
     expect(localDayKey(instant, NY)).toBe("2026-11-25");
     expect(localDayKey(instant, TOKYO)).toBe("2026-11-26");
+  });
+});
+
+describe("lastSevenDays", () => {
+  const now = new Date("2026-11-26T15:00:00Z"); // a Thursday
+
+  it("ends today and marks only days with activity", () => {
+    const week = lastSevenDays(["2026-11-24T10:00:00Z", "2026-11-26T08:00:00Z", "2026-11-19T10:00:00Z", null, "nope"], now, UTC);
+    expect(week.map((d) => d.label)).toEqual(["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"]);
+    expect(week.map((d) => d.studied)).toEqual([false, false, false, false, true, false, true]);
+  });
+
+  it("uses the given timezone and ignores future activity", () => {
+    const week = lastSevenDays(["2026-11-26T03:00:00Z", "2026-11-27T03:00:00Z"], now, NY);
+    expect(week.filter((d) => d.studied).map((d) => d.label)).toEqual(["Wed"]);
   });
 });
 

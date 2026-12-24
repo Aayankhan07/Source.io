@@ -14,7 +14,10 @@ import { relativeTime } from "../lib/activity";
 import { TactileTopBar } from "./TactileTopBar";
 import { TactileSourceCards } from "./TactileSourceCards";
 import { ActivityPanel } from "./ActivityPanel";
+import { StreakCard } from "./StreakCard";
 import { TactileDueReviews } from "./TactileDueReviews";
+
+const CARD = "min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-soft";
 
 /** The dashboard overview, or every source when `view` is "library" (/app/library). */
 export function TactileDashboard({ view = "dashboard" }: { view?: "dashboard" | "library" }) {
@@ -34,9 +37,10 @@ export function TactileDashboard({ view = "dashboard" }: { view?: "dashboard" | 
   );
 
   const inLibrary = view === "library";
+  const showProgress = Boolean(user && lastDocument);
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+    <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
       <TactileTopBar onOpenSearch={openSearch} />
 
       <div className="mb-6 flex items-end justify-between gap-4">
@@ -47,13 +51,11 @@ export function TactileDashboard({ view = "dashboard" }: { view?: "dashboard" | 
         <TactileSourceCards documents={documents} isLoading={isLoading} onNewSource={openUpload} showAll />
       ) : (
         <div className="space-y-10">
-          <div
-            className={cn(
-              "bg-card rounded-2xl border border-border grid divide-y divide-border",
-              user && lastDocument && "lg:grid-cols-[3fr_2fr] lg:divide-y-0 lg:divide-x",
-            )}
-          >
-            <section aria-label="Continue" className="p-5 sm:p-8 min-w-0 flex flex-col justify-center">
+          <div className={cn("grid gap-4 lg:gap-5", showProgress && "md:grid-cols-2 xl:grid-cols-[1.7fr_1fr_1.15fr]")}>
+            <section
+              aria-label="Continue"
+              className={cn(CARD, "sm:p-8 flex flex-col justify-center", showProgress && "md:col-span-2 xl:col-span-1")}
+            >
               {isLoading ? (
                 <p role="status" className="text-sm text-muted-foreground py-8">Loading your library…</p>
               ) : lastDocument ? (
@@ -103,10 +105,15 @@ export function TactileDashboard({ view = "dashboard" }: { view?: "dashboard" | 
                 </>
               )}
             </section>
-            {user && lastDocument && (
-              <section aria-label="Due today" className="p-5 sm:p-8 min-w-0">
-                <TactileDueReviews />
-              </section>
+            {showProgress && (
+              <>
+                <section aria-label="Study streak" className={CARD}>
+                  <StreakCard />
+                </section>
+                <section aria-label="Due today" className={CARD}>
+                  <TactileDueReviews />
+                </section>
+              </>
             )}
           </div>
 

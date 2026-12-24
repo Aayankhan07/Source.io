@@ -230,9 +230,9 @@ export function TactileSourceCards({
 
       {/* Responsive Cards Grid */}
       {isLoading ? (
-        <div role="status" aria-label="Loading sources" className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div role="status" aria-label="Loading sources" className="grid sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-40 rounded-lg border border-border bg-card p-5 space-y-3" aria-hidden="true">
+            <div key={i} className="h-40 rounded-lg border border-border bg-card shadow-soft p-5 space-y-3" aria-hidden="true">
               <div className="h-4 w-3/4 rounded bg-muted animate-pulse" />
               <div className="h-4 w-1/2 rounded bg-muted animate-pulse" />
             </div>
@@ -248,7 +248,7 @@ export function TactileSourceCards({
               <li key={sample.id}>
                 <Link
                   href={`/app/doc/${sample.id}`}
-                  className="h-full p-5 rounded-lg border border-border bg-card hover:border-border-strong transition-colors flex flex-col gap-2"
+                  className="h-full p-5 rounded-lg border border-border bg-card shadow-soft hover:border-border-strong transition-colors flex flex-col gap-2"
                 >
                   <span className="text-xs text-muted-foreground">Sample</span>
                   <span className="font-display text-lg leading-snug line-clamp-3">{sample.title}</span>
@@ -268,11 +268,11 @@ export function TactileSourceCards({
         </div>
       ) : (
         <>
-          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
             {visibleList.map((item) => (
               <li
                 key={item.id}
-                className="relative group rounded-lg border border-border bg-card p-5 min-h-40 flex flex-col justify-between gap-6 hover:border-border-strong focus-within:border-border-strong transition-colors"
+                className="relative group rounded-lg border border-border bg-card shadow-soft p-5 min-h-40 flex flex-col justify-between gap-6 hover:border-border-strong focus-within:border-border-strong transition-colors"
               >
                 <h3 className="font-display text-lg leading-snug line-clamp-3 pr-8">
                   <Link href={`/app/doc/${item.id}`} className="after:absolute after:inset-0 after:rounded-lg">

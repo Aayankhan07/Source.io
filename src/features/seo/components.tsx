@@ -62,7 +62,7 @@ export function FaqList({ faqs }: { faqs: Faq[] }) {
     <Section title="Frequently asked questions" id="faq">
       <div className="space-y-3">
         {faqs.map((f) => (
-          <details key={f.question} className="group rounded-2xl border border-border bg-card p-5">
+          <details key={f.question} className="group rounded-2xl border border-border bg-card shadow-soft p-5">
             <summary className="cursor-pointer list-none font-semibold leading-snug">{f.question}</summary>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{f.answer}</p>
           </details>
@@ -104,7 +104,7 @@ export function LinkCard({ href, eyebrow, title, body }: { href: string; eyebrow
   return (
     <Link
       href={href}
-      className="group flex h-full flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-foreground/30"
+      className="group flex h-full flex-col justify-between gap-3 rounded-2xl border border-border bg-card shadow-soft p-5 transition-colors hover:border-foreground/30"
     >
       <div className="space-y-1.5">
         {eyebrow && <span className="text-xs text-muted-foreground">{eyebrow}</span>}

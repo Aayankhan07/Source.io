@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { learningKeys } from "@/lib/queryKeys";
-import { computeStudyStreak, type StudyStreak } from "./streak";
+import { computeStudyStreak, lastSevenDays, type StudyStreak } from "./streak";
 
 /** How far back activity is read. The longest streak is computed within this window. */
 const LOOKBACK_DAYS = 365;
@@ -67,8 +67,11 @@ export function useStudyStreak(enabled = true) {
     [query.data],
   );
 
+  const week = useMemo(() => lastSevenDays(query.data ?? [], new Date()), [query.data]);
+
   return {
     streak,
+    week,
     isLoading: enabled && !!userId && query.isLoading,
     isError: query.isError,
   };

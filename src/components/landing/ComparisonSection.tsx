@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { CONTAINER, HEADING, LEAD, SECTION } from "./layout";
 import { Reveal } from "./scenes/primitives";
 
 // Competitor facts are kept modest and match /vs-notebooklm. Check current feature lists before editing.
@@ -32,23 +34,23 @@ const ROWS = [
 
 export function ComparisonSection() {
   return (
-    <section id="comparison" className="py-20 sm:py-28 scroll-mt-20 max-w-5xl mx-auto">
+    <section id="comparison" className={cn(CONTAINER, SECTION)}>
       <Reveal>
-        <h2 className="text-3xl sm:text-5xl">How it compares with NotebookLM</h2>
-        <p className="mt-4 text-lg text-muted-foreground max-w-2xl">
+        <h2 className={HEADING}>How it compares with NotebookLM</h2>
+        <p className={LEAD}>
           Both work from your sources. NotebookLM suits gathering many of them; Source.io suits learning one thoroughly.
         </p>
       </Reveal>
-      <div role="table" aria-label="Source.io compared with NotebookLM" className="mt-10 border-t border-border">
-        <div role="row" className="hidden md:grid grid-cols-[1fr_1.6fr_1.6fr] gap-8 py-4 text-sm font-medium border-b border-border">
+      <div role="table" aria-label="Source.io compared with NotebookLM" className="mt-10 rounded-2xl border border-border bg-card shadow-soft">
+        <div role="row" className="hidden md:grid grid-cols-[1fr_1.6fr_1.6fr] gap-8 px-8 py-4 text-sm font-semibold border-b border-border">
           <span role="columnheader">Feature</span>
           <span role="columnheader">Source.io</span>
           <span role="columnheader">NotebookLM</span>
         </div>
         {ROWS.map((r, i) => (
-          <Reveal key={r.feature} delay={i * 0.04}>
-            <div role="row" className="grid md:grid-cols-[1fr_1.6fr_1.6fr] gap-x-8 gap-y-3 py-6 border-b border-border">
-              <span role="rowheader" className="font-display text-lg">{r.feature}</span>
+          <Reveal key={r.feature} delay={i * 0.04} className="border-b border-border last:border-0">
+            <div role="row" className="grid md:grid-cols-[1fr_1.6fr_1.6fr] gap-x-8 gap-y-3 px-5 sm:px-8 py-5">
+              <span role="rowheader" className="font-semibold">{r.feature}</span>
               <span role="cell">
                 <span className="md:hidden block text-sm text-muted-foreground">Source.io</span>
                 {r.source}

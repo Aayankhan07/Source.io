@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Literata } from "next/font/google";
+import { Geist, Geist_Mono, Literata, Outfit } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import SWUnregister from "./SWUnregister";
@@ -12,6 +12,7 @@ import { AnalyticsProvider } from "@/lib/analytics/AnalyticsProvider";
 const geist = Geist({ subsets: ["latin"], display: "swap", variable: "--font-geist" });
 const geistMono = Geist_Mono({ subsets: ["latin"], display: "swap", variable: "--font-geist-mono" });
 const literata = Literata({ subsets: ["latin"], display: "swap", axes: ["opsz"], variable: "--font-literata" });
+const outfit = Outfit({ subsets: ["latin"], display: "swap", variable: "--font-outfit" });
 
 // Applies the saved theme (or prefers-color-scheme) before first paint so the
 // page never flashes the wrong theme. Keep the storage key and resolution
@@ -55,7 +56,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${geistMono.variable} ${literata.variable}`}
+      className={`${geist.variable} ${geistMono.variable} ${literata.variable} ${outfit.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -4,10 +4,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* SOURCE.IO — ANNOTATED PAPER
-   Warm paper, ink text, hairline rules, one highlighter. The highlighter marks
-   citations, source passages and the reading position. It is never a button colour
-   or decoration. Full rules: DESIGN.md. */
+/* SOURCE.IO: BLUE PEN
+   White sheets on a pale blue-grey page, navy text, one blue for actions, one yellow
+   highlighter. The highlighter marks citations and source passages. It is never a
+   button colour or decoration. Full rules: DESIGN.md. */
 
 @layer base {
   /* `.dark` is set on <html> before first paint (app/layout.tsx). `.light` re-declares the
@@ -15,60 +15,66 @@
   :root,
   .light {
     color-scheme: light;
-    --background: 41.5 44.8% 94.3%;          /* paper   #F7F3EA */
-    --foreground: 33.3 17% 10.4%;            /* ink     #1F1B16 */
-    --card: 42.9 100% 98.6%;                 /* sheet   #FFFDF8 */
-    --card-foreground: 33.3 17% 10.4%;
-    --popover: 42.9 100% 98.6%;
-    --popover-foreground: 33.3 17% 10.4%;
-    --muted: 41.1 37.3% 90%;                 /* inset   #EFE9DC */
-    --muted-foreground: 34.7 11.1% 33.5%;    /* #5F574C, 5.9:1 on inset */
-    --accent: 40 32.4% 85.5%;                /* pressed #E6DECE */
-    --accent-foreground: 33.3 17% 10.4%;
-    --secondary: 41.1 37.3% 90%;
-    --secondary-foreground: 33.3 17% 10.4%;
-    --primary: 33.3 17% 10.4%;
-    --primary-foreground: 42.9 100% 98.6%;
-    --border: 39.1 28.4% 84.1%;              /* rule    #E2DACB */
-    --border-strong: 36.9 10.2% 49.8%;       /* 3:1 control edges */
-    --input: 39.1 28.4% 84.1%;
-    --ring: 33.3 17% 10.4%;
-    --highlight: 47.8 100% 70%;              /* highlighter #FFE066 */
-    --highlight-foreground: 33.3 17% 10.4%;
-    --success: 138.9 37.7% 29.6%;
-    --warning: 38.7 100% 24.9%;
-    --destructive: 8.5 69.8% 37.6%;
-    --destructive-foreground: 42.9 100% 98.6%;
-    --shadow-float: 0 1px 2px rgb(60 45 20 / 0.06), 0 12px 32px -8px rgb(60 45 20 / 0.18);
+    --background: 222.9 53.8% 97.5%;        /* #F5F7FC */
+    --foreground: 223.8 39.4% 12.9%;        /* #141B2E */
+    --card: 0.0 0.0% 100.0%;                /* #FFFFFF */
+    --card-foreground: 223.8 39.4% 12.9%;   /* #141B2E */
+    --popover: 0.0 0.0% 100.0%;             /* #FFFFFF */
+    --popover-foreground: 223.8 39.4% 12.9%;/* #141B2E */
+    --muted: 221.5 48.1% 94.7%;             /* #EBEFF8 */
+    --muted-foreground: 222.4 17.0% 39.2%;  /* #535D75 */
+    --accent: 220.9 45.8% 90.6%;            /* #DCE3F2 */
+    --accent-foreground: 223.8 39.4% 12.9%; /* #141B2E */
+    --secondary: 221.5 48.1% 94.7%;         /* #EBEFF8 */
+    --secondary-foreground: 223.8 39.4% 12.9%;/* #141B2E */
+    --primary: 227.9 68.9% 46.7%;           /* #2546C9 */
+    --primary-foreground: 0.0 0.0% 100.0%;  /* #FFFFFF */
+    --border: 221.1 33.3% 88.8%;            /* #D9DFEC */
+    --border-strong: 222.6 17.1% 56.5%;     /* #7D88A3 */
+    --input: 221.1 33.3% 88.8%;             /* #D9DFEC */
+    --ring: 227.9 68.9% 46.7%;              /* #2546C9 */
+    --highlight: 47.8 100.0% 70.0%;         /* #FFE066 */
+    --highlight-foreground: 0.0 0.0% 10.2%; /* #1A1A1A */
+    --success: 151.1 58.5% 26.5%;           /* #1C6B45 */
+    --warning: 35.7 100.0% 27.1%;           /* #8A5200 */
+    --destructive: 3.2 71.3% 41.0%;         /* #B3261E */
+    --destructive-foreground: 0.0 0.0% 100.0%;/* #FFFFFF */
+    --host-2: 184.0 82.8% 25.1%;            /* #0B6E75 */
+    --streak: 22.8 90.2% 40.0%;             /* #C2500A */
+    --shadow-soft: 0 1px 2px rgb(20 27 46 / 0.05), 0 8px 24px -12px rgb(20 27 46 / 0.14);
+    --shadow-float: 0 1px 2px rgb(20 27 46 / 0.06), 0 20px 48px -16px rgb(20 27 46 / 0.24);
     --radius: 0.375rem;
   }
 
   .dark {
     color-scheme: dark;
-    --background: 37.5 21.1% 7.5%;           /* #17140F */
-    --foreground: 39 41.7% 90.6%;            /* #F1EADD */
-    --card: 36 18.5% 10.6%;                  /* #201C16 */
-    --card-foreground: 39 41.7% 90.6%;
-    --popover: 36.9 17.8% 14.3%;
-    --popover-foreground: 39 41.7% 90.6%;
-    --muted: 36.9 17.8% 14.3%;               /* #2B261E */
-    --muted-foreground: 37.8 15.1% 64.9%;    /* #B3A998 */
-    --accent: 37.5 17.8% 17.6%;
-    --accent-foreground: 39 41.7% 90.6%;
-    --secondary: 36.9 17.8% 14.3%;
-    --secondary-foreground: 39 41.7% 90.6%;
-    --primary: 39 41.7% 90.6%;
-    --primary-foreground: 36 18.5% 10.6%;
-    --border: 35.3 17.9% 18.6%;              /* #383127 */
-    --border-strong: 36.9 11.4% 44.7%;
-    --input: 35.3 17.9% 18.6%;
-    --ring: 39 41.7% 90.6%;
-    --highlight: 47 77.8% 59.4%;             /* #E8C547 */
-    --highlight-foreground: 33.3 17% 10.4%;
-    --success: 130.4 31.7% 67.8%;
-    --warning: 37.7 68.9% 64.7%;
-    --destructive: 8.8 77.3% 74.1%;
-    --destructive-foreground: 36 18.5% 10.6%;
+    --background: 220.0 27.3% 8.6%;         /* #10141C */
+    --foreground: 220.0 37.5% 93.7%;        /* #E9EDF5 */
+    --card: 218.8 26.2% 12.7%;              /* #181E29 */
+    --card-foreground: 220.0 37.5% 93.7%;   /* #E9EDF5 */
+    --popover: 218.2 24.4% 17.6%;           /* #222A38 */
+    --popover-foreground: 220.0 37.5% 93.7%;/* #E9EDF5 */
+    --muted: 218.2 24.4% 17.6%;             /* #222A38 */
+    --muted-foreground: 219.3 18.0% 68.4%;  /* #A0AABD */
+    --accent: 217.8 23.1% 22.9%;            /* #2D3748 */
+    --accent-foreground: 220.0 37.5% 93.7%; /* #E9EDF5 */
+    --secondary: 218.2 24.4% 17.6%;         /* #222A38 */
+    --secondary-foreground: 220.0 37.5% 93.7%;/* #E9EDF5 */
+    --primary: 221.6 100.0% 80.8%;          /* #9DBBFF */
+    --primary-foreground: 220.0 27.3% 8.6%; /* #10141C */
+    --border: 218.4 22.5% 21.8%;            /* #2B3444 */
+    --border-strong: 221.1 15.1% 49.4%;     /* #6B7791 */
+    --input: 218.4 22.5% 21.8%;             /* #2B3444 */
+    --ring: 221.6 100.0% 80.8%;             /* #9DBBFF */
+    --highlight: 46.1 85.3% 65.3%;          /* #F2CF5B */
+    --highlight-foreground: 0.0 0.0% 10.2%; /* #1A1A1A */
+    --success: 144.2 46.7% 67.6%;           /* #86D3A5 */
+    --warning: 37.3 75.0% 65.5%;            /* #E9B765 */
+    --destructive: 4.5 100.0% 79.0%;        /* #FF9C94 */
+    --destructive-foreground: 220.0 27.3% 8.6%;/* #10141C */
+    --host-2: 183.4 53.3% 67.3%;            /* #7FD3D8 */
+    --streak: 26.5 100.0% 68.0%;            /* #FFA45C */
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3);
     --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.65);
   }
 
@@ -88,8 +94,8 @@
 
   h1, h2 {
     @apply font-display;
-    font-weight: 600;
-    letter-spacing: -0.015em;
+    font-weight: 700;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
   h3, h4, h5, h6 {
@@ -151,39 +157,10 @@
     from { opacity: 0; transform: translateY(6px); }
   }
 
-  /* Pinned landing scenes (src/components/landing/scenes). */
-  .scene { position: relative; height: var(--scene-phone); }
-  .scene-stage { position: sticky; top: 0; height: 100svh; padding-top: 4rem; overflow: clip; }
-  .scene-layer { position: absolute; }
+  /* Landing page. With reduced motion or no JavaScript, everything marked `data-m` shows its final state. */
   .hero-mark { animation-duration: 0.9s; animation-delay: 0.25s; }
-  @media (min-width: 768px) {
-    .scene { height: var(--scene); }
-  }
-  /* Short laptop screens: scale the scene down so headings never slide under the header. */
-  @media (min-width: 1024px) and (max-height: 800px) {
-    .scene-stage:not(.scene-wide) > * { zoom: 0.82; }
-  }
-  @media (min-width: 1024px) and (max-height: 680px) {
-    .scene-stage:not(.scene-wide) > * { zoom: 0.72; }
-  }
-  /* The sideways scene is a plain list on phones. */
-  @media (max-width: 767px) {
-    .scene:has(> .scene-wide) { height: auto; }
-    .scene-stage.scene-wide { position: static; height: auto; padding-block: 5rem; }
-    .scene-track { transform: none !important; }
-  }
-  /* Static version: reduced motion, no JavaScript, or a screen too short to pin.
-     Everything in its final state. Device height is used because browser toolbars change viewport height mid-scroll. */
-  @media (prefers-reduced-motion: reduce), (scripting: none), (max-device-height: 700px), (max-height: 519px) {
-    .scene { height: auto; }
-    .scene-stage { position: static; height: auto; overflow: visible; padding-block: 5rem; }
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
     [data-m] { opacity: 1 !important; transform: none !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
-    .scene-stack { height: auto !important; display: grid; gap: 1rem; }
-    .scene-layer { position: static !important; }
-    .scene-ghost, .scene-ticks { display: none !important; }
-    .scene-flip { transform: none !important; height: auto !important; display: grid; gap: 0.75rem; }
-    .scene-face { position: static !important; transform: none !important; }
-    .scene-track { flex-wrap: wrap; width: auto !important; }
   }
 
   /* Reference in generated text or chat: a small highlighter tab. */
@@ -208,9 +185,11 @@
 
   /* Long-form generated material. */
   .prose-notes { @apply text-foreground; text-wrap: pretty; }
-  .prose-notes h1 { @apply text-3xl font-display mt-10 mb-3; }
-  .prose-notes h2 { @apply text-2xl font-display mt-10 mb-3; }
-  .prose-notes h3 { @apply text-xl font-display mt-8 mb-2; }
+  /* Headings follow the typeface chosen for the notes. */
+  .prose-notes :is(h1, h2) { font-family: inherit; font-weight: 600; letter-spacing: -0.015em; }
+  .prose-notes h1 { @apply text-3xl mt-10 mb-3; }
+  .prose-notes h2 { @apply text-2xl mt-10 mb-3; }
+  .prose-notes h3 { @apply text-xl mt-8 mb-2; }
   .prose-notes p  { @apply my-4 leading-[1.7]; }
   .prose-notes ul { @apply list-disc pl-6 my-4 space-y-2 leading-[1.7]; }
   .prose-notes ol { @apply list-decimal pl-6 my-4 space-y-2 leading-[1.7]; }
@@ -262,12 +241,12 @@
   .dark *,
   body {
     --background: 0 0% 100% !important;
-    --foreground: 33 17% 10% !important;
+    --foreground: 224 39% 13% !important;
     --card: 0 0% 100% !important;
-    --card-foreground: 33 17% 10% !important;
-    --muted: 41 37% 95% !important;
-    --muted-foreground: 35 11% 34% !important;
-    --border: 39 28% 84% !important;
+    --card-foreground: 224 39% 13% !important;
+    --muted: 222 48% 96% !important;
+    --muted-foreground: 222 17% 39% !important;
+    --border: 221 33% 89% !important;
   }
 
   /* Unconstrain viewport heights and scroll clips across Next.js app hierarchy */
@@ -278,7 +257,7 @@
   [data-panel-group],
   [data-panel] {
     background: #ffffff !important;
-    color: #1f1b16 !important;
+    color: #141b2e !important;
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
@@ -343,7 +322,7 @@
   /* High-Contrast Print Typography & Color Reset */
   .prose-notes,
   .prose-notes * {
-    color: #1f1b16 !important;
+    color: #141b2e !important;
     text-shadow: none !important;
   }
 
@@ -352,24 +331,24 @@
   .prose-notes h2,
   .prose-notes h3,
   .prose-notes h4 {
-    color: #1f1b16 !important;
+    color: #141b2e !important;
     page-break-after: avoid !important;
     break-after: avoid !important;
     font-weight: 700 !important;
   }
 
   h1 { font-size: 22pt !important; margin-bottom: 8pt !important; }
-  h2 { font-size: 16pt !important; margin-top: 18pt !important; margin-bottom: 6pt !important; border-bottom: 1px solid #e2dacb; padding-bottom: 4pt; }
+  h2 { font-size: 16pt !important; margin-top: 18pt !important; margin-bottom: 6pt !important; border-bottom: 1px solid #d9dfec; padding-bottom: 4pt; }
   h3 { font-size: 13pt !important; margin-top: 14pt !important; margin-bottom: 4pt !important; }
 
   p, li {
-    color: #1f1b16 !important;
+    color: #141b2e !important;
     font-size: 10.5pt !important;
     line-height: 1.6 !important;
   }
 
   strong, b {
-    color: #1f1b16 !important;
+    color: #141b2e !important;
     font-weight: 700 !important;
   }
 
@@ -389,9 +368,9 @@
 
   /* Code Blocks in Print */
   pre {
-    background: #faf7f0 !important;
-    border: 1px solid #cfc5b3 !important;
-    color: #1f1b16 !important;
+    background: #f5f7fc !important;
+    border: 1px solid #c3ccdf !important;
+    color: #141b2e !important;
     padding: 8pt 10pt !important;
     border-radius: 4pt !important;
     font-size: 9pt !important;
@@ -400,8 +379,8 @@
   }
 
   code {
-    color: #1f1b16 !important;
-    background: #f3eee3 !important;
+    color: #141b2e !important;
+    background: #ebeff8 !important;
     padding: 1pt 3pt !important;
     border-radius: 3pt !important;
     font-size: 9.5pt !important;
@@ -414,10 +393,10 @@
 
   /* Blockquotes in Print */
   blockquote {
-    border-left: 3.5px solid #1f1b16 !important;
+    border-left: 3.5px solid #141b2e !important;
     padding: 6pt 10pt !important;
-    color: #3a342c !important;
-    background: #faf7f0 !important;
+    color: #2c3650 !important;
+    background: #f5f7fc !important;
     border-radius: 0 4pt 4pt 0 !important;
     margin: 8pt 0 !important;
   }
@@ -438,22 +417,22 @@
   }
 
   th, td {
-    border: 1px solid #cfc5b3 !important;
+    border: 1px solid #c3ccdf !important;
     padding: 6pt 8pt !important;
     text-align: left !important;
     font-size: 9.5pt !important;
-    color: #1f1b16 !important;
+    color: #141b2e !important;
     background-color: transparent !important;
   }
 
   th {
-    background-color: #f3eee3 !important;
-    color: #1f1b16 !important;
+    background-color: #ebeff8 !important;
+    color: #141b2e !important;
     font-weight: 700 !important;
   }
 
   /* Math (KaTeX) in Print */
   .katex {
-    color: #1f1b16 !important;
+    color: #141b2e !important;
   }
 }

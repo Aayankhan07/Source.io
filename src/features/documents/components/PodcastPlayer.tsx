@@ -49,7 +49,7 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
   if (!script || !segments) {
     const unreadable = !!script && !generating;
     return (
-      <div className="bg-card p-8 rounded-2xl border border-border text-center space-y-4">
+      <div className="bg-card shadow-soft p-8 rounded-2xl border border-border text-center space-y-4">
         <div className="size-12 rounded-2xl bg-muted border border-border flex items-center justify-center mx-auto mb-2">
           <Headphones className="size-6 text-muted-foreground" aria-hidden="true" />
         </div>
@@ -75,7 +75,7 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
   const noRendersLeft = audio.rendersRemaining === 0;
 
   return (
-    <div className="bg-card p-6 sm:p-8 rounded-2xl border border-border space-y-6">
+    <div className="bg-card shadow-soft p-6 sm:p-8 rounded-2xl border border-border space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="size-10 rounded-2xl bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
@@ -179,7 +179,7 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
                           : "bg-muted/30 border-border hover:bg-muted/50",
                     )}
                   >
-                    <span className={cn("block text-sm font-semibold", seg.speaker === "host_1" ? "text-foreground" : "text-foreground")}>
+                    <span className={cn("block text-sm font-semibold", seg.speaker === "host_1" ? "text-primary" : "text-host-2")}>
                       {HOST_LABEL[seg.speaker]}
                     </span>
                     <span className="block text-foreground/90">{seg.text}</span>

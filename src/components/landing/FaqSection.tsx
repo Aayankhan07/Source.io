@@ -1,5 +1,7 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { PLANS } from "@/lib/plans";
+import { cn } from "@/lib/utils";
+import { CONTAINER, HEADING, SECTION } from "./layout";
 
 const FAQS = [
   {
@@ -35,12 +37,12 @@ export function FaqSection() {
     })),
   };
   return (
-    <section id="faq" className="py-20 sm:py-28 scroll-mt-20 max-w-3xl mx-auto">
+    <section id="faq" className={cn(CONTAINER, SECTION, "grid lg:grid-cols-[1fr_2fr] gap-x-12 gap-y-6 items-start")}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <h2 className="text-3xl sm:text-5xl mb-8">Questions</h2>
-      <Accordion type="single" collapsible className="border-t border-border">
+      <h2 className={HEADING}>Questions</h2>
+      <Accordion type="single" collapsible className="rounded-2xl border border-border bg-card px-5 sm:px-8 shadow-soft">
         {FAQS.map((f) => (
-          <AccordionItem key={f.q} value={f.q} className="border-b border-border">
+          <AccordionItem key={f.q} value={f.q} className="border-b border-border last:border-0">
             <AccordionTrigger className="py-5 text-left text-lg font-medium hover:no-underline">{f.q}</AccordionTrigger>
             <AccordionContent className="pb-6 text-base text-muted-foreground leading-relaxed">{f.a}</AccordionContent>
           </AccordionItem>

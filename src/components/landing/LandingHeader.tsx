@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { motion, useScroll } from "motion/react";
 import { BrandMark } from "@/components/common/BrandMark";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/context/AuthContext";
@@ -12,6 +11,7 @@ import { cn } from "@/lib/utils";
 const LINKS = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#modes", label: "Study tools" },
+  { href: "/#personas", label: "Who it is for" },
   { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "Questions" },
   { href: "/demo", label: "Samples" },
@@ -21,7 +21,6 @@ export function LandingHeader() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { scrollYProgress } = useScroll();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -41,13 +40,13 @@ export function LandingHeader() {
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200",
-        scrolled || open ? "bg-background border-border" : "border-transparent",
+        scrolled || open ? "bg-card border-border" : "border-transparent",
       )}
     >
       <div className="max-w-6xl mx-auto h-16 px-4 sm:px-6 flex items-center justify-between gap-6">
         <Link href="/" className="flex items-center gap-2.5">
           <BrandMark className="size-8" />
-          <span className="font-display font-semibold text-lg">Source.io</span>
+          <span className="font-display font-bold text-lg">Source.io</span>
         </Link>
         <nav aria-label="Main" className="hidden lg:flex items-center gap-7 text-sm">
           {LINKS.map((l) => (
@@ -81,7 +80,7 @@ export function LandingHeader() {
       </div>
 
       {open && (
-        <nav id="landing-menu" aria-label="Menu" className="lg:hidden border-t border-border px-4 py-3 bg-background">
+        <nav id="landing-menu" aria-label="Menu" className="lg:hidden border-t border-border px-4 py-3 bg-card">
           {[...LINKS, ...(user ? [] : [{ href: "/auth?mode=signin", label: "Sign in" }])].map((l) => (
             <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="block py-3 text-lg border-b border-border last:border-0">
               {l.label}
@@ -89,9 +88,6 @@ export function LandingHeader() {
           ))}
         </nav>
       )}
-
-      {/* Reading position: one of the highlighter's three jobs. */}
-      <motion.div aria-hidden="true" style={{ scaleX: scrollYProgress }} className="absolute inset-x-0 -bottom-px h-[3px] origin-left bg-highlight" />
     </header>
   );
 }

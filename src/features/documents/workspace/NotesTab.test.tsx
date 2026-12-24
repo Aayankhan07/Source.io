@@ -112,9 +112,18 @@ describe("NotesTab", () => {
     renderNotes();
     expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Export PDF/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Regenerate" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "More actions" }));
-    expect(screen.getByRole("button", { name: /Regenerate notes/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Delete document" })).toBeInTheDocument();
+  });
+
+  it("asks before regenerating, because the current notes are replaced", () => {
+    const onGenerate = vi.fn();
+    renderNotes({ onGenerate });
+    fireEvent.click(screen.getByRole("button", { name: "Regenerate" }));
+    expect(onGenerate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Regenerate notes" }));
+    expect(onGenerate).toHaveBeenCalledWith({ force: true });
   });
 
   it("shows section progress while generating and a continue action when paused", () => {

@@ -33,7 +33,7 @@ export default function DemoIndexPage() {
             <li key={s.slug}>
               <Link
                 href={`/demo/${s.slug}`}
-                className="group flex h-full flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-6 transition-colors hover:border-foreground/30"
+                className="group flex h-full flex-col justify-between gap-4 rounded-2xl border border-border bg-card shadow-soft p-6 transition-colors hover:border-foreground/30"
               >
                 <div className="space-y-2">
                   <span className="text-xs text-muted-foreground">

@@ -172,7 +172,7 @@ export function AskPanel({ documentId, onClose, className }: AskPanelProps) {
   };
 
   return (
-    <div className={cn("flex flex-col h-full w-full rounded-2xl bg-card border border-border overflow-hidden", className)}>
+    <div className={cn("flex flex-col h-full w-full rounded-2xl bg-card shadow-soft border border-border overflow-hidden", className)}>
       {/* Header */}
       <div className="flex items-center justify-between pl-4 pr-2 h-12 border-b border-border shrink-0">
         <h2 className="font-sans text-sm font-semibold tracking-normal">Ask this document</h2>
@@ -303,7 +303,7 @@ export function AskPanel({ documentId, onClose, className }: AskPanelProps) {
                               <X className="h-3.5 w-3.5" />
                             </button>
                           </div>
-                          <span key={passage.n} className="mark mark-draw font-serif text-[15px]">{passage.text}</span>
+                          <span key={passage.n} className="mark mark-draw text-[15px]">{passage.text}</span>
                         </blockquote>
                       );
                     })()}

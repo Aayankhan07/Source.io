@@ -29,7 +29,7 @@ const TAB_ICONS: Record<DemoTab, typeof FileText> = {
 
 function TryItCta({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="mt-8 rounded-2xl border border-border bg-card p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="mt-8 rounded-2xl border border-border bg-card shadow-soft p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div className="space-y-1">
         <p className="font-semibold text-foreground">Try it with your own document</p>
         <p className="text-sm text-muted-foreground">
@@ -120,7 +120,7 @@ export function DemoWorkspace({ slug }: { slug: string }) {
 
       <div id={`demo-panel-${tab}`} role="tabpanel" aria-labelledby={`demo-tab-${tab}`}>
         {tab === "notes" && (
-          <article className="rounded-2xl border border-border bg-card p-5 sm:p-8">
+          <article className="rounded-2xl border border-border bg-card shadow-soft p-5 sm:p-8">
             <MarkdownView sourceText={data.document.raw_text}>{data.note.markdown}</MarkdownView>
             <TryItCta>Get cited notes like these from your own PDF, lecture or pasted text.</TryItCta>
           </article>
@@ -141,7 +141,7 @@ export function DemoWorkspace({ slug }: { slug: string }) {
         )}
 
         {tab === "audio" && (
-          <section className="rounded-2xl border border-border bg-card p-5 sm:p-8 space-y-5">
+          <section className="rounded-2xl border border-border bg-card shadow-soft p-5 sm:p-8 space-y-5">
             <div className="flex items-start gap-3 rounded-2xl bg-muted/40 border border-border p-4 text-sm text-muted-foreground">
               <Headphones className="size-4 mt-0.5 shrink-0 text-foreground" aria-hidden="true" />
               <p>
@@ -174,7 +174,7 @@ export function DemoWorkspace({ slug }: { slug: string }) {
         )}
 
         {tab === "chat" && (
-          <section className="rounded-2xl border border-border bg-card p-5 sm:p-8">
+          <section className="rounded-2xl border border-border bg-card shadow-soft p-5 sm:p-8">
             <p className="text-sm text-muted-foreground mb-5">
               A sample conversation. In your workspace, chat answers questions using only your document and cites the
               passages it used.

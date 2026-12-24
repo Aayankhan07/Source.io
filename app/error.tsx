@@ -22,7 +22,7 @@ export default function RootError({
     <main className="min-h-screen flex items-center justify-center bg-background px-6">
       <div
         role="alert"
-        className="bg-card rounded-2xl border border-border p-10 text-center max-w-md space-y-5"
+        className="bg-card shadow-soft rounded-2xl border border-border p-10 text-center max-w-md space-y-5"
       >
         <div className="h-12 w-12 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto">
           <AlertTriangle className="h-6 w-6" />

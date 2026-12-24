@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Source.io End-to-End User Journeys", () => {
-  test("Homepage loads with branding, scroll scenes and the film", async ({ page }) => {
+  test("Homepage loads with branding, a working sample, the role picker and the film", async ({ page }) => {
     await page.goto("/");
 
     // 1. Verify title & brand presence
@@ -12,23 +12,21 @@ test.describe("Source.io End-to-End User Journeys", () => {
     await expect(heading).toContainText("show their source");
     await expect(page.getByRole("link", { name: "Start free" }).first()).toBeVisible();
 
-    // 3. The pinned scene moves from the page to flashcards as you scroll, and back again
-    const scene = page.locator("#modes");
-    const scrollTo = (share: number) =>
-      scene.evaluate((el, s) => {
-        const top = el.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({ top: top + (el.clientHeight - window.innerHeight) * s, behavior: "instant" });
-      }, share);
-    const opacityOf = (name: string) =>
-      scene
-        .getByRole("listitem")
-        .filter({ has: page.getByRole("heading", { name }) })
-        .evaluate((el) => Number(getComputedStyle(el).opacity));
-    await scrollTo(0.44);
-    await expect.poll(() => opacityOf("Flashcards")).toBeGreaterThan(0.95);
-    await scrollTo(0.28);
-    await expect.poll(() => opacityOf("Flashcards")).toBeLessThan(0.05);
-    await expect.poll(() => opacityOf("Notes")).toBeGreaterThan(0.95);
+    // 3. The sample workspace works: references change the page, tabs change the tool
+    const preview = page.locator("#modes");
+    await preview.getByRole("button", { name: "Show page 14 of the source" }).click();
+    await expect(preview.getByText("Superposition lets a quantum system hold")).toBeVisible();
+    await preview.getByRole("tab", { name: "Flashcards" }).click();
+    await preview.getByRole("button", { name: "Show answer" }).click();
+    await expect(preview.getByText(/Unwanted interaction with heat/)).toBeVisible();
+    await preview.getByRole("tab", { name: "Quiz" }).click();
+    await preview.getByRole("button", { name: "Environmental decoherence" }).click();
+    await expect(preview.getByLabel("Correct answer")).toBeVisible();
+
+    // The role picker rewrites its example
+    const roles = page.locator("#personas");
+    await roles.getByRole("tab", { name: "Researcher" }).click();
+    await expect(roles.getByText("No coherence times are reported", { exact: false })).toBeVisible();
 
     // 4. Open the film
     await page.getByRole("button", { name: /watch the 20-second film/i }).click();

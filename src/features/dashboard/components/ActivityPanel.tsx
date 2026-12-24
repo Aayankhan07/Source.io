@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/context/AuthContext";
-import { useStudyStreak } from "@/features/learning/useStudyStreak";
 import { supabase } from "@/integrations/supabase/client";
 import { accountKeys } from "@/lib/queryKeys";
 import { cn } from "@/lib/utils";
@@ -40,7 +39,7 @@ function useProgressCounts(sinceIso: string) {
   });
 }
 
-/** Streak, daily activity, what was made and review progress. Real data only: zero means zero. */
+/** Daily activity, what was made and review progress. Real data only: zero means zero. */
 export function ActivityPanel() {
   const [period, setPeriod] = useState<Period>(7);
   const sinceIso = useMemo(() => {
@@ -49,7 +48,6 @@ export function ActivityPanel() {
     return d.toISOString();
   }, [period]);
 
-  const { streak, isLoading: streakLoading, isError: streakError } = useStudyStreak();
   const telemetry = useDashboardTelemetry();
   const counts = useProgressCounts(sinceIso);
   const { data: boxes } = useLeitnerBoxes();
@@ -61,7 +59,6 @@ export function ActivityPanel() {
   const max = Math.max(1, ...days.map((d) => d.count));
   const total = days.reduce((sum, d) => sum + d.count, 0);
   const reviewed = (boxes ?? []).reduce((sum, b) => sum + b.count, 0);
-  const current = streak?.current ?? 0;
 
   return (
     <section aria-label="Activity" className="space-y-5">
@@ -85,27 +82,7 @@ export function ActivityPanel() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card grid lg:grid-cols-[1fr_2fr_1.2fr] divide-y lg:divide-y-0 lg:divide-x divide-border">
-        <div className="p-5 sm:p-6">
-          <h3 className="text-sm font-medium text-muted-foreground">Streak</h3>
-          <p className="font-display text-4xl font-semibold mt-3">
-            {streakLoading || streakError ? "–" : current}
-            <span className="font-sans text-base font-normal text-muted-foreground"> {current === 1 ? "day" : "days"}</span>
-          </p>
-          <p className="text-sm text-muted-foreground mt-2">
-            {streakError
-              ? "Couldn't load your streak."
-              : current === 0
-                ? "Review a few cards to start one."
-                : streak?.activeToday
-                  ? "You've studied today."
-                  : "Review a card today to keep it."}
-          </p>
-          {(streak?.longest ?? 0) > current && (
-            <p className="text-sm text-muted-foreground mt-1">Your best is {streak?.longest} days.</p>
-          )}
-        </div>
-
+      <div className="rounded-2xl border border-border bg-card shadow-soft grid lg:grid-cols-[2fr_1fr] divide-y lg:divide-y-0 lg:divide-x divide-border">
         <div className="p-5 sm:p-6 min-w-0">
           <h3 className="text-sm font-medium text-muted-foreground">AI actions a day</h3>
           {telemetry.isLoading || telemetry.isError || total === 0 ? (
@@ -127,7 +104,7 @@ export function ActivityPanel() {
                 >
                   {period === 7 && d.count > 0 && <span className="text-xs">{d.count}</span>}
                   <span
-                    className={cn("w-full max-w-8 rounded-sm", d.count ? "bg-foreground" : "bg-accent")}
+                    className={cn("w-full max-w-8 rounded-sm", d.count ? "bg-primary" : "bg-accent")}
                     style={{ height: d.count ? `${Math.round((d.count / max) * 60)}%` : 2 }}
                   />
                   <span className="h-4 text-xs text-muted-foreground whitespace-nowrap">

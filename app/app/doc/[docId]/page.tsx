@@ -19,7 +19,7 @@ export default async function DocumentPage({
   }
 
   return (
-    <Suspense fallback={<div className="min-h-screen bg-primary" />}>
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
       <DocumentWorkspace />
     </Suspense>
   );

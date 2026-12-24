@@ -145,7 +145,7 @@ function PlanCard({
     `Files up to ${plan.uploadMb} MB`,
   ];
   return (
-    <section className="rounded-2xl bg-card border border-border p-5 sm:p-7 flex flex-col">
+    <section className="rounded-2xl bg-card shadow-soft border border-border p-5 sm:p-7 flex flex-col">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-xl">{plan.name}</h2>
         {current && <span className="text-sm text-muted-foreground">Your plan</span>}
