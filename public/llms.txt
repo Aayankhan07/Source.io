@@ -41,7 +41,7 @@
 - **Documents**: PDF and Word (.docx).
 - **Audio and video**: MP3, WAV, M4A, MP4 and MOV, transcribed automatically.
 - **YouTube links** (beta) and **pasted text**.
-- Files up to 50 MB on Free and 100 MB on Scholar Pass.
+- Files up to 50 MB on Free and 100 MB on Scholar Pass. Recordings up to 25 MB on any plan.
 
 ## Pricing summary
 - **Free**: $0. 25 AI actions per day (resets 00:00 UTC), 3 documents, 25 pages per document, 2 podcast episodes per day. No card needed.

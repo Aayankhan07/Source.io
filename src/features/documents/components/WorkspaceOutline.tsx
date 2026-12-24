@@ -7,7 +7,6 @@ import {
   X,
   ChevronRight,
   ChevronDown,
-  Clock,
   FileText,
   ChevronsUpDown,
   PanelLeftClose,

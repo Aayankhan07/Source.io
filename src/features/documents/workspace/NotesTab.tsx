@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ListTree, MessageSquareText } from "lucide-react";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import WorkspaceOutline, { type OutlineHeading } from "@/features/documents/components/WorkspaceOutline";
 import { useAppShell } from "@/features/documents/context/AppShellContext";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { useSettings } from "@/features/settings/context/SettingsContext";
+import { cn } from "@/lib/utils";
 import { AskTab } from "./AskTab";
 import { NotesDocument, type NotesDocumentProps } from "./NotesDocument";
 import { DESKTOP_NOTES_QUERY, useMediaQuery } from "./useMediaQuery";
@@ -33,6 +34,8 @@ export function NotesTab(props: NotesTabProps) {
   const [askPanelWanted, setAskPanelOpen] = useState(true);
   const askPanelOpen = askEnabled && askPanelWanted;
   const [askSheetOpen, setAskSheetOpen] = useState(false);
+  const [askHidden, setAskHidden] = useState(false);
+  const lastScroll = useRef(0);
   const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
 
   // Lets the app shell place the quota pill clear of the Ask rail.

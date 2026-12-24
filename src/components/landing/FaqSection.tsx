@@ -4,7 +4,7 @@ import { PLANS } from "@/lib/plans";
 const FAQS = [
   {
     q: "What can I upload?",
-    a: `PDFs, Word files (.docx), audio and video recordings, YouTube links and plain text. Files can be up to ${PLANS.free.uploadMb} MB on Free and ${PLANS.scholar.uploadMb} MB on Scholar Pass.`,
+    a: `PDFs, Word files (.docx), audio and video recordings, YouTube links and plain text. Files can be up to ${PLANS.free.uploadMb} MB on Free and ${PLANS.scholar.uploadMb} MB on Scholar Pass. Recordings can be up to 25 MB on any plan, and transcribing one uses an AI action.`,
   },
   {
     q: "How do the references work?",

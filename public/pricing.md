@@ -21,6 +21,7 @@
 | **Spaced repetition** | Leitner 5-box review schedule | Leitner 5-box review schedule | Leitner 5-box review schedule |
 | **Markdown export** | Yes | Yes | Yes |
 
+Audio and video files can be up to 25 MB on every plan, and transcribing one uses one AI action.
 One AI action = one generation (a set of notes, a flashcard + quiz set, an audio script, or one chat answer).
 A "page" is measured as about 3,000 characters of extracted text, so pasted text and transcripts follow the same rule as PDFs.
 

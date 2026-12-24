@@ -22,7 +22,7 @@ Source.io is a study workspace for students, researchers, teachers and anyone wi
 - **Audio and video**: MP3, WAV, M4A, MP4 and MOV, transcribed automatically.
 - **YouTube links** (beta) and **pasted text**.
 - **Length**: 25 pages per document on Free, 50 pages on Scholar Pass, 300 pages with your own API key. A page is about 3,000 characters of text.
-- **File size**: 50 MB on Free, 100 MB on Scholar Pass.
+- **File size**: 50 MB on Free, 100 MB on Scholar Pass. Recordings up to 25 MB on any plan; transcribing one uses an AI action.
 
 ---
 

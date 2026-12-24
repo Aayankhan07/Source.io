@@ -18,7 +18,6 @@ import {
   FileText, 
   Youtube, 
   FileType, 
-  AlertTriangle, 
 } from "lucide-react";
 import { useDropzone } from "react-dropzone";
 import { triggerIngest, embedChunks } from "@/lib/services/pipeline";
@@ -426,7 +425,7 @@ export default function UploadDialog({
                       : "Choose a file, or drop it here"}
                   </p>
                   <p className="text-sm text-muted-foreground max-w-xs mx-auto">
-                    PDF, Word, audio or video, up to {plan.uploadMb} MB, {Math.floor(maxChars / CHARS_PER_PAGE)} pages
+                    PDF or Word up to {plan.uploadMb} MB and {Math.floor(maxChars / CHARS_PER_PAGE)} pages. Audio or video up to 25 MB.
                   </p>
                 </div>
               )}
