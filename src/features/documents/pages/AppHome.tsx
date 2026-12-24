@@ -26,7 +26,6 @@ export default function AppHome({ children }: { children: React.ReactNode }) {
   const [uploadOpen, setUploadOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
-  const [activeView, setActiveView] = useState<"dashboard" | "library">("dashboard");
   const pathname = usePathname();
   const router = useRouter();
 
@@ -37,9 +36,9 @@ export default function AppHome({ children }: { children: React.ReactNode }) {
   // Determine active dock tab based on current route
   const currentDockTab = isSettings
     ? "settings"
-    : isDocWorkspace
+    : isDocWorkspace || pathname.startsWith("/app/library")
     ? "library"
-    : activeView;
+    : "dashboard";
 
   // Onboarding ends at the first upload: /app?upload=1 opens the upload dialog once, then cleans the URL.
   useEffect(() => {
@@ -51,19 +50,7 @@ export default function AppHome({ children }: { children: React.ReactNode }) {
   }, [pathname, router]);
 
   const handleDockSelectTab = (tab: string) => {
-    if (tab === "settings") {
-      router.push("/app/settings");
-    } else if (tab === "library") {
-      setActiveView("library");
-      if (pathname !== "/app") {
-        router.push("/app");
-      }
-    } else if (tab === "dashboard") {
-      setActiveView("dashboard");
-      if (pathname !== "/app") {
-        router.push("/app");
-      }
-    }
+    router.push(tab === "settings" ? "/app/settings" : tab === "library" ? "/app/library" : "/app");
   };
 
   if (isOnboarding) {
@@ -78,8 +65,6 @@ export default function AppHome({ children }: { children: React.ReactNode }) {
     <AppShellProvider
       onUpload={() => setUploadOpen(true)}
       onMobileNav={() => setMobileNavOpen(true)}
-      activeView={activeView}
-      onSelectView={setActiveView}
     >
       <div className="flex h-screen bg-background text-foreground antialiased font-sans">
         <TactileLeftDock 
@@ -88,6 +73,7 @@ export default function AppHome({ children }: { children: React.ReactNode }) {
           onToggleExpand={() => setSidebarExpanded((prev) => !prev)}
           activeTab={currentDockTab}
           onSelectTab={handleDockSelectTab}
+          hideOnPhone={isDocWorkspace}
         />
 
         {/* Main Content Area */}

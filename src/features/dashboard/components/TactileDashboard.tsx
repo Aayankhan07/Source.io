@@ -2,9 +2,10 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { useAppShell } from "@/features/documents/context/AppShellContext";
-import { ArrowLeft, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useDocumentsList } from "../hooks/useDocumentsList";
@@ -15,9 +16,11 @@ import { TactileSourceCards } from "./TactileSourceCards";
 import { ActivityPanel } from "./ActivityPanel";
 import { TactileDueReviews } from "./TactileDueReviews";
 
-export function TactileDashboard() {
+/** The dashboard overview, or every source when `view` is "library" (/app/library). */
+export function TactileDashboard({ view = "dashboard" }: { view?: "dashboard" | "library" }) {
+  const router = useRouter();
   const { user } = useAuth();
-  const { openUpload, activeView, setActiveView, openSearch } = useAppShell();
+  const { openUpload, openSearch } = useAppShell();
 
   const { data: documents = [], isLoading } = useDocumentsList();
 
@@ -30,7 +33,7 @@ export function TactileDashboard() {
     [documents]
   );
 
-  const inLibrary = activeView === "library";
+  const inLibrary = view === "library";
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
@@ -38,12 +41,6 @@ export function TactileDashboard() {
 
       <div className="mb-6 flex items-end justify-between gap-4">
         <h1 className="text-3xl sm:text-4xl">{inLibrary ? "Library" : "Dashboard"}</h1>
-        {inLibrary && (
-          <Button hierarchy="tertiary-gray" onClick={() => setActiveView("dashboard")}>
-            <ArrowLeft aria-hidden="true" />
-            Dashboard
-          </Button>
-        )}
       </div>
 
       {inLibrary ? (
@@ -117,7 +114,7 @@ export function TactileDashboard() {
             documents={documents}
             isLoading={isLoading}
             onNewSource={openUpload}
-            onExpandView={() => setActiveView("library")}
+            onExpandView={() => router.push("/app/library")}
           />
 
           {user && documents.length > 0 && <ActivityPanel />}

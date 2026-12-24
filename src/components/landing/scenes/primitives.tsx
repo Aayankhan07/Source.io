@@ -116,13 +116,23 @@ export function HighlightStroke({
   );
 }
 
-/** The sample document, drawn as a printed page. */
-export function SourcePage({ children, className }: { children: ReactNode; className?: string }) {
+/** A sample document, drawn as a printed page. */
+export function SourcePage({
+  children,
+  className,
+  file = "quantum_intro.pdf",
+  page = "22",
+}: {
+  children: ReactNode;
+  className?: string;
+  file?: string;
+  page?: string | null;
+}) {
   return (
-    <div className={cn("rounded-lg border border-border bg-card p-6 sm:p-10 font-serif", className)}>
+    <div className={cn("rounded-lg border border-border bg-card text-foreground p-6 sm:p-10 font-serif", className)}>
       <div className="flex justify-between font-sans text-xs text-muted-foreground mb-3 lg:mb-6">
-        <span>quantum_intro.pdf</span>
-        <span>22</span>
+        <span>{file}</span>
+        {page && <span>{page}</span>}
       </div>
       {children}
     </div>

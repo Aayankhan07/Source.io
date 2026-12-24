@@ -16,7 +16,7 @@ const ROLES = [
 /** Role examples move sideways while you scroll. On phones they are a plain vertical list. */
 export function RolesScene() {
   return (
-    <PinnedScene id="personas" label="Made for how you study" length={3} phoneLength={0} className="scene-wide flex flex-col justify-center">
+    <PinnedScene id="personas" label="Made for how you study" length={2} phoneLength={0} className="scene-wide flex flex-col justify-center">
       {(p) => <RolesStage p={p} />}
     </PinnedScene>
   );
@@ -38,8 +38,8 @@ function RolesStage({ p }: { p: MotionValue<number> }) {
 
   return (
     <>
-      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 mb-8 md:mb-14">
-        <h2 className="text-3xl sm:text-5xl">Made for how you study</h2>
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 mb-8 md:mb-14">
+        <h2 className="text-4xl sm:text-6xl lg:text-7xl">Made for how you study</h2>
         <p className="mt-4 text-lg text-muted-foreground max-w-2xl">
           Tell it who you are and it sets the depth and format. Change any of it later.
         </p>
@@ -48,7 +48,7 @@ function RolesStage({ p }: { p: MotionValue<number> }) {
         ref={track}
         data-m
         style={{ x }}
-        className="scene-track flex flex-col md:flex-row md:w-max gap-4 md:gap-6 px-4 sm:px-6 md:px-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]"
+        className="scene-track flex flex-col md:flex-row md:w-max gap-4 md:gap-6 px-4 sm:px-6 md:px-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]"
       >
         {ROLES.map((r) => (
           <li key={r.who} className="md:w-[25rem] rounded-2xl border border-border bg-card p-6 md:p-8 flex flex-col">

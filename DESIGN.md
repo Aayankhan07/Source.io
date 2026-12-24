@@ -80,6 +80,6 @@ Icon-only buttons need an `aria-label`. Do not restyle a button with `className`
 
 - Say what a thing does: "Quiz", "Print or copy this quiz", "Your library is full".
 - Errors say what happened and what to do next.
-- Chat answers list the passages they used, so that can be claimed. References inside notes are written by the AI, so never call them exact or verified.
+- Chat answers list the passages they used, so that can be claimed. References inside notes are written by the AI, so never call them exact or verified. `src/lib/citations.ts` compares each one with the cited page: a match becomes a yellow chip that opens the passage, and anything else is plain muted text (`.citation-plain`). Yellow always means "you can open this".
 - Plan limits come from `src/lib/plans.ts`. No invented numbers, customers or quotes.
 - Samples are labelled as samples.

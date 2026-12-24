@@ -118,7 +118,7 @@ export function useStudyActions({
     queryClient.invalidateQueries({ queryKey: accountKeys.documentCount(user?.id) });
     queryClient.removeQueries({ queryKey: queryKeys.document(docId) });
     queryClient.removeQueries({ queryKey: queryKeys.assets(docId) });
-    router.push("/app");
+    router.push("/app/library");
   }, [docId, queryClient, router, toast, user?.id]);
 
   return { derivLoading, podcastLoading, runDerivatives, runPodcast, deleteDocument };

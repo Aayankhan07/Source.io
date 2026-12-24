@@ -77,7 +77,7 @@ export default function DocumentWorkspace() {
     [pathname, searchParams],
   );
 
-  const goToLibrary = () => router.push("/app");
+  const goToLibrary = () => router.push("/app/library");
 
   if (docQuery.isLoading) return <WorkspaceLoading />;
   if (docQuery.isError) {

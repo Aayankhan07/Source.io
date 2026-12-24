@@ -33,6 +33,7 @@ export function NotesTab(props: NotesTabProps) {
   const [outlineRetracted, setOutlineRetracted] = useState(false);
   const [askPanelWanted, setAskPanelOpen] = useState(true);
   const askPanelOpen = askEnabled && askPanelWanted;
+  const stageRef = useRef<HTMLDivElement>(null);
   const [askSheetOpen, setAskSheetOpen] = useState(false);
   const [askHidden, setAskHidden] = useState(false);
   const lastScroll = useRef(0);
@@ -72,7 +73,7 @@ export function NotesTab(props: NotesTabProps) {
           lastScroll.current = y;
         }}
       >
-        <div className="p-4 sm:p-6 pb-40 max-w-3xl mx-auto space-y-4">
+        <div className="px-3 pt-1 sm:p-6 pb-24 max-w-3xl mx-auto space-y-3 sm:space-y-4">
           <NotesDocument {...props} showSummaryBanner onJumpToHeading={jumpToHeading} compact />
         </div>
         {askEnabled && (
@@ -81,7 +82,7 @@ export function NotesTab(props: NotesTabProps) {
               type="button"
               onClick={() => setAskSheetOpen(true)}
               className={cn(
-                "fixed right-4 bottom-24 md:bottom-6 z-40 h-12 px-5 rounded-full bg-primary text-primary-foreground text-sm font-semibold shadow-float inline-flex items-center gap-2 focus-ring no-print",
+                "fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] md:bottom-6 z-40 h-12 px-5 rounded-full bg-primary text-primary-foreground text-sm font-semibold shadow-float inline-flex items-center gap-2 focus-ring no-print",
                 "transition-[transform,opacity] duration-200 focus-visible:translate-y-0 focus-visible:opacity-100",
                 askHidden && "translate-y-6 opacity-0 pointer-events-none",
               )}
@@ -129,6 +130,7 @@ export function NotesTab(props: NotesTabProps) {
                   isRetracted={outlineRetracted}
                   onToggleRetract={() => setOutlineRetracted((v) => !v)}
                   onClose={() => setOutlineOpen(false)}
+                  scrollContainerRef={stageRef}
                 />
               </div>
             </ResizablePanel>
@@ -137,7 +139,7 @@ export function NotesTab(props: NotesTabProps) {
         )}
 
         <ResizablePanel id="workspace-notes-stage" order={2} defaultSize={stageSize}>
-          <div className="h-full overflow-y-auto relative bg-background p-2.5 px-2">
+          <div ref={stageRef} className="h-full overflow-y-auto relative bg-background p-2.5 px-2">
             <NotesDocument
               {...props}
               showSummaryBanner={!outlineOpen || outlineRetracted}

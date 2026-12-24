@@ -121,7 +121,7 @@ export function DemoWorkspace({ slug }: { slug: string }) {
       <div id={`demo-panel-${tab}`} role="tabpanel" aria-labelledby={`demo-tab-${tab}`}>
         {tab === "notes" && (
           <article className="rounded-2xl border border-border bg-card p-5 sm:p-8">
-            <MarkdownView>{data.note.markdown}</MarkdownView>
+            <MarkdownView sourceText={data.document.raw_text}>{data.note.markdown}</MarkdownView>
             <TryItCta>Get cited notes like these from your own PDF, lecture or pasted text.</TryItCta>
           </article>
         )}

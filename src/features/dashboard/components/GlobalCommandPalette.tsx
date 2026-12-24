@@ -14,7 +14,7 @@ import { ROLE_METADATA, UserRole } from "@/types/customization";
 
 export function GlobalCommandPalette() {
   const router = useRouter();
-  const { searchOpen, setSearchOpen, openUpload, setActiveView } = useAppShell();
+  const { searchOpen, setSearchOpen, openUpload } = useAppShell();
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -86,7 +86,6 @@ export function GlobalCommandPalette() {
       icon: LayoutDashboard,
       run: () => {
         setSearchOpen(false);
-        setActiveView("dashboard");
         router.push("/app");
       },
     },
@@ -97,8 +96,7 @@ export function GlobalCommandPalette() {
       icon: BookOpen,
       run: () => {
         setSearchOpen(false);
-        setActiveView("library");
-        router.push("/app");
+        router.push("/app/library");
       },
     },
     {
@@ -121,7 +119,7 @@ export function GlobalCommandPalette() {
         router.push("/app/settings?tab=models");
       },
     },
-  ], [openUpload, router, setActiveView, setSearchOpen]);
+  ], [openUpload, router, setSearchOpen]);
 
   // Filtered documents
   const filteredDocs = useMemo(() => {

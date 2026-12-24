@@ -81,6 +81,12 @@ export function checkQuizAnswerMatch(
   return false;
 }
 
+/** On small screens the explanation opens below the fold, so bring it into view. */
+function showFeedback(el: HTMLElement | null) {
+  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  el?.scrollIntoView?.({ block: "nearest", behavior: still ? "auto" : "smooth" });
+}
+
 export function QuizPlayer({
   documentId: _documentId,
   quiz,
@@ -625,7 +631,7 @@ export function QuizPlayer({
                             <BookOpen className="size-3.5" />
                             Why
                           </span>
-                          <MarkdownView className="text-sm leading-relaxed text-foreground/90 font-sans">
+                          <MarkdownView fontSize="compact" fontFamily="sans">
                             {q.explanation}
                           </MarkdownView>
                         </div>
@@ -742,7 +748,7 @@ export function QuizPlayer({
             )}
           </span>
           <div className="text-xl sm:text-2xl font-semibold font-display text-foreground leading-snug">
-            <MarkdownView className="text-inherit">{currentQ.question}</MarkdownView>
+            <MarkdownView fontSize="inherit">{currentQ.question}</MarkdownView>
           </div>
         </div>
 
@@ -898,7 +904,8 @@ export function QuizPlayer({
         {/* Immediate Diagnostic Explanation (Revealed once answered) */}
         {isCurrentAnswered && (
           <div
-            className="rounded-2xl p-4 sm:p-5 border border-border-strong bg-muted/50 text-foreground transition-all animate-fade-in space-y-2.5"
+            ref={showFeedback}
+            className="scroll-mb-6 rounded-2xl p-4 sm:p-5 border border-border-strong bg-muted/50 text-foreground transition-all animate-fade-in space-y-2.5"
           >
             <div className="flex items-center gap-2">
               {isCorrect ? (
@@ -922,7 +929,7 @@ export function QuizPlayer({
 
             {currentQ.explanation ? (
               <div className="text-sm leading-relaxed opacity-90 font-sans pt-1">
-                <MarkdownView>{currentQ.explanation}</MarkdownView>
+                <MarkdownView fontSize="inherit">{currentQ.explanation}</MarkdownView>
               </div>
             ) : (
               <p className="text-sm opacity-80 italic">

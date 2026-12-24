@@ -45,21 +45,27 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
   const title = row?.title || "Audio recap";
   const generating = loading || row?.status === "generating";
 
-  if (!script) {
+  // No script, or one that isn't the two-host format we can play.
+  if (!script || !segments) {
+    const unreadable = !!script && !generating;
     return (
       <div className="bg-card p-8 rounded-2xl border border-border text-center space-y-4">
         <div className="size-12 rounded-2xl bg-muted border border-border flex items-center justify-center mx-auto mb-2">
           <Headphones className="size-6 text-muted-foreground" aria-hidden="true" />
         </div>
-        <h3 className="font-semibold text-foreground font-display text-base">No podcast yet</h3>
+        <h3 className="font-semibold text-foreground font-display text-xl">
+          {unreadable ? "This script can't be played" : "No podcast yet"}
+        </h3>
         <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-          {row?.status === "failed"
-            ? "The last attempt didn't finish. Nothing was charged for a failed script."
-            : "Two hosts talk through this source. Uses one AI action."}
+          {unreadable
+            ? "It wasn't saved in a form we can read out. Writing a new one uses one AI action."
+            : row?.status === "failed"
+              ? "The last attempt didn't finish. Nothing was charged for a failed script."
+              : "Two hosts talk through this source. Uses one AI action."}
         </p>
-        <Button onClick={onGenerate} disabled={generating} className="rounded-full text-sm h-9 px-4">
-          {generating ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" aria-hidden="true" /> : <Sparkles className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />}
-          {generating ? "Writing script…" : "Generate podcast script"}
+        <Button hierarchy="primary" size="lg" onClick={onGenerate} disabled={generating}>
+          {generating ? <Loader2 className="animate-spin" aria-hidden="true" /> : unreadable ? <RefreshCw aria-hidden="true" /> : <Sparkles aria-hidden="true" />}
+          {generating ? "Writing script…" : unreadable ? "Write a new script" : "Generate podcast script"}
         </Button>
       </div>
     );
@@ -117,7 +123,7 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
               <Button
                 hierarchy="primary"
                 onClick={() => { device.stop(); void audio.createAudio(script, settings?.podcastVoiceDuo ?? "chen-marcus"); }}
-                disabled={!segments || noRendersLeft || audio.urlLoading}
+                disabled={noRendersLeft || audio.urlLoading}
                 className="h-9 px-4"
               >
                 <AudioLines className="size-3.5" aria-hidden="true" />
@@ -127,7 +133,6 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
             {device.supported && (
               <Button
                 onClick={() => (device.speaking ? device.stop() : device.playFrom(0))}
-                disabled={!segments}
                 variant="outline"
                 className="h-9 px-4"
               >
@@ -151,11 +156,10 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h4 className="font-semibold text-sm text-foreground">Script</h4>
-          {device.supported && segments && (
+          {device.supported && (
             <span className="text-sm text-muted-foreground">Select a line to hear it with device voices</span>
           )}
         </div>
-        {segments ? (
           <ol className="space-y-2.5 max-h-[500px] overflow-y-auto pr-1">
             {segments.map((seg, i) => {
               const active = device.current === i;
@@ -184,11 +188,6 @@ export function PodcastPlayer({ podcast, onGenerate, loading }: PodcastPlayerPro
               );
             })}
           </ol>
-        ) : (
-          <pre className="whitespace-pre-wrap text-left p-3 bg-muted/40 border border-border rounded-lg text-xs text-foreground/80 max-h-[500px] overflow-y-auto">
-            {script}
-          </pre>
-        )}
       </div>
     </div>
   );

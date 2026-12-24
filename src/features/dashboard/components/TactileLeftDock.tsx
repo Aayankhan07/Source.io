@@ -23,6 +23,8 @@ interface TactileLeftDockProps {
   onSelectTab?: (tab: string) => void;
   isExpanded?: boolean;
   onToggleExpand?: () => void;
+  /** Leaves the whole phone screen to the document. Its header has a menu with the same links. */
+  hideOnPhone?: boolean;
 }
 
 export function TactileLeftDock({ 
@@ -30,7 +32,8 @@ export function TactileLeftDock({
   activeTab = "dashboard", 
   onSelectTab,
   isExpanded: controlledExpanded,
-  onToggleExpand: controlledToggleExpand
+  onToggleExpand: controlledToggleExpand,
+  hideOnPhone = false,
 }: TactileLeftDockProps) {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
@@ -42,7 +45,7 @@ export function TactileLeftDock({
 
   const navItems = [
     { id: "dashboard", label: "Dashboard", icon: Home, href: "/app" },
-    { id: "library", label: "Library", icon: Folder, href: "#library" },
+    { id: "library", label: "Library", icon: Folder, href: "/app/library" },
     { id: "settings", label: "Settings", icon: Settings, href: "/app/settings" },
   ];
 
@@ -52,11 +55,7 @@ export function TactileLeftDock({
       onSelectTab(item.id);
       return;
     }
-    if (item.id === "settings") {
-      router.push("/app/settings");
-      return;
-    }
-    router.push("/app");
+    router.push(item.href);
   };
 
   return (
@@ -172,7 +171,7 @@ export function TactileLeftDock({
       </aside>
 
       {/* Mobile Floating Bottom Navigation Bar */}
-      <nav aria-label="Main" className="md:hidden fixed bottom-4 left-4 right-4 z-50 bg-card rounded-2xl border border-border p-2 px-3 flex items-center justify-between shadow-float">
+      {!hideOnPhone && <nav aria-label="Main" className="md:hidden fixed bottom-4 left-4 right-4 z-50 bg-card rounded-2xl border border-border p-2 px-3 flex items-center justify-between shadow-float">
         {navItems.slice(0, 5).map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -194,7 +193,7 @@ export function TactileLeftDock({
             </button>
           );
         })}
-      </nav>
+      </nav>}
     </>
   );
 }

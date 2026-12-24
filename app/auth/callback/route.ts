@@ -3,7 +3,7 @@ import { createSupabaseServerClient } from "@/integrations/supabase/server";
 import { safeNextPath } from "@/features/auth/lib/safeNextPath";
 
 /**
- * PKCE callback for OAuth sign-in and email confirmation links. Exchanges the
+ * PKCE callback for OAuth sign-in and email confirmation and password reset links. Exchanges the
  * ?code for a session (written to cookies), then redirects to ?next.
  * Must be listed in Supabase Auth > URL Configuration > Redirect URLs.
  */
@@ -23,6 +23,12 @@ export async function GET(request: NextRequest) {
   }
 
   const failure = new URL("/auth", origin);
+  if (next === "/auth/reset") {
+    // Expired, already used, or opened in a browser that didn't ask for it.
+    failure.searchParams.set("mode", "forgot");
+    failure.searchParams.set("error", "reset");
+    return NextResponse.redirect(failure);
+  }
   failure.searchParams.set("error", "callback");
   if (next !== "/app") failure.searchParams.set("next", next);
   return NextResponse.redirect(failure);

@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Mail, ArrowLeft } from "lucide-react";
-import { BrandMark } from "@/components/common/BrandMark";
+import { AuthShell } from "@/features/auth/components/AuthShell";
+import { ForgotPassword } from "@/features/auth/components/ForgotPassword";
 import { track } from "@/lib/analytics/track";
 import { safeNextPath } from "@/features/auth/lib/safeNextPath";
 
@@ -22,12 +23,15 @@ export default function Auth() {
   // proxy.ts sends signed-out visitors here with ?next=<path>; ?redirect= is the legacy name.
   const redirectTarget = safeNextPath(searchParams.get("next") ?? searchParams.get("redirect"));
   const callbackFailed = searchParams.get("error") === "callback";
+  const resetFailed = searchParams.get("error") === "reset";
   // OAuth and email-confirmation links land on the PKCE callback, which sets the session cookie.
   const callbackUrl = () =>
     `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectTarget)}`;
 
   const { toast } = useToast();
-  const [mode, setMode] = useState<"signin" | "signup">(queryMode === "signup" ? "signup" : "signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "forgot">(
+    queryMode === "signup" || queryMode === "forgot" ? queryMode : "signin",
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -35,7 +39,7 @@ export default function Auth() {
   const [signupSuccess, setSignupSuccess] = useState(false);
 
   useEffect(() => {
-    if (queryMode === "signup" || queryMode === "signin") {
+    if (queryMode === "signup" || queryMode === "signin" || queryMode === "forgot") {
       setMode(queryMode);
     }
   }, [queryMode]);
@@ -87,36 +91,23 @@ export default function Auth() {
 
 
   return (
-    <main data-theme="light" className="light min-h-screen flex bg-background text-foreground relative font-sans antialiased">
-      <aside className="hidden lg:flex lg:w-1/2 bg-background border-r border-border p-12 flex-col justify-between">
-        <Link href="/" className="flex items-center gap-2.5 self-start">
-          <BrandMark />
-          <span className="font-semibold text-lg font-display">Source.io</span>
-        </Link>
-        <div className="max-w-lg my-auto">
-          <p className="font-display text-4xl xl:text-5xl font-semibold !leading-[1.22] tracking-tight">
-            Study from your own material, and <span className="mark">see where it came from</span>.
+    <AuthShell
+      footer={
+        <>
+          <p className="text-center text-sm text-muted-foreground mt-6">
+            <Link href="/demo" className="underline underline-offset-4 hover:text-foreground">Try a sample document first</Link>
           </p>
-          <p className="mt-6 text-lg text-muted-foreground leading-relaxed max-w-md">
-            Add a PDF, recording or YouTube link. Get notes, flashcards, a quiz and a podcast. Ask questions and open the
-            passage behind each answer.
+          <p className="text-center text-sm text-muted-foreground mt-3">
+            <Link href="/" className="hover:text-foreground transition-colors inline-flex items-center gap-1.5 font-medium">
+              <ArrowLeft className="h-3 w-3" /> Back to home
+            </Link>
           </p>
-        </div>
-        <p className="text-sm text-muted-foreground">Free to start. No card needed.</p>
-      </aside>
-
-      {/* Right split pane: Login / SignUp Form */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center px-4 sm:px-12 py-16">
-        {/* Brand header for mobile */}
-        <div className="lg:hidden flex items-center gap-2 justify-center mb-8">
-          <BrandMark />
-          <span className="text-lg font-semibold font-display">Source.io</span>
-        </div>
-
-        <div className="w-full max-w-sm">
-          {/* Card Form */}
-          <div className="bg-card border border-border p-7 sm:p-8 rounded-2xl">
-            {signupSuccess ? (
+        </>
+      }
+    >
+            {mode === "forgot" ? (
+              <ForgotPassword initialEmail={email} linkFailed={resetFailed} onBack={() => setMode("signin")} />
+            ) : signupSuccess ? (
               <div className="text-center py-4 space-y-6 animate-in fade-in zoom-in duration-300">
                 <div className="h-16 w-16 mx-auto rounded-full bg-muted border border-border flex items-center justify-center text-foreground">
                   <Mail className="h-8 w-8" />
@@ -183,7 +174,18 @@ export default function Auth() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="password" className="text-sm text-foreground font-medium">Password</Label>
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="password" className="text-sm text-foreground font-medium">Password</Label>
+                      {mode === "signin" && (
+                        <button
+                          type="button"
+                          onClick={() => setMode("forgot")}
+                          className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground rounded focus-ring"
+                        >
+                          Forgot password?
+                        </button>
+                      )}
+                    </div>
                     <Input 
                       id="password" 
                       type="password" 
@@ -275,18 +277,6 @@ export default function Auth() {
                 </div>
               </>
             )}
-          </div>
-
-          <p className="text-center text-sm text-muted-foreground mt-6">
-            <Link href="/demo" className="underline underline-offset-4 hover:text-foreground">Try a sample document first</Link>
-          </p>
-          <p className="text-center text-sm text-muted-foreground mt-3">
-            <Link href="/" className="hover:text-foreground transition-colors inline-flex items-center gap-1.5 font-medium">
-              <ArrowLeft className="h-3 w-3" /> Back to home
-            </Link>
-          </p>
-        </div>
-      </div>
-    </main>
+    </AuthShell>
   );
 }

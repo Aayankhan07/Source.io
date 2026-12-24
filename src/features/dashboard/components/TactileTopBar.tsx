@@ -44,8 +44,10 @@ export function TactileTopBar({ onOpenSearch }: TactileTopBarProps) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const userInitial = user?.email ? user.email.charAt(0).toUpperCase() : "?";
-  const userDisplayName = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Account";
+  // Google sends full_name; our own sign-up form saves display_name.
+  const userDisplayName: string =
+    user?.user_metadata?.full_name || user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Account";
+  const userInitial = (Array.from(userDisplayName.trim())[0] ?? "?").toUpperCase();
   const userEmail = user?.email || "";
 
   // Real notifications: documents that finished processing or failed in the last 7 days.

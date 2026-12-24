@@ -3,7 +3,7 @@
 > Source.io turns one source (a PDF, Word file, recording, YouTube video or pasted text) into study notes, flashcards, a quiz, a two-host podcast and a chat. Chat answers list the source passages they used.
 
 ## Key facts
-- **Checking answers**: each chat answer lists the passages of your document it was drawn from, so you can open and read the original. Page and paragraph references inside generated notes are written by the AI and should be checked before you rely on them.
+- **Checking answers**: each chat answer lists the passages of your document it was drawn from, so you can open and read the original. Page references inside generated notes are written by the AI. When that page of the PDF covers the same point, the reference is highlighted and opens the passage; plain references should be checked before you rely on them.
 - **Five study modes from one source**: notes, flashcards, quiz, podcast and chat.
 - **Privacy**: Source.io does not sell documents or train its own models on them. Text is processed by the AI providers named in the Privacy Policy.
 - **Pricing**: Free (25 AI actions per day), Scholar Pass ($9 a month), or your own API key.

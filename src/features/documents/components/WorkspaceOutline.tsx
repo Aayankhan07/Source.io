@@ -111,6 +111,8 @@ interface WorkspaceOutlineProps {
   onClose?: () => void;
   /** Max chips to show before overflow (default: all level 1-2 headings) */
   maxChips?: number;
+  /** The element the notes scroll in. Reading progress is how far down it the reader is. */
+  scrollContainerRef?: React.RefObject<HTMLElement | null>;
 }
 
 export default function WorkspaceOutline({
@@ -124,6 +126,7 @@ export default function WorkspaceOutline({
   onToggleRetract,
   onClose,
   maxChips = 8,
+  scrollContainerRef,
 }: WorkspaceOutlineProps) {
   const rawHeadings = useMemo(() => extractHeadings(markdown), [markdown]);
   const parsedHeadings = useMemo(
@@ -159,10 +162,25 @@ export default function WorkspaceOutline({
     return idx >= 0 ? idx : 0;
   }, [parsedHeadings, activeId]);
 
-  const readingProgress = useMemo(() => {
-    if (parsedHeadings.length <= 1) return 0;
-    return Math.round(((activeIndex + 1) / parsedHeadings.length) * 100);
-  }, [activeIndex, parsedHeadings.length]);
+  /** Null when everything fits on screen, so there is nothing to measure. */
+  const [readingProgress, setReadingProgress] = useState<number | null>(null);
+  useEffect(() => {
+    const el = scrollContainerRef?.current;
+    if (!el) return;
+    const measure = () => {
+      const room = el.scrollHeight - el.clientHeight;
+      setReadingProgress(room > 8 ? Math.min(100, Math.round((el.scrollTop / room) * 100)) : null);
+    };
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(el);
+    if (el.firstElementChild) observer?.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      observer?.disconnect();
+    };
+  }, [scrollContainerRef, markdown]);
 
   // Scroll spy: observe headings in main content
   useEffect(() => {
@@ -426,12 +444,11 @@ export default function WorkspaceOutline({
 
           {/* Bottom Progress Marker */}
           <div className="pt-2 border-t border-border w-full flex flex-col items-center">
-            <span
-              className="text-xs text-muted-foreground tracking-tighter"
-              title={`${readingProgress}% read`}
-            >
-              {readingProgress}%
-            </span>
+            {readingProgress !== null && (
+              <span className="text-xs text-muted-foreground tracking-tighter" title={`${readingProgress}% read`}>
+                {readingProgress}%
+              </span>
+            )}
           </div>
         </aside>
       </TooltipProvider>
@@ -568,7 +585,7 @@ export default function WorkspaceOutline({
         <div className="w-full h-[2px] bg-muted/40 relative overflow-hidden">
           <div
             className="h-full bg-primary/70 transition-all duration-300 ease-out"
-            style={{ width: `${readingProgress}%` }}
+            style={{ width: `${readingProgress ?? 0}%` }}
           />
         </div>
       </div>
@@ -705,7 +722,7 @@ export default function WorkspaceOutline({
             <span>Ready</span>
           )}
         </span>
-        <span className="shrink-0 font-medium text-foreground/80">{readingProgress}% read</span>
+        {readingProgress !== null && <span className="shrink-0 font-medium text-foreground/80">{readingProgress}% read</span>}
       </div>
     </aside>
   );

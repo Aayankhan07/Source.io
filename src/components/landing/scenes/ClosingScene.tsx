@@ -15,7 +15,7 @@ export function ClosingScene() {
 
   return (
     <section ref={ref} aria-label="Get started" className="py-20 sm:py-32 px-4 sm:px-6">
-      <div className="relative max-w-4xl mx-auto [perspective:1600px]">
+      <div className="relative max-w-6xl mx-auto [perspective:1600px]">
         <motion.div
           aria-hidden="true"
           style={{ opacity: under }}
@@ -30,7 +30,7 @@ export function ClosingScene() {
           style={{ rotateX }}
           className="relative origin-top rounded-2xl bg-primary text-primary-foreground px-6 py-16 sm:px-16 sm:py-24 text-center will-change-transform"
         >
-          <h2 className="text-3xl sm:text-5xl">Bring one thing you need to learn</h2>
+          <h2 className="text-4xl sm:text-6xl lg:text-7xl">Bring one thing you need to learn</h2>
           <p className="mt-4 text-lg opacity-80">Free to start. No card needed.</p>
           <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
             <Link

@@ -149,15 +149,17 @@ function Tick({ i, p }: { i: number; p: MotionValue<number> }) {
 export function FiveWaysScene() {
   const stacked = useBelow(1024);
   return (
-    <PinnedScene id="modes" label="One page, five ways" length={6} phoneLength={5} className="flex items-center">
+    <PinnedScene id="modes" label="One page, five ways" length={4.2} phoneLength={3.8} className="flex items-center">
       {(p) => <FiveWaysStage p={p} stacked={stacked} />}
     </PinnedScene>
   );
 }
 
 function FiveWaysStage({ p, stacked }: { p: MotionValue<number>; stacked: boolean }) {
-  // Starts centred on wide screens, then makes room for what the passage turns into.
+  // On wide screens the page opens filling the view, then pulls back to make room for what the passage becomes.
   const pageX = useTransform(p, [0.09, 0.16], [stacked ? "0%" : "56%", "0%"]);
+  const zoom = useTransform(p, [0.08, 0.16], [stacked ? 1 : 1.75, 1]);
+  const heading = useTransform(p, [0.11, 0.17], [stacked ? 1 : 0, 1]);
   const labels = useTransform(p, [0.1, 0.16], [0, 1]);
   const lift = useTransform(p, [0.11, 0.15], [0, 1]);
   const ghostX = useTransform(p, [0.14, 0.21], ["0%", stacked ? "0%" : "95%"]);
@@ -166,15 +168,15 @@ function FiveWaysStage({ p, stacked }: { p: MotionValue<number>; stacked: boolea
   const dim = useTransform(lift, [0, 1], [1, 0.68]);
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2 mb-4 lg:mb-12">
-        <h2 className="text-2xl sm:text-5xl">One page, five ways to learn it</h2>
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
+      <motion.div data-m style={{ opacity: heading }} className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2 mb-4 lg:mb-12">
+        <h2 className="text-2xl sm:text-5xl lg:text-6xl">One page, five ways to learn it</h2>
         <Link href="/demo/quantum" className="hidden sm:block text-sm underline underline-offset-4 text-muted-foreground hover:text-foreground">
           Try this document
         </Link>
-      </div>
+      </motion.div>
       <div className="grid lg:grid-cols-2 gap-3 lg:gap-16 items-center">
-        <motion.div data-m style={{ x: pageX }} className="relative z-10">
+        <motion.div data-m style={{ x: pageX, scale: zoom }} className="relative z-10">
           <SourcePage className="!p-4 lg:!p-10">
             <div className="text-sm sm:text-base lg:text-xl leading-relaxed space-y-4">
               <motion.p data-m style={{ opacity: dim }} className="hidden lg:block">{SAMPLE.before}</motion.p>

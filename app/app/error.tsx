@@ -55,7 +55,7 @@ export default function WorkspaceError({
             asChild
             variant="outline"
           >
-            <Link href="/app">Back to library</Link>
+            <Link href="/app/library">Back to library</Link>
           </Button>
         </div>
       </div>

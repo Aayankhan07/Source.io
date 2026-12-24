@@ -515,7 +515,7 @@ export function FlashcardsDeck({
 
                 <div className="my-auto py-4 min-h-0 overflow-y-auto">
                   <div className="text-2xl sm:text-3xl font-medium font-display text-foreground leading-snug">
-                    <MarkdownView className="text-inherit">{currentCard.front}</MarkdownView>
+                    <MarkdownView fontSize="inherit">{currentCard.front}</MarkdownView>
                   </div>
                 </div>
 
@@ -545,7 +545,7 @@ export function FlashcardsDeck({
 
                 <div className="my-auto py-4 min-h-0 overflow-y-auto">
                   <div className="text-lg sm:text-xl font-serif text-foreground leading-relaxed">
-                    <MarkdownView className="text-inherit">{currentCard.back}</MarkdownView>
+                    <MarkdownView fontSize="inherit">{currentCard.back}</MarkdownView>
                   </div>
                 </div>
 

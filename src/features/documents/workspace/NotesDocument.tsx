@@ -9,6 +9,7 @@ import type { OutlineHeading } from "@/features/documents/components/WorkspaceOu
 import type { DocumentRow, NoteRow } from "@/features/documents/types";
 import { useSettings } from "@/features/settings/context/SettingsContext";
 import type { NotesProgress } from "@/lib/services/pipeline";
+import { stripCiteTags } from "@/lib/citations";
 import { calculateReadTime, cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -71,7 +72,7 @@ export function NotesDocument({
   const handleCopy = async () => {
     if (!markdown) return;
     try {
-      await navigator.clipboard.writeText(markdown);
+      await navigator.clipboard.writeText(stripCiteTags(markdown));
       setCopied(true);
       toast({ title: "Copied to clipboard", description: "Your notes are on the clipboard as Markdown." });
       copiedTimer.current = window.setTimeout(() => setCopied(false), 2000);
@@ -107,7 +108,7 @@ export function NotesDocument({
           </div>
 
           {/* Metadata + actions (screen only) */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 border-b border-border no-print">
+          <div className={cn("flex items-center justify-between gap-3 border-b border-border no-print", compact ? "pb-3 mb-5" : "pb-6 mb-8")}>
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="text-xs px-2.5 py-1 rounded-full bg-muted text-foreground font-medium shrink-0">
                 {doc.source_type}
@@ -115,14 +116,14 @@ export function NotesDocument({
               <span className="text-xs text-muted-foreground shrink-0">{readTimeMinutes} min read</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Button hierarchy="tertiary-gray" onClick={handleCopy}>
+            <div className="flex items-center gap-1.5">
+              <Button hierarchy="tertiary-gray" size={compact ? "icon" : undefined} onClick={handleCopy}>
                 {copied ? <Check className="text-success" aria-hidden="true" /> : <Copy aria-hidden="true" />}
-                <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+                <span aria-live="polite" className={cn(compact && "sr-only")}>{copied ? "Copied" : "Copy"}</span>
               </Button>
-              <Button hierarchy="tertiary-gray" onClick={() => window.print()}>
+              <Button hierarchy="tertiary-gray" size={compact ? "icon" : undefined} onClick={() => window.print()}>
                 <Printer aria-hidden="true" />
-                Export PDF
+                <span className={cn(compact && "sr-only")}>Export PDF</span>
               </Button>
               <Popover>
                 <PopoverTrigger asChild>
@@ -145,7 +146,7 @@ export function NotesDocument({
             </div>
           </div>
 
-          <MarkdownView>{markdown}</MarkdownView>
+          <MarkdownView sourceText={doc.raw_text}>{markdown}</MarkdownView>
 
           <div className="pt-6 mt-8 border-t border-border flex flex-wrap items-center justify-between gap-2 no-print">
             <AiFeedbackButtons documentId={doc.id} feature="notes" model={settings.preferredModel} />

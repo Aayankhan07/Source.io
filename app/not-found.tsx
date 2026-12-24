@@ -25,7 +25,7 @@ export default function NotFoundPage() {
 
         <div className="flex items-center justify-center gap-2 pt-1">
           <Button hierarchy="primary" asChild>
-            <Link href="/app">Open library</Link>
+            <Link href="/app/library">Open library</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/">Back to home</Link>

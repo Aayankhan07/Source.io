@@ -25,6 +25,8 @@ const PAGES: Array<{ name: string; path: string }> = [
   { name: "alternative detail", path: "/alternatives/quizlet" },
   { name: "changelog", path: "/changelog" },
   { name: "auth", path: "/auth" },
+  { name: "forgot password", path: "/auth?mode=forgot" },
+  { name: "new password, expired link", path: "/auth/reset" },
   { name: "404", path: "/this-page-does-not-exist" },
 ];
 
@@ -147,6 +149,25 @@ test.describe("home scroll scenes", () => {
 
 test.describe("home with motion on", () => {
   test.use({ reducedMotion: "no-preference" });
+  for (const height of [600, 700, 820]) {
+    test(`keeps scene headings clear of the header on a ${height}px tall laptop window`, async ({ browser, baseURL }) => {
+      // The screen stays laptop-sized: a short screen would switch to the static version.
+      const context = await browser.newContext({ baseURL, viewport: { width: 1280, height }, screen: { width: 1280, height: 900 }, reducedMotion: "no-preference" });
+      const page = await context.newPage();
+      await page.goto("/", { waitUntil: "load" });
+      const header = await page.locator("header").first().evaluate((el) => el.getBoundingClientRect().bottom);
+      for (const label of ["Any source", "One page, five ways", "Trace it back", "Made for how you study"]) {
+        const box = await page.locator(`section[aria-label="${label}"]`).evaluate(async (el) => {
+          window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + (el.clientHeight - window.innerHeight) / 2, behavior: "instant" });
+          await new Promise((r) => setTimeout(r, 900));
+          return el.querySelector("h2")!.getBoundingClientRect().top;
+        });
+        expect(box, `${label} heading`).toBeGreaterThanOrEqual(header - 1);
+      }
+      await context.close();
+    });
+  }
+
   test("has no serious violations at the top of the page", async ({ page }) => {
     await page.goto("/", { waitUntil: "load" });
     await page.waitForTimeout(1500);

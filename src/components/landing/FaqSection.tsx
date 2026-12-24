@@ -8,7 +8,7 @@ const FAQS = [
   },
   {
     q: "How do the references work?",
-    a: "When you ask a question in chat, Source.io finds the closest passages in your document and lists them under the answer, so you can read the original. Page and paragraph references inside generated notes are written by the AI, so check any you plan to rely on.",
+    a: "When you ask a question in chat, Source.io finds the closest passages in your document and lists them under the answer, so you can read the original. Page references inside notes are written by the AI. When that page of your PDF covers the same point, the reference is highlighted and opens the passage. Check the plain ones yourself.",
   },
   {
     q: "Can I change how my notes are written?",
