@@ -1,8 +1,8 @@
 import OnboardingWizard from "@/features/onboarding/OnboardingWizard";
 
 export const metadata = {
-  title: "Set up Source.io",
-  description: "Choose your role and the study tools you want.",
+  title: "Welcome to Source.io — Calibrate Your Workstation",
+  description: "Personalize your workspace study tools, AI reasoning rigor, and note architectures.",
 };
 
 export default function OnboardingPage() {

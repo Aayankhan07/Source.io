@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { useProviderQuota } from "@/features/settings/context/ProviderQuotaContext";
@@ -109,9 +109,20 @@ export function useDailyQuotaMetrics() {
 
   // With their own key the provider's limits apply, which the browser can't see: show the key, not a %.
   const displayPercentage = hasByok ? 100 : percentAllowanceRemaining;
-  const pillText = hasByok ? `Your ${activeByokProvider} key` : `${remaining} of ${dailyLimit} actions left`;
+  const pillText = hasByok ? `Your ${activeByokProvider} key` : `${percentAllowanceRemaining}% limit left`;
 
-  const glowClasses = !hasByok && remaining <= 3 ? "border-border-strong" : "";
+  const glowClasses = useMemo(() => {
+    if (hasByok) {
+      return "!border-slate-400 text-slate-900 dark:text-slate-100 hover:!border-slate-500 shadow-xs";
+    }
+    if (remaining === 0) {
+      return "!border-slate-900/60 shadow-xs text-slate-900 dark:text-slate-100";
+    }
+    if (remaining <= 3) {
+      return "!border-slate-400 shadow-xs text-slate-900 dark:text-slate-100";
+    }
+    return "text-slate-800 dark:text-slate-100";
+  }, [hasByok, remaining]);
 
   return {
     usageStats,

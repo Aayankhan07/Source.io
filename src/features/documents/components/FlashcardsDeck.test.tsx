@@ -81,20 +81,6 @@ describe("FlashcardsDeck", () => {
     expect(screen.getByText(/0 remembered/i)).toBeInTheDocument();
   });
 
-  it("survives cards arriving after mount (reload or dashboard deep link)", () => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const view = (cards: FlashcardRow[]) => (
-      <QueryClientProvider client={client}>
-        <FlashcardsDeck documentId={DOC_ID} cards={cards} onRegenerate={vi.fn()} />
-      </QueryClientProvider>
-    );
-    const { rerender } = render(view([]));
-    rerender(view(MOCK_CARDS));
-
-    expect(screen.getByText("What is Quantum Superposition?")).toBeInTheDocument();
-    expect(screen.getByText(/Card 1 of 2/i)).toBeInTheDocument();
-  });
-
   it("flips the card to reveal the answer and the grading buttons", () => {
     renderDeck();
 

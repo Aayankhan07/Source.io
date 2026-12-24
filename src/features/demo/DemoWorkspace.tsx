@@ -29,7 +29,7 @@ const TAB_ICONS: Record<DemoTab, typeof FileText> = {
 
 function TryItCta({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="mt-8 rounded-2xl border border-border bg-card shadow-soft p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="mt-8 rounded-3xl border border-border bg-card p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
       <div className="space-y-1">
         <p className="font-semibold text-foreground">Try it with your own document</p>
         <p className="text-sm text-muted-foreground">
@@ -38,7 +38,7 @@ function TryItCta({ children }: { children?: React.ReactNode }) {
       </div>
       <Link
         href={SIGNUP_HREF}
-        className="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary text-primary-foreground px-5 h-10 text-sm font-semibold hover:bg-primary/90 transition-colors shrink-0"
+        className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary text-primary-foreground px-5 h-10 text-sm font-semibold shadow-sm hover:bg-primary/90 transition-colors shrink-0"
       >
         Try it with your own document
         <ArrowRight className="size-4" />
@@ -51,11 +51,11 @@ function CitationList({ citations }: { citations: { n: number; text: string }[] 
   if (citations.length === 0) return null;
   return (
     <section aria-label="Source passages" className="mt-6 space-y-2">
-      <h3 className="text-sm font-semibold text-muted-foreground">Source passages</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Source passages</h3>
       <ol className="space-y-2">
         {citations.map((c) => (
           <li key={c.n} className="flex gap-3 rounded-2xl border border-border bg-muted/30 p-3 text-sm text-foreground/90">
-            <span className="text-xs font-semibold text-muted-foreground shrink-0">[{c.n}]</span>
+            <span className="font-mono text-xs font-bold text-muted-foreground shrink-0">[{c.n}]</span>
             <span>{c.text}</span>
           </li>
         ))}
@@ -92,7 +92,7 @@ export function DemoWorkspace({ slug }: { slug: string }) {
       <div
         role="tablist"
         aria-label="Study modes"
-        className="inline-flex max-w-full items-center gap-1 p-1.5 rounded-full bg-card border border-border overflow-x-auto"
+        className="inline-flex max-w-full items-center gap-1 p-1.5 rounded-full bg-card border border-border shadow-sm overflow-x-auto"
       >
         {DEMO_TABS.map((t) => {
           const Icon = TAB_ICONS[t];
@@ -108,7 +108,7 @@ export function DemoWorkspace({ slug }: { slug: string }) {
               onClick={() => selectTab(t)}
               className={cn(
                 "h-9 px-4 rounded-full text-sm font-semibold flex items-center gap-2 shrink-0 transition-colors cursor-pointer",
-                active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted",
+                active ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:text-foreground hover:bg-muted",
               )}
             >
               <Icon className="size-4" aria-hidden="true" />
@@ -120,8 +120,8 @@ export function DemoWorkspace({ slug }: { slug: string }) {
 
       <div id={`demo-panel-${tab}`} role="tabpanel" aria-labelledby={`demo-tab-${tab}`}>
         {tab === "notes" && (
-          <article className="rounded-2xl border border-border bg-card shadow-soft p-5 sm:p-8">
-            <MarkdownView sourceText={data.document.raw_text}>{data.note.markdown}</MarkdownView>
+          <article className="rounded-3xl border border-border bg-card p-5 sm:p-8 shadow-sm">
+            <MarkdownView>{data.note.markdown}</MarkdownView>
             <TryItCta>Get cited notes like these from your own PDF, lecture or pasted text.</TryItCta>
           </article>
         )}
@@ -141,7 +141,7 @@ export function DemoWorkspace({ slug }: { slug: string }) {
         )}
 
         {tab === "audio" && (
-          <section className="rounded-2xl border border-border bg-card shadow-soft p-5 sm:p-8 space-y-5">
+          <section className="rounded-3xl border border-border bg-card p-5 sm:p-8 shadow-sm space-y-5">
             <div className="flex items-start gap-3 rounded-2xl bg-muted/40 border border-border p-4 text-sm text-muted-foreground">
               <Headphones className="size-4 mt-0.5 shrink-0 text-foreground" aria-hidden="true" />
               <p>
@@ -155,7 +155,7 @@ export function DemoWorkspace({ slug }: { slug: string }) {
                 <ol className="space-y-4">
                   {scriptLines.map((line, i) => (
                     <li key={i} className="space-y-1">
-                      <p className="text-sm font-semibold text-muted-foreground">
+                      <p className="text-xs font-semibold text-muted-foreground">
                         {line.speaker}
                         {line.timestamp && <span className="ml-2 font-mono font-normal">{line.timestamp}</span>}
                       </p>
@@ -174,7 +174,7 @@ export function DemoWorkspace({ slug }: { slug: string }) {
         )}
 
         {tab === "chat" && (
-          <section className="rounded-2xl border border-border bg-card shadow-soft p-5 sm:p-8">
+          <section className="rounded-3xl border border-border bg-card p-5 sm:p-8 shadow-sm">
             <p className="text-sm text-muted-foreground mb-5">
               A sample conversation. In your workspace, chat answers questions using only your document and cites the
               passages it used.
@@ -199,7 +199,8 @@ export function DemoWorkspace({ slug }: { slug: string }) {
               </ol>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Ask questions about your document. Each answer lists the passages it used.
+                Chat lets you ask questions about your document and get answers that cite the exact passages they come
+                from.
               </p>
             )}
             <CitationList citations={data.citations} />

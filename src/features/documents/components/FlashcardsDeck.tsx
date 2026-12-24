@@ -97,10 +97,7 @@ export function FlashcardsDeck({
     setLearningIds(new Set());
   }, [cards]);
 
-  // The deck state is filled by the effect above, one render after `cards` arrive. Until then
-  // (page reload, dashboard deep link) fall back to the first card instead of rendering nothing.
-  const activeDeck = deck.length > 0 ? deck : cards;
-  const currentCard = activeDeck[currentIndex] ?? activeDeck[0];
+  const currentCard = deck[currentIndex];
 
   const dueCount = useMemo(() => countDue(cards, reviews, new Date()), [cards, reviews]);
 
@@ -244,23 +241,23 @@ export function FlashcardsDeck({
   // Empty state
   if (!cards || cards.length === 0) {
     return (
-      <div className="bg-card shadow-soft p-10 sm:p-12 rounded-2xl border border-border text-center space-y-4 max-w-lg mx-auto mt-6">
-        <div className="size-14 rounded-2xl bg-muted border border-border flex items-center justify-center text-muted-foreground mx-auto">
+      <div className="bg-card p-10 sm:p-12 rounded-[32px] border border-border text-center space-y-4 shadow-tactile-card max-w-lg mx-auto mt-6">
+        <div className="size-14 rounded-2xl bg-muted border border-border flex items-center justify-center text-muted-foreground mx-auto shadow-tactile-pill">
           <Layers className="size-7 text-muted-foreground" aria-hidden="true" />
         </div>
         <div className="space-y-1.5">
-          <h3 className="font-semibold text-foreground font-display text-lg">No flashcards yet</h3>
-          <p className="text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
-            Make cards from the key ideas in this source. They come back when you’re due to review them.
+          <h3 className="font-bold text-foreground font-display text-lg">No flashcards yet</h3>
+          <p className="text-xs text-muted-foreground max-w-sm mx-auto leading-relaxed">
+            Generate an interactive spaced-repetition card deck grounded directly in your document definitions and formulas.
           </p>
         </div>
-        <Button hierarchy="primary"
+        <Button
           onClick={onRegenerate}
           disabled={loading}
-          className="h-10 px-6"
+          className="rounded-full text-xs h-10 px-6 font-semibold bg-primary text-primary-foreground hover:scale-105 active:scale-95 transition-all shadow-tactile-pill"
         >
-          {loading ? <Sparkles className="size-4 mr-2 animate-spin text-muted-foreground" /> : <Sparkles className="size-4 mr-2" />}
-          <span>Generate flashcards</span>
+          {loading ? <Sparkles className="size-4 mr-2 animate-spin text-sky-400" /> : <Sparkles className="size-4 mr-2" />}
+          <span>Generate Flashcard Deck</span>
         </Button>
       </div>
     );
@@ -269,31 +266,31 @@ export function FlashcardsDeck({
   // Completion Screen
   if (isCompleted) {
     return (
-      <div className="bg-card shadow-soft p-8 sm:p-12 rounded-2xl border border-border text-center space-y-6 max-w-xl mx-auto mt-6 animate-fade-in">
-        <div className="size-16 rounded-2xl bg-success/10 border border-success/30 text-success flex items-center justify-center mx-auto">
+      <div className="bg-card p-8 sm:p-12 rounded-[32px] border border-border text-center space-y-6 shadow-tactile-card max-w-xl mx-auto mt-6 animate-fade-in">
+        <div className="size-16 rounded-3xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto shadow-tactile-pill">
           <CheckCircle2 className="size-8" aria-hidden="true" />
         </div>
         <div className="space-y-2">
-          <h2 className="font-semibold text-foreground font-display text-2xl tracking-tight">
-            Deck finished
+          <h2 className="font-bold text-foreground font-display text-2xl tracking-tight">
+            Deck Completed!
           </h2>
-          <p className="text-sm text-muted-foreground max-w-md mx-auto">
-            You went through all {plural(deck.length, "card")}.
-            {persistReviews && " Each one is scheduled for its next review."}
+          <p className="text-xs text-muted-foreground max-w-md mx-auto">
+            Great work! You reviewed all {deck.length} flashcards in this set.
+            {persistReviews && " Your progress is saved and each card is scheduled for its next review."}
           </p>
         </div>
 
         {/* Stats card */}
         <div className="grid grid-cols-2 gap-3 max-w-xs mx-auto">
           <div className="p-4 rounded-2xl bg-muted/40 border border-border text-center space-y-1">
-            <span className="text-xs text-muted-foreground font-semibold">Remembered</span>
-            <p className="text-2xl font-semibold font-display text-success">
+            <span className="text-xs uppercase font-mono text-muted-foreground font-bold">Remembered</span>
+            <p className="text-2xl font-bold font-display text-emerald-600 dark:text-emerald-400">
               {masteredIds.size}
             </p>
           </div>
           <div className="p-4 rounded-2xl bg-muted/40 border border-border text-center space-y-1">
-            <span className="text-xs text-muted-foreground font-semibold">To review again</span>
-            <p className="text-2xl font-semibold font-display text-warning">
+            <span className="text-xs uppercase font-mono text-muted-foreground font-bold">Needs Review</span>
+            <p className="text-2xl font-bold font-display text-amber-600 dark:text-amber-400">
               {learningIds.size}
             </p>
           </div>
@@ -303,17 +300,17 @@ export function FlashcardsDeck({
           <Button
             onClick={() => handleRestart(false)}
             variant="outline"
-            className="h-10 px-5"
+            className="rounded-full text-xs h-10 px-5 gap-2 border-border text-foreground hover:bg-muted"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
-            <span>Go again</span>
+            <span>Review Full Deck</span>
           </Button>
 
           {persistReviews && dueCount > 0 && (
             <Button
               onClick={startDueReview}
               variant="outline"
-              className="h-10 px-5"
+              className="rounded-full text-xs h-10 px-5 gap-2 border-border text-foreground hover:bg-muted"
             >
               <CalendarClock className="size-3.5" aria-hidden="true" />
               <span>Review due cards ({dueCount})</span>
@@ -323,18 +320,18 @@ export function FlashcardsDeck({
           <Button
             onClick={handleExportAnki}
             variant="outline"
-            className="h-10 px-5"
+            className="rounded-full text-xs h-10 px-5 gap-2 border-border text-foreground hover:bg-muted cursor-pointer"
           >
             <Download className="size-3.5" aria-hidden="true" />
-            <span>Export to Anki</span>
+            <span>Export to Anki (.tsv)</span>
           </Button>
 
           {learningIds.size > 0 && (
-            <Button hierarchy="primary"
+            <Button
               onClick={() => handleRestart(true)}
-              className="h-10 px-5"
+              className="rounded-full text-xs h-10 px-5 gap-2 bg-primary text-primary-foreground hover:scale-105 transition-all shadow-tactile-pill"
             >
-              <span>Practise the hard ones ({learningIds.size})</span>
+              <span>Practice Difficult Cards ({learningIds.size})</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Button>
           )}
@@ -355,26 +352,26 @@ export function FlashcardsDeck({
       {/* Top Deck Header & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-muted border border-border text-foreground">
+          <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-muted border border-border text-foreground">
             Card {currentIndex + 1} of {deck.length}
           </span>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-muted-foreground font-mono">
             {masteredIds.size} remembered
           </span>
           {persistReviews && (
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-muted border border-border text-foreground">
+            <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-700 dark:text-sky-300">
               Due today: {dueCount}
             </span>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1.5">
           {persistReviews && dueCount > 0 && !reviewDueMode && (
             <Button
               variant="outline"
               size="sm"
               onClick={startDueReview}
-              className="h-9 px-3"
+              className="rounded-full text-xs h-8 px-3 gap-1.5 border-border text-foreground hover:bg-muted"
             >
               <CalendarClock className="size-3.5" aria-hidden="true" />
               <span>Review due cards</span>
@@ -386,7 +383,7 @@ export function FlashcardsDeck({
             onClick={handleShuffle}
             title="Shuffle deck"
             aria-label="Shuffle deck"
-            className="size-9 p-0 text-muted-foreground hover:text-foreground"
+            className="size-8 p-0 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
           >
             <Shuffle className="size-3.5" aria-hidden="true" />
           </Button>
@@ -396,7 +393,7 @@ export function FlashcardsDeck({
             onClick={handleExportAnki}
             title="Export deck to Anki (.tsv)"
             aria-label="Export deck to Anki (.tsv)"
-            className="size-9 p-0 text-muted-foreground hover:text-foreground"
+            className="size-8 p-0 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
           >
             <Download className="size-3.5" aria-hidden="true" />
           </Button>
@@ -404,10 +401,10 @@ export function FlashcardsDeck({
             variant="ghost"
             size="sm"
             onClick={() => setShowGridView(!showGridView)}
-            title={showGridView ? "Show one card at a time" : "Show all cards"}
-            aria-label={showGridView ? "Show one card at a time" : "Show all cards"}
+            title={showGridView ? "Show card runner" : "Show card grid"}
+            aria-label={showGridView ? "Show card runner" : "Show card grid"}
             aria-pressed={showGridView}
-            className="size-9 p-0 text-muted-foreground hover:text-foreground"
+            className="size-8 p-0 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
           >
             <LayoutGrid className="size-3.5" aria-hidden="true" />
           </Button>
@@ -416,17 +413,17 @@ export function FlashcardsDeck({
             size="sm"
             onClick={onRegenerate}
             disabled={loading}
-            className="h-9 px-3"
+            className="rounded-full text-xs h-8 px-3 gap-1.5 border-border text-foreground hover:bg-muted"
           >
-            <Sparkles className="text-muted-foreground" aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only">Regenerate</span>
+            <Sparkles className="size-3 text-sky-500" aria-hidden="true" />
+            <span>Regenerate</span>
           </Button>
         </div>
       </div>
 
       {reviewDueMode && (
-        <p className="text-xs text-muted-foreground">
-          Due cards first ({plural(dueCount, "card")} due today).
+        <p className="text-xs text-muted-foreground font-mono">
+          Review mode: due cards first ({plural(dueCount, "card")} due today).
         </p>
       )}
 
@@ -463,29 +460,29 @@ export function FlashcardsDeck({
                 }}
                 aria-label={`Open card ${idx + 1}`}
                 className={cn(
-                  "p-5 rounded-2xl border transition-all cursor-pointer space-y-2.5 text-left bg-card shadow-soft hover:bg-muted/30",
+                  "p-5 rounded-2xl border transition-all cursor-pointer space-y-2.5 text-left bg-card hover:bg-muted/30 shadow-xs",
                   idx === currentIndex ? "border-primary ring-1 ring-primary/40" : "border-border",
-                  isMastered && "border-success/30 bg-success/10",
-                  isLearning && "border-warning/30 bg-warning/10"
+                  isMastered && "border-emerald-500/40 bg-emerald-500/5",
+                  isLearning && "border-amber-500/40 bg-amber-500/5"
                 )}
               >
-                <span className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span className="font-semibold">#{idx + 1}</span>
+                <span className="flex items-center justify-between text-xs font-mono text-muted-foreground">
+                  <span className="font-bold">#{idx + 1}</span>
                   {review && <span>Box {review.box}</span>}
-                  {isMastered && <span className="text-success font-semibold">Remembered</span>}
-                  {isLearning && <span className="text-warning font-semibold">Review</span>}
+                  {isMastered && <span className="text-emerald-600 dark:text-emerald-400 font-bold">Remembered</span>}
+                  {isLearning && <span className="text-amber-600 dark:text-amber-400 font-bold">Review</span>}
                 </span>
-                <span className="block text-sm font-semibold text-foreground line-clamp-2">{card.front}</span>
-                <span className="block text-sm text-muted-foreground line-clamp-2 border-t border-border pt-2">{card.back}</span>
+                <span className="block text-xs font-semibold text-foreground line-clamp-2">{card.front}</span>
+                <span className="block text-xs text-muted-foreground line-clamp-2 border-t border-border/40 pt-2">{card.back}</span>
               </button>
             );
           })}
         </div>
       ) : (
         <>
-          {/* The card */}
+          {/* Main 3D Flippable Card Stage */}
           <div
-            className="perspective-1000 w-full min-h-[320px] sm:min-h-[360px] cursor-pointer select-none rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="perspective-1000 w-full min-h-[320px] sm:min-h-[360px] cursor-pointer select-none rounded-[32px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             ref={stageRef}
             onClick={handleFlip}
             role="button"
@@ -496,7 +493,7 @@ export function FlashcardsDeck({
           >
             <div
               className={cn(
-                "relative w-full min-h-[320px] sm:min-h-[360px] transition-transform duration-300 ease transform-style-3d",
+                "relative w-full min-h-[320px] sm:min-h-[360px] transition-transform duration-500 transform-style-3d",
                 isFlipped && "rotate-y-180"
               )}
             >
@@ -504,26 +501,27 @@ export function FlashcardsDeck({
               <div
                 aria-hidden={isFlipped}
                 className={cn(
-                  "absolute inset-0 w-full h-full p-6 sm:p-10 rounded-2xl bg-card shadow-soft border border-border flex flex-col justify-between backface-hidden",
+                  "absolute inset-0 w-full h-full p-8 sm:p-10 rounded-[32px] bg-card border border-border shadow-tactile-card flex flex-col justify-between backface-hidden",
                   "hover:border-primary/40 transition-colors"
                 )}
               >
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span className="text-sm">Question</span>
-                  <RotateCw className="size-4" aria-hidden="true" />
+                <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
+                  <span className="uppercase font-bold tracking-wider text-xs px-2 py-0.5 rounded bg-muted border border-border">
+                    Prompt / Term
+                  </span>
+                  <span className="text-xs flex items-center gap-1 text-foreground/80">
+                    <RotateCw className="size-3" aria-hidden="true" /> Click or <kbd className="font-mono bg-muted px-1.5 py-0.5 rounded text-xs">Space</kbd> to flip
+                  </span>
                 </div>
 
-                <div className="my-auto py-4 min-h-0 overflow-y-auto">
-                  <div className="text-2xl sm:text-3xl font-medium font-display text-foreground leading-snug">
-                    <MarkdownView fontSize="inherit">{currentCard.front}</MarkdownView>
+                <div className="my-auto py-6">
+                  <div className="text-base sm:text-xl font-bold font-display text-foreground leading-relaxed">
+                    <MarkdownView>{currentCard.front}</MarkdownView>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-border text-xs text-muted-foreground">
-                  <span>
-                    <span className="sm:hidden">Tap to see the answer</span>
-                    <span className="hidden sm:inline">Press Space to see the answer</span>
-                  </span>
+                <div className="flex items-center justify-between pt-4 border-t border-border/40 text-xs font-mono text-muted-foreground">
+                  <span>Press Space to reveal answer</span>
                   <span>
                     {currentReview ? `Box ${currentReview.box} · ` : ""}#{currentIndex + 1}
                   </span>
@@ -534,37 +532,42 @@ export function FlashcardsDeck({
               <div
                 aria-hidden={!isFlipped}
                 className={cn(
-                  "absolute inset-0 w-full h-full p-6 sm:p-10 rounded-2xl bg-card shadow-soft border border-border flex flex-col justify-between backface-hidden rotate-y-180",
+                  "absolute inset-0 w-full h-full p-8 sm:p-10 rounded-[32px] bg-muted/40 border border-border shadow-tactile-card flex flex-col justify-between backface-hidden rotate-y-180",
                   "hover:border-primary/40 transition-colors"
                 )}
               >
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span className="text-sm">Answer</span>
-                  <RotateCw className="size-4" aria-hidden="true" />
+                <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
+                  <span className="uppercase font-bold tracking-wider text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700">
+                    Answer / Definition
+                  </span>
+                  <span className="text-xs flex items-center gap-1 text-foreground/80">
+                    <RotateCw className="size-3" aria-hidden="true" /> Flip back
+                  </span>
                 </div>
 
-                <div className="my-auto py-4 min-h-0 overflow-y-auto">
-                  <div className="text-lg sm:text-xl text-foreground leading-relaxed">
-                    <MarkdownView fontSize="inherit">{currentCard.back}</MarkdownView>
+                <div className="my-auto py-6">
+                  <div className="text-sm sm:text-base text-foreground/95 leading-relaxed">
+                    <MarkdownView>{currentCard.back}</MarkdownView>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-border text-xs text-muted-foreground">
+                <div className="flex items-center justify-between pt-4 border-t border-border/40 text-xs font-mono text-muted-foreground">
                   <span>How well did you remember it?</span>
+                  <span>Answer</span>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Bottom navigation & Leitner grading */}
-          <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handlePrev}
                 disabled={currentIndex === 0}
-                className="h-9 px-3.5"
+                className="rounded-full text-xs h-9 px-3.5 gap-1 border-border text-foreground hover:bg-muted"
                 aria-label="Previous card"
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
@@ -575,7 +578,7 @@ export function FlashcardsDeck({
                 size="sm"
                 onClick={handleNext}
                 disabled={currentIndex === deck.length - 1}
-                className="h-9 px-3.5"
+                className="rounded-full text-xs h-9 px-3.5 gap-1 border-border text-foreground hover:bg-muted"
                 aria-label="Next card"
               >
                 <span>Next</span>
@@ -593,7 +596,7 @@ export function FlashcardsDeck({
                     <Button
                       key={g.result}
                       size="sm"
-                      hierarchy={g.result === "good" ? "primary" : "secondary"}
+                      variant={g.result === "good" ? "default" : "outline"}
                       onClick={() => {
                         grade(g.result);
                         focusStageSoon();
@@ -601,7 +604,12 @@ export function FlashcardsDeck({
                       aria-label={`${g.label}: next review in ${when} (key ${g.key})`}
                       title={`${g.label}: next review in ${when} (key ${g.key})`}
                       aria-keyshortcuts={g.key}
-                      className="h-10 px-4"
+                      className={cn(
+                        "rounded-full text-xs h-9 px-4 gap-1.5 shadow-2xs cursor-pointer font-medium",
+                        g.result === "good"
+                          ? "bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900 border border-slate-900 dark:border-white"
+                          : "bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700"
+                      )}
                     >
                       {g.result === "again" && <RotateCw className="size-3.5" aria-hidden="true" />}
                       {g.result === "good" && <CheckCircle2 className="size-3.5" aria-hidden="true" />}
@@ -609,7 +617,7 @@ export function FlashcardsDeck({
                       <span>{g.label}</span>
                       <kbd
                         aria-hidden="true"
-                        className="hidden sm:inline rounded px-1.5 py-0.5 text-xs font-semibold bg-foreground/5"
+                        className="rounded px-1.5 py-0.5 font-mono text-xs font-bold bg-black/5 dark:bg-white/10"
                       >
                         {g.key}
                       </kbd>
@@ -619,12 +627,12 @@ export function FlashcardsDeck({
               </div>
             ) : (
               <Button
-                hierarchy="primary"
+                size="sm"
                 onClick={() => {
                   handleFlip();
                   focusStageSoon();
                 }}
-                className="h-10 px-5"
+                className="rounded-full text-xs h-9 px-4 gap-1.5 cursor-pointer font-medium"
               >
                 <RotateCw className="size-3.5" aria-hidden="true" />
                 <span>Show answer</span>

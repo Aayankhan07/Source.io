@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { Check, ArrowRight, HelpCircle } from "lucide-react";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
@@ -28,7 +28,7 @@ export default function VsNotebookLMPage() {
     },
     {
       feature: "Citations in chat",
-      source: "Each answer lists the source passages it used, ready to open and read",
+      source: "Each answer lists the source passages it used, with a similarity score you can open and read",
       notebooklm: "Answers include citations that link back to the sources in the notebook",
     },
     {
@@ -89,7 +89,7 @@ export default function VsNotebookLMPage() {
         "@id": "https://sourceio.app/vs-notebooklm#webpage",
         "name": "Source.io vs Google NotebookLM: Feature & Capability Comparison",
         "url": "https://sourceio.app/vs-notebooklm",
-        "description": "How Source.io and Google NotebookLM compare for studying from your own documents.",
+        "description": "Comprehensive side-by-side comparison between Source.io and Google NotebookLM for academic study, research analysis, and active recall.",
         "publisher": {
           "@type": "Organization",
           "name": "Source.io",
@@ -130,7 +130,7 @@ export default function VsNotebookLMPage() {
   };
 
   return (
-    <div data-theme="light" className="light min-h-screen bg-background text-foreground flex flex-col font-sans">
+    <div data-theme="light" className="light min-h-screen bg-[#FBFBFA] text-slate-900 flex flex-col font-sans selection:bg-amber-100 selection:text-amber-950">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(comparisonSchema) }}
@@ -140,17 +140,20 @@ export default function VsNotebookLMPage() {
       <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 pt-32 pb-20 w-full">
         {/* Breadcrumb & Badge */}
         <div className="flex items-center gap-2 mb-4">
-          <Link href="/" className="text-xs text-muted-foreground hover:text-foreground">Home</Link>
-          <span className="text-sm text-muted-foreground">/</span>
-          <span className="text-xs text-foreground">Comparisons</span>
+          <Link href="/" className="text-xs font-mono text-slate-500 hover:text-slate-800">Home</Link>
+          <span className="text-xs text-slate-400">/</span>
+          <span className="text-xs font-mono text-amber-700 font-semibold">Comparisons</span>
         </div>
 
         {/* Hero Header */}
         <div className="space-y-4 mb-12">
-          <h1 className="text-3xl sm:text-5xl font-semibold font-display tracking-tight text-foreground leading-[1.15]">
+          <span className="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold tracking-wide text-amber-700 ring-1 ring-inset ring-amber-600/20 uppercase shadow-2xs">
+            2026 Comparison Guide
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold font-display tracking-tight text-slate-950 leading-[1.15]">
             Source.io vs. Google NotebookLM
           </h1>
-          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-3xl">
+          <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl">
             Both tools turn your sources into study material. NotebookLM is organised around notebooks of many
             sources; Source.io turns one document into five connected study modes. Here is how they compare,
             as of November 2026.
@@ -158,26 +161,29 @@ export default function VsNotebookLMPage() {
         </div>
 
         {/* Feature Matrix Table */}
-        <div className="border-y border-border mb-16">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden mb-16">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-border text-xs text-muted-foreground">
+              <thead className="bg-slate-50/80 border-b border-slate-200 text-xs font-mono uppercase text-slate-500">
                 <tr>
-                  <th className="py-4 pr-6 font-semibold">Learning capability</th>
-                  <th className="py-4 pr-6 font-semibold text-foreground">Source.io</th>
-                  <th className="py-4 pr-6 font-semibold">Google NotebookLM</th>
+                  <th className="py-4 px-6 font-bold">Learning Capability</th>
+                  <th className="py-4 px-6 font-bold text-slate-900 bg-amber-50/50">Source.io</th>
+                  <th className="py-4 px-6 font-bold">Google NotebookLM</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-slate-100">
                 {comparisonItems.map((item, idx) => (
-                  <tr key={idx} className="align-top">
-                    <td className="py-4 pr-6 font-semibold text-foreground text-sm">
+                  <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
+                    <td className="py-4 px-6 font-semibold text-slate-900 text-xs sm:text-sm">
                       {item.feature}
                     </td>
-                    <td className="py-4 pr-6 text-sm text-foreground font-medium">
-                      {item.source}
+                    <td className="py-4 px-6 text-xs sm:text-sm bg-amber-50/30 text-slate-900 font-medium">
+                      <div className="flex items-start gap-2">
+                        <Check className="size-4 text-emerald-600 shrink-0 mt-0.5" />
+                        <span>{item.source}</span>
+                      </div>
                     </td>
-                    <td className="py-4 pr-6 text-sm text-muted-foreground">
+                    <td className="py-4 px-6 text-xs sm:text-sm text-slate-600">
                       <span>{item.notebooklm}</span>
                     </td>
                   </tr>
@@ -190,21 +196,21 @@ export default function VsNotebookLMPage() {
         {/* In-depth Editorial Breakdown */}
         <div className="space-y-12 max-w-3xl">
           <section className="space-y-3">
-            <h2 className="text-2xl font-semibold font-display text-foreground">
+            <h2 className="text-2xl font-bold font-display text-slate-900">
               1. Checking answers against the source
             </h2>
-            <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
+            <p className="text-sm sm:text-base leading-relaxed text-slate-600">
               AI answers can be wrong, so it matters how easily you can check them.
               <strong> Source.io</strong> splits each document into passages and answers chat questions from the most relevant ones.
-              Every answer lists the passages it used, and you can open each one to read the original text.
+              Every answer lists the passages it used, with a similarity score, and you can open each one to read the original text.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-2xl font-semibold font-display text-foreground">
-              2. Remembering what you read
+            <h2 className="text-2xl font-bold font-display text-slate-900">
+              2. Active Recall: Flashcards & Quizzes vs. Passive Listening
             </h2>
-            <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
+            <p className="text-sm sm:text-base leading-relaxed text-slate-600">
               Testing yourself is one of the most reliable ways to remember material, which is why both tools offer
               flashcards and quizzes.
               <strong> Source.io</strong> schedules flashcard reviews with a Leitner 5-box system and saves your quiz scores,
@@ -213,10 +219,10 @@ export default function VsNotebookLMPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-2xl font-semibold font-display text-foreground">
+            <h2 className="text-2xl font-bold font-display text-slate-900">
               3. Privacy
             </h2>
-            <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
+            <p className="text-sm sm:text-base leading-relaxed text-slate-600">
               Source.io does not sell your documents or train its own models on them. Text is sent to the AI providers listed in
               the <a href="/privacy" className="underline underline-offset-4">Privacy Policy</a> to generate your study material,
               and you can export or delete everything from Settings at any time.
@@ -225,23 +231,30 @@ export default function VsNotebookLMPage() {
         </div>
 
         {/* Conversational Q&A Section (AEO & GEO) */}
-        <section id="faq" className="mt-20 pt-12 border-t border-border max-w-3xl space-y-8">
+        <section id="faq" className="mt-20 pt-12 border-t border-slate-200 max-w-3xl space-y-8">
           <div className="space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-semibold font-display text-foreground">
-              Frequently asked questions
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-amber-700">
+              <HelpCircle className="size-3.5" />
+              <span>Direct Answers</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold font-display text-slate-900">
+              Frequently Asked Questions
             </h2>
+            <p className="text-sm text-slate-600">
+              Concise, factual comparisons to help you choose the right research and study system.
+            </p>
           </div>
 
-          <div className="divide-y divide-border border-y border-border">
+          <div className="space-y-6">
             {faqs.map((faq, idx) => (
               <div
                 key={idx}
-                className="py-6 space-y-2"
+                className="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3 hover:border-slate-300 transition-colors"
               >
-                <h3 className="text-base sm:text-lg font-semibold text-foreground leading-snug">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
                   {faq.question}
                 </h3>
-                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
                   {faq.answer}
                 </p>
               </div>
@@ -250,26 +263,26 @@ export default function VsNotebookLMPage() {
         </section>
 
         {/* Bottom CTA Box */}
-        <div className="mt-16 p-8 sm:p-12 rounded-2xl bg-primary text-primary-foreground flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="mt-16 p-8 sm:p-12 rounded-3xl bg-slate-950 text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl border border-slate-800">
           <div className="space-y-2 text-center sm:text-left">
-            <h3 className="text-2xl font-semibold font-display">Try it on something you need to learn</h3>
-            <p className="text-sm opacity-80">
-              25 AI actions a day for free. No card needed.
+            <h3 className="text-2xl font-bold font-display">Experience the difference for free.</h3>
+            <p className="text-xs sm:text-sm text-slate-400">
+              No credit card required. Receive 25 free daily study generations or explore the interactive quantum demo right now.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               href="/auth?mode=signup"
-              className="px-6 py-3 rounded-md bg-card text-foreground font-semibold text-sm hover:bg-muted transition-colors inline-flex items-center gap-1.5"
+              className="px-6 py-3 rounded-full bg-white text-slate-950 font-bold text-xs sm:text-sm hover:bg-slate-100 transition-colors inline-flex items-center gap-1.5 shadow-md"
             >
-              <span>Start free</span>
+              <span>Get Started Free</span>
               <ArrowRight className="size-4" />
             </Link>
             <Link
               href="/demo/quantum"
-              className="px-5 py-3 rounded-md bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/15 font-semibold text-sm transition-colors border border-primary-foreground/20"
+              className="px-5 py-3 rounded-full bg-white/10 text-white hover:bg-white/15 font-semibold text-xs sm:text-sm transition-colors border border-white/20"
             >
-              <span>Open a sample</span>
+              <span>Explore Demo Workspace</span>
             </Link>
           </div>
         </div>

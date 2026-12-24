@@ -110,11 +110,6 @@ function sanitizeGeneral(raw: GeneralSettings & { apiKeys?: unknown }): GeneralS
   return rest;
 }
 
-/** Line-level references were withdrawn (the AI can't produce them reliably): use page and paragraph. */
-function withSupportedCitations(prefs: WorkspacePreferences): WorkspacePreferences {
-  return prefs.citationStyle === "exact_coordinate" ? { ...prefs, citationStyle: "coordinate_pills" } : prefs;
-}
-
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<GeneralSettings>(DEFAULT_GENERAL_SETTINGS);
   const [notesSettings, setNotesSettings] = useState<NotesViewSettings>(DEFAULT_NOTES_SETTINGS);
@@ -168,7 +163,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     setSettings(initialGeneral);
     setNotesSettings(initialNotes);
     setUserRoleState(initialRole);
-    setPreferencesState(withSupportedCitations(initialPreferences));
+    setPreferencesState(initialPreferences);
     // A cached "true" lets returning users skip the wait; anything else waits for the profile.
     setOnboardingCompleted(cachedOnboarding === "true" ? true : undefined);
 
@@ -194,7 +189,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
         setUserRoleState(remoteRole);
         setOnboardingCompleted(remoteOnboarding);
-        setPreferencesState(withSupportedCitations({ ...ROLE_PRESETS[remoteRole], ...remotePrefs }));
+        setPreferencesState({ ...ROLE_PRESETS[remoteRole], ...remotePrefs });
 
         writeRaw(userKey(ROLE_STORAGE_KEY, uid), remoteRole);
         writeRaw(userKey(ONBOARDING_COMPLETED_KEY, uid), String(remoteOnboarding));
@@ -205,6 +200,12 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       cancelled = true;
     };
   }, [settingsUserId, resetInMemory]);
+
+  // Synchronize dynamic accent tint to HTML root
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.setAttribute("data-accent", settings.accentColor || "slate");
+  }, [settings.accentColor]);
 
   /** Called by AuthContext.signOut: drops in-memory state, any legacy stored API keys and legacy global keys. */
   const clearForSignOut = useCallback(() => {

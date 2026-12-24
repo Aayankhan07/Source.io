@@ -19,7 +19,7 @@ export function LegalPage({ title, intro, sections }: { title: string; intro: Re
           <Link href="/terms" className="hover:text-foreground underline-offset-4 hover:underline">Terms</Link>
           <Link href="/refunds" className="hover:text-foreground underline-offset-4 hover:underline">Refunds &amp; cancellation</Link>
         </nav>
-        <h1 className="text-3xl sm:text-4xl font-semibold font-display tracking-tight">{title}</h1>
+        <h1 className="text-3xl sm:text-4xl font-bold font-display tracking-tight">{title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">Last updated: {LEGAL_LAST_UPDATED}</p>
         <div className="mt-6 text-base leading-relaxed text-foreground/90">{intro}</div>
         {sections.map((s) => (

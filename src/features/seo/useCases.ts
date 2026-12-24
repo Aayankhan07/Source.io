@@ -330,7 +330,7 @@ export const USE_CASES: UseCase[] = [
     h1: "Read research papers faster and check every answer against the text",
     metaTitle: "Read Research Papers with Source-Checked Chat | Source.io",
     metaDescription:
-      "Upload a paper and ask questions about methods and results. Each chat answer lists the passages it used, so you can check it.",
+      "Upload a paper and ask questions about methods and results. Each chat answer lists the passages it used with a similarity score, so you can verify it.",
     intro:
       "When you are reading a paper, you need answers you can check. Source.io's chat retrieves the passages most similar to your question and shows them with each answer, so you can read the original sentences before you rely on a summary.",
     steps: [
@@ -341,7 +341,7 @@ export const USE_CASES: UseCase[] = [
       "Generate flashcards for terms and findings you want to remember across papers.",
     ],
     modes: [
-      { mode: "chat", why: "Answers list the passages used, so you can check them against the paper." },
+      { mode: "chat", why: "Answers come with the passages used and a similarity score, so verification takes seconds." },
       { mode: "notes", why: "A structured overview of the paper before a close read." },
       { mode: "flashcards", why: "Keep definitions and key results from a reading list in memory." },
       { mode: "audio", why: "A spoken overview of a paper you are deciding whether to read in full." },
@@ -353,9 +353,9 @@ export const USE_CASES: UseCase[] = [
     ],
     faqs: [
       {
-        question: "How do I check an answer?",
+        question: "What does the similarity score mean?",
         answer:
-          "Open the passages listed under it and read the original text. If they do not support the answer, do not rely on it.",
+          "It shows how closely each retrieved passage matches your question. A low score is a signal to read the passage carefully before trusting the answer.",
       },
       {
         question: "Can I ask questions across several papers?",
@@ -511,7 +511,7 @@ export const USE_CASES: UseCase[] = [
     h1: "A source-checked reading assistant for researchers",
     metaTitle: "AI Paper Reading Assistant for Researchers | Source.io",
     metaDescription:
-      "Ask questions about a paper and see the passages behind every answer. Plus notes and flashcards to retain your reading list.",
+      "Ask questions about a paper and see the passages behind every answer, with a similarity score. Plus notes and flashcards to retain your reading list.",
     intro:
       "Researchers need to know where a claim comes from. Source.io answers questions about one paper at a time and lists the passages each answer used, so you can check before you quote or cite.",
     steps: [
@@ -522,7 +522,7 @@ export const USE_CASES: UseCase[] = [
       "Export your documents and generated material as JSON from Settings, Data & Storage, if you want a copy.",
     ],
     modes: [
-      { mode: "chat", why: "Every answer is shown with its source passages." },
+      { mode: "chat", why: "Every answer is shown with its source passages and similarity scores." },
       { mode: "notes", why: "A structured overview before a close read." },
       { mode: "flashcards", why: "Retain terminology and results from a long reading list." },
     ],
@@ -535,7 +535,7 @@ export const USE_CASES: UseCase[] = [
       {
         question: "Does Source.io cite page numbers?",
         answer:
-          "Chat answers list the source passages they used. Open the passage to read the original text in context.",
+          "Chat answers list the source passages they used, with a similarity score. Open the passage to read the original text in context.",
       },
       {
         question: "Can I use long papers or theses?",

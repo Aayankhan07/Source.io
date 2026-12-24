@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function AuthPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-card" />}>
+    <Suspense fallback={<div className="min-h-screen bg-white" />}>
       <Auth />
     </Suspense>
   );

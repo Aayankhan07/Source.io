@@ -24,7 +24,7 @@ export default function AlternativesIndexPage() {
     <SeoShell>
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <Breadcrumbs crumbs={crumbs} />
-      <h1 className="text-3xl sm:text-4xl font-semibold font-display tracking-tight">Comparing Source.io with other study tools</h1>
+      <h1 className="text-3xl sm:text-4xl font-bold font-display tracking-tight">Comparing Source.io with other study tools</h1>
       <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
         Different tools suit different ways of studying. These pages describe what each product is for and when you
         might choose it, or Source.io, or both.

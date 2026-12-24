@@ -47,8 +47,8 @@ export default async function DemoSamplePage({ params }: Props) {
           <ChevronLeft className="size-4" />
           All samples
         </Link>
-        <p className="mt-6 text-xs text-muted-foreground">Sample document · read-only</p>
-        <h1 className="mt-1 text-3xl sm:text-4xl font-semibold font-display tracking-tight">{sample.data.document.title}</h1>
+        <p className="mt-6 text-xs font-mono uppercase tracking-wider text-muted-foreground">Sample document · read-only</p>
+        <h1 className="mt-1 text-3xl sm:text-4xl font-bold font-display tracking-tight">{sample.data.document.title}</h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">{sample.summary}</p>
         <div className="mt-8">
           <DemoWorkspace slug={slug} />

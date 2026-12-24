@@ -62,34 +62,6 @@ function dayIndex(key: string): number {
   return Math.round(Date.UTC(y, m - 1, d) / DAY_MS);
 }
 
-export interface StudyDay {
-  /** Short weekday name, for example "Mon". */
-  label: string;
-  studied: boolean;
-}
-
-/** The last seven local days, oldest first, with whether each one had any activity. */
-export function lastSevenDays(
-  timestamps: Iterable<string | null | undefined>,
-  now: Date,
-  timeZone: string = defaultTimeZone(),
-): StudyDay[] {
-  const studied = new Set<number>();
-  for (const ts of timestamps) {
-    const date = new Date(ts ?? NaN);
-    if (Number.isNaN(date.getTime()) || date > now) continue;
-    studied.add(dayIndex(localDayKey(date, timeZone)));
-  }
-  const today = dayIndex(localDayKey(now, timeZone));
-  return Array.from({ length: 7 }, (_, i) => {
-    const day = today - 6 + i;
-    return {
-      label: new Date(day * DAY_MS).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }),
-      studied: studied.has(day),
-    };
-  });
-}
-
 /**
  * Compute current and longest streak (in days) from activity timestamps.
  * Invalid timestamps are ignored. Future timestamps (clock skew) are ignored.

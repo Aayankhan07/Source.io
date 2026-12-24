@@ -48,7 +48,7 @@ export default function GlobalError({
             style={{
               fontSize: 12,
               letterSpacing: "0.15em",
-              textTransform: "none",
+              textTransform: "uppercase",
               color: "#a3a3a3",
               margin: 0,
               fontFamily: "ui-monospace, monospace",

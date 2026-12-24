@@ -19,18 +19,6 @@ export const DEMO_DOCUMENTS: Record<string, DemoDocumentData> = {
       source_type: "pdf",
       status: "ready",
       error_code: null,
-      // The pages the notes refer to, so their references open here as they do for a real PDF.
-      raw_text: `--- Slide / Page 14 ---
-A classical bit is always 0 or 1. Superposition lets a quantum system hold multiple values simultaneously until it is measured. We write a qubit state as a weighted sum of two basis states. The squares of the two weights add up to 1.
-
---- Slide / Page 18 ---
-Two qubits can share a single state. Entanglement is a correlation between qubits that holds instantly across any distance: measure one and you know the other. The Bell states are the simplest examples.
-
---- Slide / Page 22 ---
-A qubit can hold a combination of 0 and 1 until it is measured. Keeping that state intact is the hard part. Decoherence is the loss of a qubit's quantum state through interaction with its environment. Most superconducting designs operate near absolute zero (about 15 millikelvin) to limit thermal noise.
-
---- Slide / Page 26 ---
-It is a mistake to think these machines simply try everything at once. Quantum algorithms use interference to cancel incorrect answers and amplify the probability amplitude of the correct one. Shor's and Grover's algorithms both work this way.`,
       created_at: new Date(Date.now() - 3600000 * 2).toISOString(),
     },
     note: {

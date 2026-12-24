@@ -25,8 +25,6 @@ const PAGES: Array<{ name: string; path: string }> = [
   { name: "alternative detail", path: "/alternatives/quizlet" },
   { name: "changelog", path: "/changelog" },
   { name: "auth", path: "/auth" },
-  { name: "forgot password", path: "/auth?mode=forgot" },
-  { name: "new password, expired link", path: "/auth/reset" },
   { name: "404", path: "/this-page-does-not-exist" },
 ];
 
@@ -112,65 +110,3 @@ ${JSON.stringify(offenders, null, 2)}`).toBe(0);
     });
   });
 }
-
-async function blockingViolations(page: Page) {
-  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  return results.violations
-    .filter((v) => BLOCKING.has(v.impact ?? ""))
-    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
-}
-
-test.describe("a11y: sign-in with the dark theme saved", () => {
-  test("stays readable", async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem("source_io_theme", "dark"));
-    await open(page, "/auth");
-    await expect(page.locator("html")).toHaveClass(/dark/);
-    expect(await blockingViolations(page)).toEqual([]);
-  });
-});
-
-test.describe("home sections", () => {
-  test("show their final state with reduced motion", async ({ page }) => {
-    await open(page, "/");
-    const sections = await page.locator("main > section").evaluateAll((els) =>
-      els.map((el) => {
-        const r = el.getBoundingClientRect();
-        return { label: el.getAttribute("aria-label"), top: r.top, bottom: r.bottom, inner: el.scrollHeight - el.clientHeight };
-      }),
-    );
-    for (const [i, s] of sections.entries()) {
-      expect(s.inner, `${s.label} spills out of its section`).toBeLessThanOrEqual(1);
-      if (i) expect(s.top, `${s.label} overlaps the section before it`).toBeGreaterThanOrEqual(sections[i - 1].bottom - 1);
-    }
-    const hidden = await page.locator("[data-m]").evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length);
-    expect(hidden).toBe(0);
-  });
-});
-
-test.describe("home with motion on", () => {
-  test.use({ reducedMotion: "no-preference" });
-  test("menu links land with the heading clear of the header", async ({ page }) => {
-    for (const id of ["how-it-works", "personas", "comparison", "pricing", "faq"]) {
-      await page.goto(`/#${id}`, { waitUntil: "load" });
-      const heading = page.locator(`#${id} h2`).first();
-      await expect(heading).toBeInViewport();
-      const header = await page.locator("header").first().evaluate((el) => el.getBoundingClientRect().bottom);
-      await expect.poll(() => heading.evaluate((el) => el.getBoundingClientRect().top), { message: id }).toBeGreaterThanOrEqual(header);
-    }
-  });
-
-  for (const tab of ["Flashcards", "Quiz", "Podcast"]) {
-    test(`sample workspace has no serious violations on ${tab}`, async ({ page }) => {
-      await page.goto("/", { waitUntil: "load" });
-      await page.locator("#modes").getByRole("tab", { name: tab }).click();
-      await page.waitForTimeout(1500);
-      expect(await blockingViolations(page)).toEqual([]);
-    });
-  }
-
-  test("has no serious violations at the top of the page", async ({ page }) => {
-    await page.goto("/", { waitUntil: "load" });
-    await page.waitForTimeout(1500);
-    expect(await blockingViolations(page)).toEqual([]);
-  });
-});

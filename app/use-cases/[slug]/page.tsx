@@ -46,7 +46,7 @@ export default async function UseCasePage({ params }: Props) {
       <JsonLd data={faqJsonLd(uc.faqs)} />
       <Breadcrumbs crumbs={crumbs} />
 
-      <h1 className="text-3xl sm:text-4xl font-semibold font-display tracking-tight">{uc.h1}</h1>
+      <h1 className="text-3xl sm:text-4xl font-bold font-display tracking-tight">{uc.h1}</h1>
       <p className="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground">{uc.intro}</p>
 
       <Section title="How it works">
@@ -63,7 +63,7 @@ export default async function UseCasePage({ params }: Props) {
             <li key={mode} className="rounded-2xl border border-border bg-card p-4">
               <p className="font-semibold">
                 {STUDY_MODES[mode].name}{" "}
-                <span className="text-sm font-normal text-muted-foreground">({STUDY_MODES[mode].where})</span>
+                <span className="text-xs font-normal text-muted-foreground">({STUDY_MODES[mode].where})</span>
               </p>
               <p className="mt-1 text-sm text-muted-foreground">{why}</p>
             </li>

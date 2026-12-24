@@ -10,11 +10,11 @@ import { Search, X, FileText, BookOpen, Plus, LayoutDashboard, Settings, CornerD
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/features/settings/context/SettingsContext";
 import { useToast } from "@/hooks/use-toast";
-import { ROLE_METADATA, UserRole } from "@/types/customization";
+import { ROLE_METADATA, ROLE_PRESETS, UserRole } from "@/types/customization";
 
 export function GlobalCommandPalette() {
   const router = useRouter();
-  const { searchOpen, setSearchOpen, openUpload } = useAppShell();
+  const { searchOpen, setSearchOpen, openUpload, setActiveView } = useAppShell();
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -50,16 +50,17 @@ export function GlobalCommandPalette() {
     return (Object.keys(ROLE_METADATA) as UserRole[]).map((r) => {
       const meta = ROLE_METADATA[r];
       const isCurrent = userRole === r;
+      const rigor = ROLE_PRESETS[r]?.rigorLevel || 3;
       return {
         id: `role-${r}`,
-        title: `Study as: ${meta.label}`,
-        subtitle: isCurrent ? "Current role" : meta.desc,
+        title: `Switch Persona: ${meta.label}`,
+        subtitle: `${meta.desc} • Rigor Level ${rigor}/5${isCurrent ? " (Active)" : ""}`,
         icon: GraduationCap,
         run: () => {
           setSearchOpen(false);
           setUserRole(r);
           toast({
-            title: `Now set up for: ${meta.label}`,
+            title: `Persona Activated: ${meta.label}`,
             description: meta.desc,
           });
         },
@@ -71,8 +72,8 @@ export function GlobalCommandPalette() {
   const defaultActions = useMemo(() => [
     {
       id: "action-upload",
-      title: "Add a source",
-      subtitle: "PDF, Word, recording, YouTube or text",
+      title: "Upload New Study Source",
+      subtitle: "Import PDF, monograph, paper, or video",
       icon: Plus,
       run: () => {
         setSearchOpen(false);
@@ -81,28 +82,30 @@ export function GlobalCommandPalette() {
     },
     {
       id: "action-dashboard",
-      title: "Home",
-      subtitle: "Recent sources and cards to review",
+      title: "Go to Dashboard Overview",
+      subtitle: "Metrics, goals, and active recall streak",
       icon: LayoutDashboard,
       run: () => {
         setSearchOpen(false);
+        setActiveView("dashboard");
         router.push("/app");
       },
     },
     {
       id: "action-library",
-      title: "All sources",
-      subtitle: "Everything in your library",
+      title: "View All Study Sources",
+      subtitle: "Full workspace document repository",
       icon: BookOpen,
       run: () => {
         setSearchOpen(false);
-        router.push("/app/library");
+        setActiveView("library");
+        router.push("/app");
       },
     },
     {
       id: "action-customization",
-      title: "Study settings",
-      subtitle: "Your role, tools and note format",
+      title: "Workspace Customization & Role Switcher",
+      subtitle: "Tailor study modes, notes layout, and pedagogical rigor",
       icon: Sliders,
       run: () => {
         setSearchOpen(false);
@@ -111,15 +114,15 @@ export function GlobalCommandPalette() {
     },
     {
       id: "action-settings",
-      title: "AI settings",
-      subtitle: "Models and your own API keys",
+      title: "Workspace Settings",
+      subtitle: "BYOK keys, API telemetry, and theme",
       icon: Settings,
       run: () => {
         setSearchOpen(false);
         router.push("/app/settings?tab=models");
       },
     },
-  ], [openUpload, router, setSearchOpen]);
+  ], [openUpload, router, setActiveView, setSearchOpen]);
 
   // Filtered documents
   const filteredDocs = useMemo(() => {
@@ -190,36 +193,36 @@ export function GlobalCommandPalette() {
   return (
     <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
       <DialogPortal>
-        <DialogOverlay />
+        <DialogOverlay className="bg-slate-950/40 backdrop-blur-sm" />
         <DialogPrimitive.Content
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             inputRef.current?.focus();
           }}
-          className="fixed left-1/2 top-16 sm:top-24 z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 bg-card rounded-2xl border border-border p-4 sm:p-5 shadow-float select-none overflow-hidden duration-150 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 focus:outline-none"
+          className="fixed left-1/2 top-16 sm:top-24 z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 bg-white dark:bg-slate-900 rounded-[24px] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-tactile-dock select-none overflow-hidden duration-150 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 focus:outline-none"
         >
-          <DialogTitle className="sr-only">Search</DialogTitle>
+          <DialogTitle className="sr-only">Command palette</DialogTitle>
           <DialogDescription className="sr-only">
             Search your study sources or jump to an action. Use the up and down arrow keys to move and Enter to open.
           </DialogDescription>
 
           {/* Search Input Bar */}
-          <div className="flex items-center gap-3 border-b border-border pb-3 mb-3">
-            <Search className="size-4.5 text-muted-foreground shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-3 border-b border-slate-100 dark:border-slate-800 pb-3 mb-3">
+            <Search className="size-4.5 text-slate-400 shrink-0" aria-hidden="true" />
             <input
               ref={inputRef}
               type="text"
               role="combobox"
-              aria-label="Search sources and actions"
+              aria-label="Search study sources and actions"
               aria-expanded={combinedItems.length > 0}
               aria-controls={listId}
               aria-autocomplete="list"
               aria-activedescendant={combinedItems[selectedIndex] ? optionId(selectedIndex) : undefined}
-              placeholder="Search your sources, or go to…"
+              placeholder="Search study sources, chapters, or jump to..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleInputKeyDown}
-              className="w-full bg-transparent text-sm sm:text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
+              className="w-full bg-transparent text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
             />
             {query && (
               <button
@@ -228,15 +231,15 @@ export function GlobalCommandPalette() {
                   setQuery("");
                   inputRef.current?.focus();
                 }}
-                className="size-7 rounded-full hover:bg-muted flex items-center justify-center text-muted-foreground cursor-pointer"
+                className="size-7 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400 cursor-pointer"
                 aria-label="Clear search"
               >
                 <X className="size-3.5" aria-hidden="true" />
               </button>
             )}
             <DialogPrimitive.Close
-              className="hidden sm:inline-flex items-center gap-0.5 rounded bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground border border-border cursor-pointer"
-              aria-label="Close search"
+              className="hidden sm:inline-flex items-center gap-0.5 rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-mono text-xs font-bold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 cursor-pointer"
+              aria-label="Close command palette"
             >
               ESC
             </DialogPrimitive.Close>
@@ -245,9 +248,9 @@ export function GlobalCommandPalette() {
           {/* Item List */}
           <div id={listId} role="listbox" aria-label="Results" className="flex flex-col gap-1 max-h-[340px] overflow-y-auto pr-1">
             {combinedItems.length === 0 ? (
-              <div role="status" className="py-10 text-center text-sm text-muted-foreground flex flex-col items-center">
-                <BookOpen className="size-6 text-muted-foreground mb-2" aria-hidden="true" />
-                <span>Nothing matches &quot;{query}&quot;</span>
+              <div role="status" className="py-10 text-center text-xs text-slate-500 flex flex-col items-center">
+                <BookOpen className="size-6 text-slate-300 dark:text-slate-700 mb-2" aria-hidden="true" />
+                <span>No study sources matching &quot;{query}&quot;</span>
               </div>
             ) : (
               combinedItems.map((item, idx) => {
@@ -264,27 +267,27 @@ export function GlobalCommandPalette() {
                     onClick={() => item.run()}
                     onMouseEnter={() => setSelectedIndex(idx)}
                     className={cn(
-                      "p-2.5 sm:p-3 rounded-lg text-left flex items-center justify-between text-sm font-semibold cursor-pointer transition-colors",
+                      "p-2.5 sm:p-3 rounded-[16px] text-left flex items-center justify-between text-xs font-semibold cursor-pointer transition-colors",
                       isSelected
-                        ? "bg-muted text-foreground"
-                        : "text-foreground hover:bg-muted/50"
+                        ? "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white"
+                        : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50"
                     )}
                   >
                     <div className="flex items-center gap-3 truncate pr-2">
                       <div className={cn(
-                        "size-8 rounded-lg flex items-center justify-center shrink-0 transition-colors",
+                        "size-8 rounded-[12px] flex items-center justify-center shrink-0 transition-colors",
                         isSelected
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-muted-foreground"
+                          ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
+                          : "bg-slate-100 dark:bg-slate-800 text-slate-500"
                       )}>
                         <Icon className="size-4" aria-hidden="true" />
                       </div>
                       <div className="truncate">
-                        <span className="block truncate text-sm font-semibold">
+                        <span className="block truncate text-xs font-bold font-display">
                           {item.title}
                         </span>
                         {"subtitle" in item && item.subtitle && (
-                          <span className="block truncate text-sm font-normal text-muted-foreground font-sans mt-0.5">
+                          <span className="block truncate text-xs font-normal text-slate-500 dark:text-slate-400 font-sans mt-0.5">
                             {item.subtitle}
                           </span>
                         )}
@@ -293,12 +296,12 @@ export function GlobalCommandPalette() {
 
                     <div className="flex items-center gap-2 shrink-0">
                       {"badge" in item && item.badge && (
-                        <span className="text-xs px-2 py-0.5 rounded-md bg-accent text-muted-foreground">
+                        <span className="text-xs px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700/80 font-mono text-slate-600 dark:text-slate-300 uppercase">
                           {item.badge}
                         </span>
                       )}
                       {isSelected && (
-                        <CornerDownLeft className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                        <CornerDownLeft className="size-3.5 text-slate-400" aria-hidden="true" />
                       )}
                     </div>
                   </div>
@@ -308,18 +311,19 @@ export function GlobalCommandPalette() {
           </div>
 
           {/* Bottom Keyboard Hint Bar */}
-          <div aria-hidden="true" className="mt-3 pt-2.5 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
+          <div aria-hidden="true" className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-mono text-slate-500">
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-1">
-                <kbd className="rounded bg-muted px-1 py-0.5 border border-border text-xs">↑</kbd>
-                <kbd className="rounded bg-muted px-1 py-0.5 border border-border text-xs">↓</kbd>
+                <kbd className="rounded bg-slate-100 dark:bg-slate-800 px-1 py-0.5 border border-slate-200 dark:border-slate-700 text-xs">↑</kbd>
+                <kbd className="rounded bg-slate-100 dark:bg-slate-800 px-1 py-0.5 border border-slate-200 dark:border-slate-700 text-xs">↓</kbd>
                 Navigate
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="rounded bg-muted px-1 py-0.5 border border-border text-xs">↵</kbd>
+                <kbd className="rounded bg-slate-100 dark:bg-slate-800 px-1 py-0.5 border border-slate-200 dark:border-slate-700 text-xs">↵</kbd>
                 Open
               </span>
             </div>
+            <span className="hidden sm:inline">Source.io Quick Command</span>
           </div>
         </DialogPrimitive.Content>
       </DialogPortal>

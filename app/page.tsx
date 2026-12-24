@@ -17,7 +17,7 @@ export default function HomePage() {
         "name": "Source.io",
         "url": "https://sourceio.app",
         "logo": "https://sourceio.app/favicon.png",
-        "description": "Study tools that work from your own documents."
+        "description": "Educational AI technology creating grounded, citation-backed study workspaces for students and researchers."
       },
       {
         "@type": "WebSite",
@@ -33,7 +33,7 @@ export default function HomePage() {
         "@id": "https://sourceio.app/#webapp",
         "name": "Source.io",
         "url": "https://sourceio.app",
-        "description": "Turn PDFs, recordings and videos into study notes, flashcards, quizzes and podcasts, with chat answers that show the source passages they used.",
+        "description": "Role-adaptive AI study & teaching workspace that converts textbooks, lecture recordings, and research papers into verified study notes, Cornell outlines, KaTeX proofs, IMRaD critiques, flashcards, quizzes, and podcasts with exact source citations.",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "All modern web browsers",
         "offers": [
@@ -51,13 +51,14 @@ export default function HomePage() {
           }
         ],
         "featureList": [
-          "Study notes from PDFs, Word files, recordings, YouTube links and text",
-          "Flashcards on a five-box review schedule, with Anki export",
-          "Quizzes with an explanation for every answer",
-          "Two-host podcast with script",
-          "Chat that lists the source passages behind each answer",
-          "Maths rendering with KaTeX",
-          "Settings for students, researchers, teachers and self-learners"
+          "7 calibrated academic personas (School to PhD & Teacher)",
+          "Role-adaptive workspace with adjustable rigor (Level 1–5)",
+          "Page and line-level citation proofs",
+          "5 coordinated study modes (Notes, Cards, Quiz, Audio, Chat)",
+          "KaTeX formula and LaTeX math rendering",
+          "Audio podcast recap with synchronized waveforms",
+          "3D Leitner spaced repetition flashcards",
+          "IMRaD methodology critiques & printable exam rubrics"
         ]
       }
     ]

@@ -17,7 +17,10 @@ import {
   Upload, 
   FileText, 
   Youtube, 
+  CloudLightning, 
   FileType, 
+  AlertTriangle, 
+  Layers 
 } from "lucide-react";
 import { useDropzone } from "react-dropzone";
 import { triggerIngest, embedChunks } from "@/lib/services/pipeline";
@@ -109,6 +112,7 @@ export default function UploadDialog({
   });
 
   const isSlotLimitReached = activeDocCount >= docLimit;
+  const slotsAvailable = Math.max(0, docLimit - activeDocCount);
   const slotLimitMessage = `You have reached your plan's limit of ${docLimit} documents. Delete a document to add another one.`;
 
   // Text mode
@@ -141,11 +145,6 @@ export default function UploadDialog({
     router.push(`/app/doc/${docId}`);
   };
 
-  const leaveTo = (href: string) => {
-    onOpenChange(false);
-    router.push(href);
-  };
-
   const createTextDoc = async () => {
     if (!user || !textContent.trim()) return;
     const tooLong = pageLimitError(textContent, maxChars);
@@ -155,7 +154,7 @@ export default function UploadDialog({
     }
     if (isSlotLimitReached) {
       toast({
-        title: "Your library is full",
+        title: "Slot limit reached",
         description: slotLimitMessage,
         variant: "destructive",
       });
@@ -175,8 +174,8 @@ export default function UploadDialog({
 
       if (existingDoc) {
         toast({
-          title: "You already have this one",
-          description: `Opening "${existingDoc.title}" from your library.`,
+          title: "Duplicate content detected",
+          description: `"${existingDoc.title}" is already in your study library. Duplicates do not consume a slot.`,
         });
         reset(); 
         onOpenChange(false);
@@ -197,9 +196,9 @@ export default function UploadDialog({
         .select("id")
         .single();
       if (error) throw error;
-      handleDocumentCreated(data!.id, "text", "Added to your library", "Your notes are ready to generate.");
+      handleDocumentCreated(data!.id, "text", "Document created", "Saved to your study library.");
     } catch (e: unknown) {
-      toast({ title: "Something went wrong", description: errorMessage(e), variant: "destructive" });
+      toast({ title: "Failed", description: errorMessage(e), variant: "destructive" });
     } finally {
       setSubmitting(false);
     }
@@ -209,7 +208,7 @@ export default function UploadDialog({
     if (!user || !ytUrl.trim()) return;
     if (isSlotLimitReached) {
       toast({
-        title: "Your library is full",
+        title: "Slot limit reached",
         description: slotLimitMessage,
         variant: "destructive",
       });
@@ -230,12 +229,12 @@ export default function UploadDialog({
         .select("id")
         .single();
       if (error) throw error;
-      handleDocumentCreated(data!.id, "youtube", "Video added", "Getting the transcript…");
+      handleDocumentCreated(data!.id, "youtube", "YouTube link queued", "Fetching transcript…");
       triggerIngest(data!.id).catch((e) =>
-        toast({ title: "Couldn’t get the transcript", description: errorMessage(e), variant: "destructive" }),
+        toast({ title: "Transcript failed", description: errorMessage(e), variant: "destructive" }),
       );
     } catch (e: unknown) {
-      toast({ title: "Something went wrong", description: errorMessage(e), variant: "destructive" });
+      toast({ title: "Failed", description: errorMessage(e), variant: "destructive" });
     } finally {
       setSubmitting(false);
     }
@@ -245,7 +244,7 @@ export default function UploadDialog({
     if (!user || !file) return;
     if (isSlotLimitReached) {
       toast({
-        title: "Your library is full",
+        title: "Slot limit reached",
         description: slotLimitMessage,
         variant: "destructive",
       });
@@ -268,9 +267,9 @@ export default function UploadDialog({
       const isAudio = AUDIO_EXTS.includes(ext);
       const isVideo = VIDEO_EXTS.includes(ext);
 
-      // PDF/DOCX: extract text in the browser, so the file itself is not uploaded
+      // PDF/DOCX: extract text in the browser, no server visionary upload needed
       if (isPdf || isDocx) {
-        toast({ title: "Reading your file…", description: "This happens in your browser." });
+        toast({ title: "Extracting text…", description: "Parsing the document in your browser." });
         const { text, sourceType } = await extractFileText(file);
         if (!text || text.trim().length < 20) {
           throw new Error("Could not extract readable text from this file.");
@@ -292,8 +291,8 @@ export default function UploadDialog({
 
         if (existingDoc) {
           toast({
-            title: "You already have this one",
-            description: `Opening "${existingDoc.title}" from your library.`,
+            title: "Duplicate content detected",
+            description: `"${existingDoc.title}" is already in your study library. Duplicates do not consume a slot.`,
           });
           reset(); 
           onOpenChange(false);
@@ -345,10 +344,10 @@ export default function UploadDialog({
       if (error) throw error;
       handleDocumentCreated(data!.id, sourceType, "File uploaded", "Transcribing…");
       triggerIngest(data!.id).catch((e) =>
-        toast({ title: "Couldn’t read that file", description: errorMessage(e), variant: "destructive" }),
+        toast({ title: "Ingest failed", description: errorMessage(e), variant: "destructive" }),
       );
     } catch (e: unknown) {
-      toast({ title: "Something went wrong", description: errorMessage(e), variant: "destructive" });
+      toast({ title: "Failed", description: errorMessage(e), variant: "destructive" });
     } finally {
       setSubmitting(false);
     }
@@ -356,41 +355,54 @@ export default function UploadDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) reset(); }}>
-      <DialogContent className="sm:max-w-lg bg-card border-border text-foreground rounded-2xl p-6 sm:p-7 shadow-float">
+      <DialogContent className="sm:max-w-lg glass-card glass-highlight border-border/80 text-foreground rounded-3xl p-6 sm:p-7 shadow-2xl">
         <DialogHeader className="pb-1">
-          <DialogTitle className="text-lg font-semibold font-display text-foreground">
-            Add a source
+          <DialogTitle className="text-lg font-semibold font-display text-foreground flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="h-7 w-7 rounded-full bg-slate-900 dark:bg-white dark:text-zinc-950 text-white flex items-center justify-center">
+                <CloudLightning className="h-4 w-4 text-sky-300 dark:text-zinc-950" />
+              </div>
+              <span>Add Study Material</span>
+            </div>
+            <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold flex items-center gap-1">
+              <Layers className="size-3" />
+              <span>{activeDocCount} / {docLimit} slots</span>
+            </span>
           </DialogTitle>
         </DialogHeader>
 
+        {/* Slot Warning Banner or Slot Availability Pill */}
         {isSlotLimitReached ? (
-          <div className="space-y-5">
-            <p className="text-base leading-relaxed">
-              Your library is full: {activeDocCount} of {docLimit} documents.{" "}
-              {plan.id === "free"
-                ? `Delete one to make room, or upgrade to keep up to ${PLANS.scholar.documents}.`
-                : "Delete one to make room for another."}
-            </p>
-            <div className="flex flex-col sm:flex-row gap-2">
-              {plan.id === "free" && (
-                <Button hierarchy="primary" size="xl" onClick={() => leaveTo("/app/settings?tab=billing")}>See Scholar Pass</Button>
-              )}
-              <Button size="xl" onClick={() => leaveTo("/app")}>Manage sources</Button>
+          <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 text-amber-900 dark:text-amber-200 text-xs flex items-start gap-2.5">
+            <AlertTriangle className="size-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+            <div className="space-y-1">
+              <p className="font-bold">You have reached your plan&apos;s limit of {docLimit} documents.</p>
+              <p className="text-xs leading-relaxed text-amber-800 dark:text-amber-300">
+                Delete a document to add another one. Deletion and replacement are completely free!
+              </p>
             </div>
           </div>
         ) : (
-        <>
-        <p className="text-sm text-muted-foreground">{activeDocCount} of {docLimit} documents used</p>
+          <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-100/70 dark:bg-white/[0.04] text-xs">
+            <span className="text-slate-600 dark:text-slate-400">
+              Saved documents: <strong className="text-slate-900 dark:text-white">{activeDocCount} of {docLimit} used</strong>
+            </span>
+            <span className="font-mono text-sky-700 dark:text-sky-300 font-semibold text-xs">
+              {slotsAvailable} slot{slotsAvailable === 1 ? "" : "s"} available
+            </span>
+          </div>
+        )}
+
         <Tabs value={tab} onValueChange={(v) => setTab(v as UploadTab)} className="w-full">
-          <TabsList className="grid grid-cols-3 w-full bg-muted p-1 rounded-full border border-border">
-            <TabsTrigger value="file" className="rounded-full text-sm font-semibold data-[state=active]:bg-card data-[state=active]:text-foreground text-muted-foreground hover:text-foreground">
-              <Upload className="h-3.5 w-3.5 mr-1.5 shrink-0 text-foreground" /> <span>File</span>
+          <TabsList className="grid grid-cols-3 w-full glass-pill p-1 rounded-full border border-border/80">
+            <TabsTrigger value="file" className="rounded-full text-xs font-semibold data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs text-muted-foreground hover:text-foreground">
+              <Upload className="h-3.5 w-3.5 sm:mr-1.5 shrink-0 text-foreground" /> <span className="hidden sm:inline">File</span>
             </TabsTrigger>
-            <TabsTrigger value="youtube" className="rounded-full text-sm font-semibold data-[state=active]:bg-card data-[state=active]:text-foreground text-muted-foreground hover:text-foreground">
-              <Youtube className="h-3.5 w-3.5 mr-1.5 shrink-0 text-destructive" /> <span>YouTube<span className="hidden sm:inline font-normal"> (beta)</span></span>
+            <TabsTrigger value="youtube" className="rounded-full text-xs font-semibold data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs text-muted-foreground hover:text-foreground">
+              <Youtube className="h-3.5 w-3.5 sm:mr-1.5 shrink-0 text-rose-500" /> <span className="hidden sm:inline">YouTube <span className="font-normal opacity-70">(beta)</span></span>
             </TabsTrigger>
-            <TabsTrigger value="text" className="rounded-full text-sm font-semibold data-[state=active]:bg-card data-[state=active]:text-foreground text-muted-foreground hover:text-foreground">
-              <FileText className="h-3.5 w-3.5 mr-1.5 shrink-0 text-muted-foreground" /> <span>Text</span>
+            <TabsTrigger value="text" className="rounded-full text-xs font-semibold data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs text-muted-foreground hover:text-foreground">
+              <FileText className="h-3.5 w-3.5 sm:mr-1.5 shrink-0 text-violet-500" /> <span className="hidden sm:inline">Text</span>
             </TabsTrigger>
           </TabsList>
 
@@ -399,49 +411,55 @@ export default function UploadDialog({
             <div
               {...getRootProps()}
               className={`border border-dashed rounded-2xl p-7 text-center transition-colors relative overflow-hidden focus-ring ${
-                isDragActive
-                  ? "border-foreground bg-muted cursor-pointer"
-                  : "border-border-strong hover:border-foreground bg-muted/30 cursor-pointer"
+                isSlotLimitReached
+                  ? "border-slate-200 dark:border-slate-800 bg-slate-100/40 dark:bg-slate-900/40 cursor-not-allowed opacity-60"
+                  : isDragActive
+                  ? "border-slate-900 bg-slate-900/10 dark:border-white dark:bg-white/10 cursor-pointer"
+                  : "border-border hover:border-slate-400 dark:hover:border-zinc-600 bg-muted/30 cursor-pointer"
               }`}
             >
-              <input {...getInputProps()} aria-label="Choose a file to upload" />
+              <input {...getInputProps()} aria-label="Choose a file to upload" disabled={isSlotLimitReached} />
               
               {file ? (
                 <div className="space-y-2 py-3">
-                  <div className="h-10 w-10 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground mx-auto mb-2">
+                  <div className="h-10 w-10 rounded-xl bg-muted dark:bg-zinc-800 border border-border flex items-center justify-center text-foreground mx-auto mb-2">
                     <FileType className="h-5 w-5" />
                   </div>
-                  <p className="text-sm font-semibold text-foreground truncate max-w-xs mx-auto">{file.name}</p>
-                  <p className="text-sm text-muted-foreground">{(file.size / 1024 / 1024).toFixed(2)} MB · Click to replace</p>
+                  <p className="text-xs font-semibold text-foreground truncate max-w-xs mx-auto">{file.name}</p>
+                  <p className="text-xs text-muted-foreground">{(file.size / 1024 / 1024).toFixed(2)} MB · Click to replace</p>
                 </div>
               ) : (
                 <div className="space-y-2 py-3">
-                  <div className="size-12 rounded-2xl bg-muted/80 border border-border flex items-center justify-center text-foreground mx-auto mb-2">
+                  <div className="size-12 rounded-2xl bg-muted/80 dark:bg-zinc-800/80 border border-border/80 flex items-center justify-center text-foreground mx-auto mb-2 shadow-tactile-pill">
                     <Upload className="size-6 text-muted-foreground" />
                   </div>
-                  <p className="text-sm text-foreground font-semibold">
-                    {isDragActive
+                  <p className="text-xs text-foreground font-semibold">
+                    {isSlotLimitReached
+                      ? "Limit reached — delete a document first"
+                      : isDragActive
                       ? "Drop the file here"
-                      : "Choose a file, or drop it here"}
+                      : "Drag files or click to browse"}
                   </p>
-                  <p className="text-sm text-muted-foreground max-w-xs mx-auto">
-                    PDF or Word up to {plan.uploadMb} MB and {Math.floor(maxChars / CHARS_PER_PAGE)} pages. Audio or video up to 25 MB.
+                  <p className="text-xs text-muted-foreground max-w-xs mx-auto">
+                    Supports PDF, DOCX, mp3, wav, mp4 or mov (up to {plan.uploadMb} MB, {Math.floor(maxChars / CHARS_PER_PAGE)} pages)
                   </p>
                 </div>
               )}
             </div>
             
-            <Button hierarchy="primary" 
+            <Button 
               onClick={createFileDoc} 
-              disabled={!file || submitting} 
-              className="w-full py-2.5 disabled:cursor-not-allowed"
+              disabled={!file || submitting || isSlotLimitReached} 
+              className="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-white font-semibold py-2.5 rounded-full transition-colors text-xs shadow-sm cursor-pointer disabled:cursor-not-allowed"
             >
               {submitting ? (
                 <span className="flex items-center justify-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin text-primary-foreground" /> Adding…
+                  <Loader2 className="h-4 w-4 animate-spin text-white dark:text-zinc-950" /> Ingesting file...
                 </span>
+              ) : isSlotLimitReached ? (
+                <span>Limit reached ({activeDocCount} / {docLimit} used)</span>
               ) : (
-                <span>Add file</span>
+                <span>Upload Document</span>
               )}
             </Button>
           </TabsContent>
@@ -449,29 +467,32 @@ export default function UploadDialog({
           {/* YouTube Content */}
           <TabsContent value="youtube" className="space-y-4 pt-4 focus-visible:outline-none">
             <div className="space-y-2">
-              <Label htmlFor="yt" className="text-sm text-foreground">YouTube link</Label>
+              <Label htmlFor="yt" className="text-xs text-foreground">YouTube Video Link</Label>
               <Input 
                 id="yt" 
                 value={ytUrl} 
+                disabled={isSlotLimitReached}
                 onChange={(e) => setYtUrl(e.target.value)} 
                 placeholder="https://youtube.com/watch?v=..." 
-                
+                className="bg-muted/40 border-border focus:border-foreground text-foreground placeholder:text-muted-foreground rounded-xl text-xs"
               />
-              <p className="text-sm text-muted-foreground leading-normal">
-                Works when the video has captions we can read.
+              <p className="text-xs text-muted-foreground leading-normal">
+                We will automatically fetch the video transcription or dialogue recap to build notes.
               </p>
             </div>
-            <Button hierarchy="primary" 
+            <Button 
               onClick={createYoutubeDoc} 
-              disabled={!ytUrl.trim() || submitting} 
-              className="w-full py-2.5 disabled:cursor-not-allowed"
+              disabled={!ytUrl.trim() || submitting || isSlotLimitReached} 
+              className="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-white font-semibold py-2.5 rounded-full transition-colors text-xs shadow-sm cursor-pointer disabled:cursor-not-allowed"
             >
               {submitting ? (
                 <span className="flex items-center justify-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin text-primary-foreground" /> Adding…
+                  <Loader2 className="h-4 w-4 animate-spin text-white dark:text-zinc-950" /> Queuing link...
                 </span>
+              ) : isSlotLimitReached ? (
+                <span>Limit reached ({activeDocCount} / {docLimit} used)</span>
               ) : (
-                <span>Add video</span>
+                <span>Add Video</span>
               )}
             </Button>
           </TabsContent>
@@ -480,44 +501,46 @@ export default function UploadDialog({
           <TabsContent value="text" className="space-y-4 pt-4 focus-visible:outline-none">
             <div className="space-y-3">
               <div className="space-y-1.5">
-                <Label htmlFor="title" className="text-sm text-foreground">Title</Label>
+                <Label htmlFor="title" className="text-xs text-foreground">Title</Label>
                 <Input 
                   id="title" 
                   value={textTitle} 
+                  disabled={isSlotLimitReached}
                   onChange={(e) => setTextTitle(e.target.value)} 
-                  placeholder="History lecture 5" 
-                  
+                  placeholder="E.g., History Lecture 5 Notes" 
+                  className="bg-muted/40 border-border focus:border-foreground text-foreground placeholder:text-muted-foreground rounded-xl text-xs"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="content" className="text-sm text-foreground">Text</Label>
+                <Label htmlFor="content" className="text-xs text-foreground">Paste your material</Label>
                 <Textarea 
                   id="content" 
                   value={textContent} 
+                  disabled={isSlotLimitReached}
                   onChange={(e) => setTextContent(e.target.value)} 
                   rows={6} 
-                  placeholder="Paste a reading, article or transcript" 
-                  className="resize-none"
+                  placeholder="Paste your readings, articles, transcripts here..." 
+                  className="bg-muted/40 border-border focus:border-foreground text-foreground placeholder:text-muted-foreground rounded-xl text-xs resize-none"
                 />
               </div>
             </div>
-            <Button hierarchy="primary" 
+            <Button 
               onClick={createTextDoc} 
-              disabled={!textContent.trim() || submitting} 
-              className="w-full py-2.5 disabled:cursor-not-allowed"
+              disabled={!textContent.trim() || submitting || isSlotLimitReached} 
+              className="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-white font-semibold py-2.5 rounded-full transition-colors text-xs shadow-sm cursor-pointer disabled:cursor-not-allowed"
             >
               {submitting ? (
                 <span className="flex items-center justify-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin text-primary-foreground" /> Adding…
+                  <Loader2 className="h-4 w-4 animate-spin text-white dark:text-zinc-950" /> Saving notes...
                 </span>
+              ) : isSlotLimitReached ? (
+                <span>Limit reached ({activeDocCount} / {docLimit} used)</span>
               ) : (
-                <span>Add text</span>
+                <span>Add Text</span>
               )}
             </Button>
           </TabsContent>
         </Tabs>
-        </>
-        )}
       </DialogContent>
     </Dialog>
   );

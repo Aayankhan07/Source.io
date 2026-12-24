@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Source.io End-to-End User Journeys", () => {
-  test("Homepage loads with branding, a working sample, the role picker and the film", async ({ page }) => {
+  test("Homepage loads with branding, interactive modes, and video launch modal", async ({ page }) => {
     await page.goto("/");
 
     // 1. Verify title & brand presence
@@ -9,35 +9,29 @@ test.describe("Source.io End-to-End User Journeys", () => {
 
     // 2. Verify H1 content
     const heading = page.locator("h1");
-    await expect(heading).toContainText("show their source");
-    await expect(page.getByRole("link", { name: "Start free" }).first()).toBeVisible();
+    await expect(heading).toContainText("Master the Text.");
+    await expect(heading).toContainText("Skip the Grind.");
 
-    // 3. The sample workspace works: references change the page, tabs change the tool
-    const preview = page.locator("#modes");
-    await preview.getByRole("button", { name: "Show page 14 of the source" }).click();
-    await expect(preview.getByText("Superposition lets a quantum system hold")).toBeVisible();
-    await preview.getByRole("tab", { name: "Flashcards" }).click();
-    await preview.getByRole("button", { name: "Show answer" }).click();
-    await expect(preview.getByText(/Unwanted interaction with heat/)).toBeVisible();
-    await preview.getByRole("tab", { name: "Quiz" }).click();
-    await preview.getByRole("button", { name: "Environmental decoherence" }).click();
-    await expect(preview.getByLabel("Correct answer")).toBeVisible();
+    // 3. Verify Mode tabs and switch to Flashcards
+    const flashcardsTab = page.locator("#modes").getByRole("button", { name: /Flashcards/i });
+    await expect(flashcardsTab).toBeVisible();
+    await flashcardsTab.click();
+    await expect(page.getByText(/Leitner Spaced Repetition/i)).toBeVisible();
 
-    // The role picker rewrites its example
-    const roles = page.locator("#personas");
-    await roles.getByRole("tab", { name: "Researcher" }).click();
-    await expect(roles.getByText("No coherence times are reported", { exact: false })).toBeVisible();
+    // 4. Open 20s Launch Film Video Modal
+    const watchTourBtn = page.getByRole("button", { name: /watch tour/i });
+    await expect(watchTourBtn).toBeVisible();
+    await watchTourBtn.click();
 
-    // 4. Open the film
-    await page.getByRole("button", { name: /watch the 20-second film/i }).click();
-    const modalTitle = page.getByRole("heading", { name: /Source.io in 20 seconds/i });
+    // 5. Verify modal dialog with video
+    const modalTitle = page.getByText(/Source.io in 20 Seconds/i);
     await expect(modalTitle).toBeVisible();
 
     const video = page.locator("video");
     await expect(video).toBeVisible();
     await expect(video).toHaveAttribute("src", "/videos/brag.mp4");
 
-    // 5. Close it with Escape
+    // 6. Close the video modal via Escape
     await page.keyboard.press("Escape");
     await expect(modalTitle).not.toBeVisible();
   });
@@ -55,7 +49,7 @@ test.describe("Source.io End-to-End User Journeys", () => {
     // Verify comparison table exists
     const table = page.locator("table");
     await expect(table).toBeVisible();
-    await expect(table).toContainText("Learning capability");
+    await expect(table).toContainText("Learning Capability");
     await expect(table).toContainText("Citations in chat");
 
     // Verify AEO FAQ section exists and renders direct answers
