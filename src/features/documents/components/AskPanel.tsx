@@ -66,12 +66,12 @@ export function AskPanel({ documentId, onClose, className }: AskPanelProps) {
   const pendingDeltaRef = useRef("");
   const flushHandleRef = useRef<number | null>(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
+  // Follow the conversation by scrolling the message list only. scrollIntoView would also
+  // scroll every ancestor, dragging the notes page down to the chat.
   useEffect(() => {
-    scrollToBottom();
+    if (allMessages.length === 0) return;
+    const viewport = messagesEndRef.current?.closest<HTMLElement>("[data-radix-scroll-area-viewport]");
+    viewport?.scrollTo?.({ top: viewport.scrollHeight, behavior: "smooth" });
   }, [allMessages]);
 
   // A new document starts a new thread.

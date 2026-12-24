@@ -144,7 +144,7 @@ export function TactileTopBar({
           <div className="size-9 rounded-[14px] bg-[#1E232A] text-white dark:bg-white dark:text-slate-950 flex items-center justify-center font-display font-black text-base shadow-sm">
             S
           </div>
-          <span className="font-display font-bold text-lg text-slate-900 dark:text-white">Source.io</span>
+          <span className="max-[359px]:hidden font-display font-bold text-lg text-slate-900 dark:text-white">Source.io</span>
         </div>
       </div>
 
@@ -302,7 +302,7 @@ export function TactileTopBar({
           <div 
             onClick={() => setProfileOpen((prev) => !prev)}
             className={cn(
-              "h-10 pl-1.5 pr-2.5 rounded-[18px] bg-card/90 backdrop-blur-md border border-border flex items-center gap-2 shadow-tactile-pill cursor-pointer transition-all",
+              "h-10 pl-1.5 pr-1.5 sm:pr-2.5 rounded-[18px] bg-card/90 backdrop-blur-md border border-border flex items-center gap-2 shadow-tactile-pill cursor-pointer transition-all",
               profileOpen ? "border-foreground/30 scale-102" : "hover:border-border"
             )}
             title={userDisplayName}

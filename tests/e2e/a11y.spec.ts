@@ -25,6 +25,8 @@ const PAGES: Array<{ name: string; path: string }> = [
   { name: "alternative detail", path: "/alternatives/quizlet" },
   { name: "changelog", path: "/changelog" },
   { name: "auth", path: "/auth" },
+  { name: "forgot password", path: "/auth?mode=forgot" },
+  { name: "new password, expired link", path: "/auth/reset" },
   { name: "404", path: "/this-page-does-not-exist" },
 ];
 
@@ -110,3 +112,13 @@ ${JSON.stringify(offenders, null, 2)}`).toBe(0);
     });
   });
 }
+
+test.describe("a11y: sign-in with the dark theme saved", () => {
+  test("stays readable", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("source_io_theme", "dark"));
+    await open(page, "/auth");
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(results.violations.filter((v) => BLOCKING.has(v.impact ?? "")).map((v) => v.id)).toEqual([]);
+  });
+});

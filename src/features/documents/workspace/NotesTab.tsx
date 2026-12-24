@@ -5,6 +5,7 @@ import { ListTree, Sparkles } from "lucide-react";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import WorkspaceOutline, { type OutlineHeading } from "@/features/documents/components/WorkspaceOutline";
 import { useAppShell } from "@/features/documents/context/AppShellContext";
+import { useSettings } from "@/features/settings/context/SettingsContext";
 import { AskTab } from "./AskTab";
 import { NotesDocument, type NotesDocumentProps } from "./NotesDocument";
 import { DESKTOP_NOTES_QUERY, useMediaQuery } from "./useMediaQuery";
@@ -25,7 +26,11 @@ export function NotesTab(props: NotesTabProps) {
   const { setCopilotOpen } = useAppShell();
   const [outlineOpen, setOutlineOpen] = useState(true);
   const [outlineRetracted, setOutlineRetracted] = useState(false);
-  const [askPanelOpen, setAskPanelOpen] = useState(true);
+  const { preferences } = useSettings();
+  /** Chat can be switched off in Settings. */
+  const askEnabled = preferences?.enabledModes?.includes("ask") ?? true;
+  const [askPanelWanted, setAskPanelOpen] = useState(true);
+  const askPanelOpen = askEnabled && askPanelWanted;
   const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
 
   // Lets the app shell place the quota pill clear of the Ask rail.
@@ -55,9 +60,11 @@ export function NotesTab(props: NotesTabProps) {
       <div className="h-full overflow-y-auto">
         <div className="p-4 sm:p-6 max-w-3xl mx-auto space-y-4">
           <NotesDocument {...props} showSummaryBanner onJumpToHeading={jumpToHeading} compact />
-          <section aria-label="Ask Copilot" className="mt-4 border-t border-border/60 pt-4 no-print">
-            {ask()}
-          </section>
+          {askEnabled && (
+            <section aria-label="Ask Copilot" className="mt-4 border-t border-border/60 pt-4 no-print">
+              {ask()}
+            </section>
+          )}
         </div>
       </div>
     );
@@ -133,7 +140,7 @@ export function NotesTab(props: NotesTabProps) {
         </div>
       )}
 
-      {!askPanelOpen && (
+      {askEnabled && !askPanelOpen && (
         <div className="absolute right-4 top-4 z-30 animate-fade-in no-print">
           <button type="button" onClick={() => setAskPanelOpen(true)} className={FLOATING_BTN}>
             <Sparkles className="size-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />

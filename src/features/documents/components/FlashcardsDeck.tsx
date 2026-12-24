@@ -97,7 +97,10 @@ export function FlashcardsDeck({
     setLearningIds(new Set());
   }, [cards]);
 
-  const currentCard = deck[currentIndex];
+  // The deck state is filled by the effect above, one render after `cards` arrive. Until then
+  // (page reload, dashboard deep link) fall back to the first card instead of rendering nothing.
+  const activeDeck = deck.length > 0 ? deck : cards;
+  const currentCard = activeDeck[currentIndex] ?? activeDeck[0];
 
   const dueCount = useMemo(() => countDue(cards, reviews, new Date()), [cards, reviews]);
 

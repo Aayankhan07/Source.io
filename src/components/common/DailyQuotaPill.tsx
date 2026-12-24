@@ -73,11 +73,11 @@ export function DailyQuotaPill(_props: DailyQuotaPillProps = {}) {
           ) : (
             <Zap className="size-3.5 text-slate-900 dark:text-white" />
           )}
-          <span className="tabular-nums font-medium">
+          <span className="hidden sm:inline tabular-nums font-medium">
             {pillText}
           </span>
           {/* Live Progress Bar */}
-          <div className="w-9 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden ml-0.5 border border-slate-300/40 dark:border-white/5">
+          <div className="hidden sm:block w-9 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden ml-0.5 border border-slate-300/40 dark:border-white/5">
             <div
               className="h-full rounded-full transition-all duration-300 bg-slate-900 dark:bg-white"
               style={{ width: `${Math.max(6, displayPercentage)}%` }}

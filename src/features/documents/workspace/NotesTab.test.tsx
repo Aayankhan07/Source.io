@@ -18,8 +18,10 @@ vi.mock("@/components/ui/resizable", () => ({
   ResizablePanel: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   ResizableHandle: () => null,
 }));
+const modes = vi.hoisted(() => ({ enabled: ["notes", "flashcards", "quiz", "podcast", "ask"] }));
 vi.mock("@/features/settings/context/SettingsContext", () => ({
   useSettings: () => ({
+    preferences: { enabledModes: modes.enabled },
     settings: { readingTargetWpm: 200, preferredModel: "llama-3.3-70b" },
     notesSettings: { showPageSummaryBanner: true },
   }),
@@ -56,6 +58,7 @@ function mockViewport(desktop: boolean) {
 const originalMatchMedia = window.matchMedia;
 afterEach(() => {
   window.matchMedia = originalMatchMedia;
+  modes.enabled = ["notes", "flashcards", "quiz", "podcast", "ask"];
 });
 
 function renderNotes(overrides: Partial<React.ComponentProps<typeof NotesTab>> = {}) {
@@ -85,6 +88,17 @@ describe("NotesTab", () => {
     expect(screen.getAllByTestId("markdown-view")).toHaveLength(1);
     expect(screen.getAllByTestId("ask-panel")).toHaveLength(1);
     expect(screen.queryAllByTestId("outline")).toHaveLength(desktop ? 1 : 0);
+  });
+
+  it.each([
+    ["desktop", true],
+    ["mobile", false],
+  ])("hides chat on %s when it is switched off in Settings", (_label, desktop) => {
+    modes.enabled = ["notes", "flashcards", "quiz", "podcast"];
+    mockViewport(desktop);
+    renderNotes();
+    expect(screen.queryByTestId("ask-panel")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Ask Copilot/ })).not.toBeInTheDocument();
   });
 
   it("gives the mobile view the same actions as desktop", () => {
