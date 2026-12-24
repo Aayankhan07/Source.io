@@ -9,7 +9,7 @@ test.describe("Source.io End-to-End User Journeys", () => {
 
     // 2. Verify H1 content
     const heading = page.locator("h1");
-    await expect(heading).toContainText("where it came from");
+    await expect(heading).toContainText("show their source");
     await expect(page.getByRole("link", { name: "Start free" }).first()).toBeVisible();
 
     // 3. The pinned scene moves from the page to flashcards as you scroll, and back again
